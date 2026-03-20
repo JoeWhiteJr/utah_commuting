@@ -1,0 +1,85 @@
+﻿fid,lineabbr,linename,frequency,routetype,city,avgbrd,county,lineabbr1,shape__len,shape_Length
+1,1,ROSE PARK / SOUTH TEMPLE,15,Frequent,Salt Lake City,2869,Salt Lake,1,0.21654286,26562.8404011974
+2,2,200 SOUTH,15,Frequent,Salt Lake City,2610,Salt Lake,2,0.12954014,11673.6489013416
+3,4,400 SOUTH / FOOTHILL DRIVE,30,Regular,"Salt Lake City, Millcreek",1303,Salt Lake,4,0.28961433,34526.986688204
+4,9,900 SOUTH,15,Frequent,Salt Lake City,2731,Salt Lake,9,0.20864624,25420.6448422551
+5,17,1700 SOUTH,60,Regular,"Salt Lake City, South Salt Lake",214,Salt Lake,17,0.15806322,20084.7525872255
+6,21,2100 SOUTH / 2100 EAST,15,Frequent,"South Salt Lake, Salt Lake City",2685,Salt Lake,21,0.15344259,19376.9993692636
+7,33,3300 SOUTH,15,Frequent,"South Salt Lake, Millcreek",1600,Salt Lake,33,0.13127885,15378.8867602467
+8,35,3500 SOUTH,15,Frequent,"South Salt Lake, West Valley City",3756,Salt Lake,35,0.33509325,39378.4730141893
+9,39,3900 SOUTH,15,Frequent,"Taylorsville, Millcreek, South Salt Lake, Holladay, West Valley City",2475,Salt Lake,39,0.20542826,25503.4696499582
+10,45,4500 SOUTH,30,Regular,"Murray, Millcreek, Holladay",720,Salt Lake,45,0.14594318,17990.0436349713
+11,47,4700 SOUTH,30,Regular,"Taylorsville, Murray, West Valley City",1477,Salt Lake,47,0.28904781,35708.2726646443
+12,54,5400 SOUTH,30,Regular,"Taylorsville, Murray, West Jordan, West Valley City",1095,Salt Lake,54,0.18836547,22048.9087989755
+13,62,6200 SOUTH,60,Regular,"Taylorsville, Murray, West Jordan, West Valley City",213,Salt Lake,62,0.1936912,23227.3556039787
+14,72,7200 SOUTH,30,Regular,"Midvale, Cottonwood Heights",487,Salt Lake,72,0.11064329,12890.8591570281
+15,200,STATE STREET NORTH,15,Frequent,"Salt Lake City, Murray, Millcreek, South Salt Lake",3061,Salt Lake,200,0.18249723,25258.0644784528
+16,201,STATE STREET SOUTH,60,Regular,"Midvale, Murray, Sandy, South Jordan",597,Salt Lake,201,0.17428253,24557.8407087388
+17,205,500 EAST,30,Regular,"Salt Lake City, Murray, Millcreek, South Salt Lake",1700,Salt Lake,205,0.24880484,30829.7415224299
+18,209,900 EAST / 9TH AVE,15,Frequent,"Salt Lake City, Murray, Millcreek",2941,Salt Lake,209,0.29460706,36600.7854010888
+19,213,1300 EAST / 1100 EAST,30,Regular,"Midvale, Salt Lake City, Murray, Millcreek, Sandy, Cottonwood Heights",1084,Salt Lake,213,0.26562189,35998.4631599033
+20,217,REDWOOD ROAD,15,Frequent,"Salt Lake City, Taylorsville, West Jordan, West Valley City",3734,Salt Lake,217,0.19435953,28266.783404084
+21,218,SANDY / SOUTH JORDAN,60,Regular,"West Jordan, South Jordan",376,Salt Lake,218,0.14329905,19023.46032875
+22,220,HIGHLAND DRIVE / 1100 EAST,30,Regular,"Salt Lake City, Murray, Millcreek, Sandy, Cottonwood Heights, Holladay",1531,Salt Lake,220,0.33511541,39206.9806820133
+23,223,2300 EAST/ HOLLADAY BLVD,60,Regular,"Salt Lake City, Millcreek, Cottonwood Heights, Holladay",569,Salt Lake,223,0.35031862,45550.0964928012
+24,227,2700 WEST,60,Regular,"Taylorsville, West Jordan, West Valley City",125,Salt Lake,227,0.10051801,14563.6421708309
+25,240,4000 WEST/ DIXIE VALLEY,30,Regular,"Taylorsville, West Jordan, West Valley City",961,Salt Lake,240,0.21464361,28564.5069999267
+26,248,4800 WEST,60,Regular,"West Jordan, West Valley City",250,Salt Lake,248,0.255269,33476.6885468397
+27,451,TOOELE / SALT LAKE,30 peak,Limited,"Salt Lake City, Tooele, Erda, Lake Point",153,"Salt Lake, Tooele",451,1.07226014,131145.813753923
+28,455,U OF U / DAVIS COUNTY / WEBER STATE UNIVERSITY,30,Regular,"S Ogden, SLC, S Weber, Farmington, North SL, Uintah, Centerville, Layton, Fruit Heights, Bountiful, Kaysville, Ogden",1554,"Davis, Salt Lake, Weber",455,0.9342796,123353.63296146
+29,470,SLC - OGDEN COMMUTER,30,Regular,"S Ogden, Riverdale, SLC, Roy, Farmington, Clearfield, North SL, Centerville, Layton, Sunset, Bountiful, Kaysville, Ogden",2786,"Davis, Salt Lake, Weber",470,0.77517604,104974.301084503
+30,473,SLC - OGDEN HWY 89 EXPRESS,30 peak,Limited,"S Ogden, SLC, Woods Cross, S Weber, Farmington, North SL, Uintah, Centerville, Layton, Fruit Heights, Bountiful, Kaysville, Ogden, W Bountiful",222,"Davis, Salt Lake, Weber",473,1.17750427,152067.298448121
+31,509,900 W SHUTTLE,30,Regular,"Salt Lake City, West Valley City",948,Salt Lake,509,0.26758043,34496.5804220085
+32,513,INDUSTRIAL BUSINESS PARK SHUTTLE,30 peak,Limited,"Salt Lake City, West Valley City",58,Salt Lake,513,0.36568567,45233.4253380669
+33,551,INTERNATIONAL CENTER,30 peak,Limited,Salt Lake City,178,Salt Lake,551,0.25342894,31752.5618102738
+34,601,OGDEN TROLLEY,20,Regular,Ogden,83,Weber,601,0.03388543,4562.30870280537
+37,604,WEST OGDEN,60,Regular,"Roy, West Haven, Ogden",279,Weber,604,0.29975964,30302.8413701494
+39,612,WASHINGTON BLVD,15-30,Frequent,"South Ogden, Washington Terrace, Harrisville, Ogden, North Ogden",2099,Weber,612,0.5474702,70196.2165752445
+40,613,WEBER INDUSTRIAL PARK,60,Regular,"Marriott-Slaterville, Farr West, Ogden, Pleasant View",135,Weber,613,0.17392494,23126.2393025997
+41,625,ATC / HARRISON BLVD / WSU,60,Regular,"South Ogden, Ogden, Harrisville",250,Weber,625,0.22967422,30482.933070475
+42,626,WEST ROY /  CLEARFIELD STATION,20-60,Regular,"Roy, West Point, Clearfield, Clinton, Layton, Syracuse",250,"Davis, Weber",626,0.16436855,28490.6848851856
+43,627,CLEARFIELD STATION  /  DATC,30-90,Regular,"Clearfield, Layton, Kaysville",221,Davis,627,0.25095769,23600.497718524
+44,628,LAYTON WESTSIDE,30,Regular,"Clearfield, Layton",286,Davis,628,0.13785384,24606.222373232
+45,630,BRIGHAM CITY / OGDEN COMMUTER,30-80,Regular,"Willard, Brigham City, Harrisville, Perry, Ogden, Pleasant View",410,"Box Elder, Weber",630,0.40011165,56391.047918563
+46,640,LAYTON HILLS MALL / WSU OGDEN CAMP,30,Regular,"South Ogden, Riverdale, Roy, Clearfield, Clinton, Layton, Sunset, Ogden",665,"Davis, Weber",640,0.34983161,45374.9125319971
+47,645,MONROE BLVD,60,Regular,"Harrisville, Ogden",197,Weber,645,0.35147044,46125.1668669577
+48,667,LAGOON / STATION PARK SHUTTLE,30,Regular,Farmington,88,Davis,667,0.09812438,12202.8503479594
+51,701,BLUE LINE,15,Blue Line,"Midvale, Salt Lake City, Murray, Millcreek, Sandy, South Salt Lake, Draper",12364,Salt Lake,701,0.29025456,40905.8284556939
+52,703,RED LINE,15,Red Line,"Midvale, Salt Lake City, Murray, Millcreek, South Salt Lake, West Jordan, South Jordan",19158,Salt Lake,703,0.4826335,60182.6004067559
+53,704,GREEN LINE,15,Green Line,"Salt Lake City, South Salt Lake, West Valley City",13542,Salt Lake,704,0.25882181,32175.6486906949
+54,720,S-LINE,15,S Line,"Salt Lake City, South Salt Lake",1399,Salt Lake,720,0.03892662,4387.19720503211
+56,805,SANTAQUIN/PAYSON/SF/PROVO STN/UVU,30 peak,Limited,"Springville, Orem, Spanish Fork, Payson, Santaquin, Provo",115,Utah,805,0.88354815,117303.23398663
+57,806,EAGLE MTN/SARATOGA SPR/LEHI STN/UVU,30 peak,Limited,"Lindon, Orem, Pleasant Grove, Lehi, Eagle Mountain, American Fork, Saratoga Springs",99,Utah,806,0.74178076,92778.3033178248
+58,807,NORTH COUNTY/LEHI STATION/UVU,30 peak,Limited,"Lindon, Orem, Pleasant Grove, Lehi, Vineyard, Cedar Hills, Highland, American Fork",68,Utah,807,0.3666377,46906.3438023332
+59,821,SOUTH COUNTY/PROVO STATION,30,Regular,"Salem, Springville, Spanish Fork, Payson, Provo",609,Utah,821,0.37435999,48321.0182973374
+60,822,SOUTH UTAH COUNTY BYU/UVU LIMITED,60 peak,Limited,"Salem, Springville, Orem, Spanish Fork, Payson, Provo",165,Utah,822,0.47002303,60775.0945852071
+61,830X,UTAH VALLEY EXPRESS,6,BRT,"Orem, Provo",8739,Utah,830,0.26512992,32488.31034368
+62,831,PROVO GRANDVIEW,30,Regular,"Orem, Vineyard, Provo",1205,Utah,831,0.25338562,34344.9968450414
+63,833,AIRPORT/PROVO STATION,60,Regular,Provo,82,Utah,833,0.10797376,13378.9187267891
+64,834,VINEYARD/RIVERWOODS/ PROVO STATION,30,Regular,"Orem, Vineyard, Provo",620,Utah,834,0.22954655,29298.5752869626
+65,850,STATE STREET,15,Frequent,"Lindon, Orem, Pleasant Grove, Lehi, American Fork, Provo",2823,Utah,850,0.39683937,51826.6618962456
+66,862,OREM EAST/WEST,30,Regular,"Orem, LIndon",680,Utah,862,0.26107379,33270.8008415977
+67,871,TECH CORRIDOR RAIL CONNECTOR,60,Regular,"Bluffdale, Draper, Lehi",109,Utah,871,0.33270696,52876.0070905343
+70,994,90TH SO TRAX/SNWBRD/ALTA,30,Ski,"Alta, Sandy",17,Salt Lake,994,0.28869892,33468.5457724691
+71,F11,11TH AVENUE FLEX,60,Regular,Salt Lake City,78,Salt Lake,0,0.07590867,11767.1440972537
+72,F202,SANDY PARKWAY FLEX,30,Regular,"Midvale, Sandy, Murray, South Jordan",183,Salt Lake,0,0.10221584,14241.304791243
+73,F232,3200 WEST FLEX,30,Regular,"Taylorsville, West Jordan, West Valley City",254,Salt Lake,0,0.11615892,16576.3680997404
+74,F453,TOOELE SLC FLEX,60,Regular,"Salt Lake City, Tooele, Erda, Lake Point",80,"Salt Lake, Tooele",0,0.99595436,121451.343538472
+75,F514,JORDAN GATEWAY FLEX,30,Regular,"Sandy, South Jordan, Draper",124,Salt Lake,0,0.11759837,13393.54800872
+76,F525,MIDVALE FLEX,30,Regular,"Midvale, Sandy",166,Salt Lake,0,0.08895496,11669.253676836
+77,F556,5600 WEST FLEX,30,Regular,"West Jordan, West Valley City",302,Salt Lake,0,0.13613662,19141.8561858058
+78,F570,7000 SOUTH FLEX,30,Regular,"Midvale, West Jordan",217,Salt Lake,0,0.16335873,19649.9253864727
+79,F578,7800 SOUTH FLEX,30,Regular,"Midvale, West Jordan",253,Salt Lake,0,0.14881989,16651.8488597731
+80,F590,9000 SOUTH FLEX,30,Regular,"Sandy, West Jordan",207,Salt Lake,0,0.12204445,14584.6445942392
+81,F618,OGDEN BDO FLEX,30,Regular,Ogden,181,Weber,0,0.18504562,24640.3737929116
+82,F620,WEST HAVEN FLEX,30,Regular,"Roy, West Haven, Ogden",29,Weber,0,0.16932398,20495.1093674658
+83,F638,THE BRIGHAM CITY FLEX,60,Regular,"Brigham City, Perry",,Box Elder,0,0.12158038,16509.2659947516
+84,F94,9400 SOUTH FLEX,15-30,Regular,Sandy,,Salt Lake,0,0.16135561,19342.7594573171
+85,472,RIVERDALE - SALT LAKE EXPRESS,30 peak,Limited,"S Ogden, Riverdale, SLC, Woods Cross, S Weber, Farmington, Roy, Clearfield, North SL, Centerville, Uintah, Layton, Fruit Heights, Sunset, Bountiful, Kaysville, Ogden, W Bountiful",109,"Davis, Salt Lake, Weber",472,1.40100636,161161.545989588
+87,603X,OGDEN EXPRESS (OGX),10,BRT,Ogden,4557,Weber,630,,12736.3811290909
+88,602,OGX WILDCAT SHUTTLE,10,BRT,Ogden,1612,Weber,602,,2161.15184557388
+89,750,FRONTRUNNER,30,FrontRunner,"Midvale, SLC, Bluffdale, Woods Cross, Murray, Lindon, Roy, Millcreek, Sandy, Farmington, Orem, Clearfield, South Salt Lake, North Salt Lake, Centerville, Lehi, Layton, South Jordan, Sunset, Draper, Vineyard, Harrisville, Kaysville, American Fork, Ogden,",16189,"Davis, Salt Lake, Utah, Weber",750,,174047.819068894
+126,126,12600 SOUTH,60,Regular,"Herriman, South Jordan, Draper, Riverton",238,Salt Lake,126,,60925.0366528145
+127,219,SOUTH REDWOOD ROAD,60,Regular,"Bluffdale, Sandy, South Jordan, Riverton",107,Salt Lake,219,,26072.5987962961
+128,417,REDWOOD ROAD INTERCOUNTY,30,Regular,"Salt Lake City, Woods Cross, North Salt Lake",442,"Davis, Salt Lake",417,,23847.178055776
+130,823,SPANISH FORK - SPRINGVILLE - PROVO STATION,60,Regular,"Springville, Spanish Fork, Provo",460,Utah,823,,33864.3764485905

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis 4.2: Regression — Predictors of Commuter Outflow | rydlnk</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 2rem; border-bottom: 2px solid #a855f7; }
+  .header h1 { font-size: 1.8rem; color: #c084fc; }
+  .header .subtitle { color: #94a3b8; margin-top: 0.25rem; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .kpi { background: #1e293b; border-radius: 12px; padding: 1.25rem; border: 1px solid #334155; }
+  .kpi .value { font-size: 1.8rem; font-weight: 700; color: #c084fc; }
+  .kpi .label { font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem; }
+  .kpi .detail { font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+  .chart-box { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; }
+  .chart-box.full { grid-column: 1 / -1; }
+  .chart-box h3 { color: #f1f5f9; margin-bottom: 1rem; font-size: 1.05rem; }
+  .section { margin-top: 2rem; }
+  .section h2 { color: #f1f5f9; font-size: 1.3rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+  .insight { background: #1e3a5f; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .insight strong { color: #60a5fa; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th { background: #334155; color: #cbd5e1; padding: 0.6rem 0.5rem; text-align: right; }
+  th:first-child { text-align: left; }
+  td { padding: 0.5rem 0.5rem; border-bottom: 1px solid #1e293b; text-align: right; }
+  td:first-child { text-align: left; }
+  .sig { color: #4ade80; font-weight: 700; }
+  .nonsig { color: #64748b; }
+  .badge { display: inline-block; padding: 0.1rem 0.4rem; border-radius: 9999px; font-size: 0.65rem; font-weight: 600; }
+  .badge-green { background: #22c55e20; color: #4ade80; }
+  .badge-yellow { background: #f59e0b20; color: #fbbf24; }
+  .badge-red { background: #ef444420; color: #f87171; }
+  @media (max-width: 768px) { .chart-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <h1>Analysis 4.2: What Predicts Rideshare Demand?</h1>
+    <div class="subtitle">OLS Regression | DV: Commuter Outflow | n=102 Utah cities | 8 predictors</div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="value">88.6%</div>
+    <div class="label">R-squared</div>
+    <div class="detail">Model explains 89% of variance in commuter outflow</div>
+  </div>
+  <div class="kpi">
+    <div class="value">87.6%</div>
+    <div class="label">Adjusted R-squared</div>
+    <div class="detail">Penalized for 8 predictors</div>
+  </div>
+  <div class="kpi">
+    <div class="value">3</div>
+    <div class="label">Significant Predictors</div>
+    <div class="detail">p &lt; 0.05</div>
+  </div>
+  <div class="kpi">
+    <div class="value">F=90.1</div>
+    <div class="label">F-statistic</div>
+    <div class="detail">Overall model significance</div>
+  </div>
+</div>
+
+<div class="insight">
+  <strong>Key Finding for Investors:</strong> The regression model explains 89% of variance
+  in commuter outflow. The strongest predictors of high outflow (= rydlnk market potential) are:
+  <br>- <strong>log(Population)</strong> (higher = more outflow, beta=0.674)  <br>- <strong>Mean Commute (min)</strong> (lower = more outflow, beta=-0.239)  <br>- <strong># Transit Routes</strong> (higher = more outflow, beta=0.189)
+  <br><br>This means rydlnk can identify high-potential expansion markets using a simple formula:
+  look for cities with log(Population), Mean Commute (min), # Transit Routes.
+</div>
+
+<!-- Regression table -->
+<div class="section">
+  <h2>Regression Coefficients</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="text-align:left">Predictor</th>
+        <th>B (unstd)</th>
+        <th>SE</th>
+        <th>Beta (std)</th>
+        <th>t</th>
+        <th>p-value</th>
+        <th>VIF</th>
+        <th>Sig</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="nonsig">
+        <td style="text-align:left"><strong>(Intercept)</strong></td>
+        <td>23254.59</td>
+        <td>23994.13</td>
+        <td>0.000</td>
+        <td>0.97</td>
+        <td>0.332456</td>
+        <td>--</td>
+        <td></td>
+      </tr>
+      <tr class="sig">
+        <td style="text-align:left"><strong>log(Population)</strong></td>
+        <td>8947.43</td>
+        <td>662.92</td>
+        <td>0.674</td>
+        <td>13.50</td>
+        <td>0.000000</td>
+        <td>2.03</td>
+        <td>***</td>
+      </tr>
+      <tr class="nonsig">
+        <td style="text-align:left"><strong>Jobs:Residents Ratio</strong></td>
+        <td>-1487.55</td>
+        <td>1020.79</td>
+        <td>-0.069</td>
+        <td>-1.46</td>
+        <td>0.145046</td>
+        <td>1.82</td>
+        <td></td>
+      </tr>
+      <tr class="nonsig">
+        <td style="text-align:left"><strong>Self-Containment %</strong></td>
+        <td>-54.84</td>
+        <td>38.81</td>
+        <td>-0.061</td>
+        <td>-1.41</td>
+        <td>0.157655</td>
+        <td>1.50</td>
+        <td></td>
+      </tr>
+      <tr class="nonsig">
+        <td style="text-align:left"><strong>Latino %</strong></td>
+        <td>8.91</td>
+        <td>91.65</td>
+        <td>0.004</td>
+        <td>0.10</td>
+        <td>0.922581</td>
+        <td>1.32</td>
+        <td></td>
+      </tr>
+      <tr class="nonsig">
+        <td style="text-align:left"><strong>Drive Alone %</strong></td>
+        <td>-270.16</td>
+        <td>218.72</td>
+        <td>-0.050</td>
+        <td>-1.24</td>
+        <td>0.216766</td>
+        <td>1.34</td>
+        <td></td>
+      </tr>
+      <tr class="sig">
+        <td style="text-align:left"><strong># Transit Routes</strong></td>
+        <td>541.68</td>
+        <td>164.16</td>
+        <td>0.189</td>
+        <td>3.30</td>
+        <td>0.000968</td>
+        <td>2.67 <span class="badge badge-yellow">MOD</span></td>
+        <td>***</td>
+      </tr>
+      <tr class="sig">
+        <td style="text-align:left"><strong>Mean Commute (min)</strong></td>
+        <td>-3392.30</td>
+        <td>582.33</td>
+        <td>-0.239</td>
+        <td>-5.83</td>
+        <td>0.000000</td>
+        <td>1.37</td>
+        <td>***</td>
+      </tr>
+      <tr class="nonsig">
+        <td style="text-align:left"><strong>Carpool %</strong></td>
+        <td>378.49</td>
+        <td>637.42</td>
+        <td>0.024</td>
+        <td>0.59</td>
+        <td>0.552654</td>
+        <td>1.31</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.75rem; color:#64748b; margin-top:0.5rem;">
+    * p &lt; .05, ** p &lt; .01, *** p &lt; .001 | VIF &gt; 5 indicates multicollinearity concern
+  </p>
+</div>
+
+<!-- Charts -->
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>Standardized Coefficients (effect size)</h3>
+    <canvas id="coefChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>Actual vs Predicted Commuter Outflow</h3>
+    <canvas id="avpChart"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>Residuals vs Predicted (homoscedasticity check)</h3>
+    <canvas id="residChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>rydlnk Target Cities — Predicted vs Actual</h3>
+    <canvas id="targetChart"></canvas>
+  </div>
+</div>
+
+
+<div class="section">
+  <h2>rydlnk Target Cities — Model Predictions</h2>
+  <table>
+    <thead>
+      <tr><th style="text-align:left">City</th><th>Actual</th><th>Predicted</th><th>Residual</th><th>% Error</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="text-align:left"><strong>West Valley City</strong></td>
+        <td>57,113</td><td>51,203</td>
+        <td>+5,909</td><td>+10.3%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left"><strong>West Jordan</strong></td>
+        <td>58,603</td><td>51,100</td>
+        <td>+7,502</td><td>+12.8%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left"><strong>Lehi</strong></td>
+        <td>35,338</td><td>35,696</td>
+        <td>-358</td><td>-1.0%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left"><strong>South Jordan</strong></td>
+        <td>36,803</td><td>40,974</td>
+        <td>-4,171</td><td>-11.3%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left"><strong>Taylorsville</strong></td>
+        <td>29,154</td><td>25,698</td>
+        <td>+3,455</td><td>+11.9%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left"><strong>Herriman</strong></td>
+        <td>28,653</td><td>22,248</td>
+        <td>+6,404</td><td>+22.4%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left"><strong>Eagle Mountain</strong></td>
+        <td>23,593</td><td>20,657</td>
+        <td>+2,935</td><td>+12.4%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left"><strong>Riverton</strong></td>
+        <td>22,621</td><td>20,283</td>
+        <td>+2,337</td><td>+10.3%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left"><strong>Saratoga Springs</strong></td>
+        <td>20,376</td><td>19,129</td>
+        <td>+1,246</td><td>+6.1%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left"><strong>Kearns</strong></td>
+        <td>18,500</td><td>18,045</td>
+        <td>+454</td><td>+2.5%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+
+<script>
+// Coefficient bar chart
+const coefNames = ["log(Population)", "Mean Commute (min)", "# Transit Routes", "Jobs:Residents Ratio", "Self-Containment %", "Drive Alone %", "Carpool %", "Latino %"];
+const coefBetas = [0.674, -0.239, 0.189, -0.069, -0.061, -0.05, 0.024, 0.004];
+const coefColors = ["#4ade80", "#f87171", "#4ade80", "#64748b", "#64748b", "#64748b", "#64748b", "#64748b"];
+
+new Chart(document.getElementById('coefChart'), {
+  type: 'bar',
+  data: {
+    labels: coefNames,
+    datasets: [{ data: coefBetas, backgroundColor: coefColors, borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Standardized Beta', color: '#94a3b8' } },
+      y: { ticks: { color: '#cbd5e1' }, grid: { display: false } }
+    }
+  }
+});
+
+// Actual vs Predicted scatter
+const avpData = [{"x": 48642, "y": 44694, "city": "Salt Lake City", "isTarget": false}, {"x": 57113, "y": 51203, "city": "West Valley City", "isTarget": true}, {"x": 58603, "y": 51101, "city": "West Jordan", "isTarget": true}, {"x": 55002, "y": 27110, "city": "Unincorporated Area", "isTarget": false}, {"x": 41937, "y": 41044, "city": "Sandy", "isTarget": false}, {"x": 35191, "y": 31175, "city": "Orem", "isTarget": false}, {"x": 35338, "y": 35696, "city": "Lehi", "isTarget": true}, {"x": 14133, "y": 31583, "city": "St. George", "isTarget": false}, {"x": 28431, "y": 27354, "city": "Provo", "isTarget": false}, {"x": 26634, "y": 26381, "city": "Ogden", "isTarget": false}, {"x": 36803, "y": 40975, "city": "South Jordan", "isTarget": true}, {"x": 32162, "y": 29904, "city": "Layton", "isTarget": false}, {"x": 30225, "y": 28515, "city": "Millcreek", "isTarget": false}, {"x": 29154, "y": 25699, "city": "Taylorsville", "isTarget": true}, {"x": 28653, "y": 22249, "city": "Herriman", "isTarget": true}, {"x": 23888, "y": 25791, "city": "Murray", "isTarget": false}, {"x": 23593, "y": 20657, "city": "Eagle Mountain", "isTarget": true}, {"x": 21094, "y": 19470, "city": "Draper", "isTarget": false}, {"x": 15658, "y": 16766, "city": "Logan", "isTarget": false}, {"x": 22621, "y": 20284, "city": "Riverton", "isTarget": true}, {"x": 20268, "y": 20661, "city": "Spanish Fork", "isTarget": false}, {"x": 20376, "y": 19129, "city": "Saratoga Springs", "isTarget": true}, {"x": 17375, "y": 18594, "city": "Tooele", "isTarget": false}, {"x": 18859, "y": 19861, "city": "Bountiful", "isTarget": false}, {"x": 18337, "y": 21290, "city": "Roy", "isTarget": false}, {"x": 18044, "y": 21810, "city": "Midvale", "isTarget": false}, {"x": 18500, "y": 18046, "city": "Kearns", "isTarget": true}, {"x": 16115, "y": 18326, "city": "Springville", "isTarget": false}, {"x": 15831, "y": 17405, "city": "Pleasant Grove", "isTarget": false}, {"x": 16116, "y": 17532, "city": "Cottonwood Heights", "isTarget": false}, {"x": 7904, "y": 12622, "city": "Cedar City", "isTarget": false}, {"x": 14134, "y": 15956, "city": "American Fork", "isTarget": false}, {"x": 15297, "y": 16611, "city": "Syracuse", "isTarget": false}, {"x": 14904, "y": 15538, "city": "Magna", "isTarget": false}, {"x": 13942, "y": 16727, "city": "Holladay", "isTarget": false}, {"x": 13289, "y": 17521, "city": "Clearfield", "isTarget": false}, {"x": 12789, "y": 17407, "city": "Kaysville", "isTarget": false}, {"x": 11148, "y": 13292, "city": "Washington", "isTarget": false}, {"x": 11989, "y": 17239, "city": "South Salt Lake", "isTarget": false}, {"x": 10217, "y": 14031, "city": "Payson", "isTarget": false}, {"x": 11253, "y": 14392, "city": "Clinton", "isTarget": false}, {"x": 9855, "y": 11633, "city": "North Salt Lake", "isTarget": false}, {"x": 9523, "y": 14188, "city": "Farmington", "isTarget": false}, {"x": 8159, "y": 10770, "city": "Heber", "isTarget": false}, {"x": 8114, "y": 11619, "city": "Brigham City", "isTarget": false}, {"x": 9665, "y": 12478, "city": "North Ogden", "isTarget": false}, {"x": 9245, "y": 12334, "city": "West Haven", "isTarget": false}, {"x": 9093, "y": 12546, "city": "Bluffdale", "isTarget": false}, {"x": 7234, "y": 9683, "city": "Hurricane", "isTarget": false}, {"x": 8899, "y": 11600, "city": "Highland", "isTarget": false}, {"x": 8062, "y": 11152, "city": "Santaquin", "isTarget": false}, {"x": 7668, "y": 10699, "city": "South Ogden", "isTarget": false}, {"x": 7145, "y": 11204, "city": "Centerville", "isTarget": false}, {"x": 6701, "y": 8673, "city": "Grantsville", "isTarget": false}, {"x": 6475, "y": 8463, "city": "Smithfield", "isTarget": false}, {"x": 6461, "y": 10230, "city": "Vineyard", "isTarget": false}, {"x": 6021, "y": 7624, "city": "Mapleton", "isTarget": false}, {"x": 5896, "y": 7589, "city": "Stansbury Park", "isTarget": false}, {"x": 4856, "y": 5905, "city": "Tremonton", "isTarget": false}, {"x": 5427, "y": 7697, "city": "Woods Cross", "isTarget": false}, {"x": 5119, "y": 6218, "city": "Hyrum", "isTarget": false}, {"x": 4855, "y": 4755, "city": "North Logan", "isTarget": false}, {"x": 5005, "y": 4732, "city": "Lindon", "isTarget": false}, {"x": 5287, "y": 7066, "city": "West Point", "isTarget": false}, {"x": 4997, "y": 7014, "city": "Salem", "isTarget": false}, {"x": 4985, "y": 6343, "city": "Pleasant View", "isTarget": false}, {"x": 4784, "y": 5561, "city": "Summit Park", "isTarget": false}, {"x": 4775, "y": 6202, "city": "Cedar Hills", "isTarget": false}, {"x": 3093, "y": 2045, "city": "Vernal", "isTarget": false}, {"x": 4362, "y": 4601, "city": "Alpine", "isTarget": false}, {"x": 4417, "y": 4581, "city": "Washington Terrace", "isTarget": false}, {"x": 2500, "y": -1511, "city": "Park City", "isTarget": false}, {"x": 4320, "y": 4931, "city": "Hooper", "isTarget": false}, {"x": 4156, "y": 3826, "city": "Riverdale", "isTarget": false}, {"x": 2814, "y": 1369, "city": "Price", "isTarget": false}, {"x": 4138, "y": 4354, "city": "Plain City", "isTarget": false}, {"x": 4061, "y": 4097, "city": "Nibley", "isTarget": false}, {"x": 3942, "y": 3201, "city": "Providence", "isTarget": false}, {"x": 2355, "y": 530, "city": "Richfield", "isTarget": false}, {"x": 3760, "y": 3127, "city": "Farr West", "isTarget": false}, {"x": 3701, "y": 3543, "city": "Enoch", "isTarget": false}, {"x": 3415, "y": 1012, "city": "Snyderville", "isTarget": false}, {"x": 3314, "y": 2403, "city": "Ivins", "isTarget": false}, {"x": 3535, "y": 5316, "city": "Harrisville", "isTarget": false}, {"x": 3556, "y": 2962, "city": "South Weber", "isTarget": false}, {"x": 3340, "y": 2362, "city": "Santa Clara", "isTarget": false}, {"x": 2204, "y": 6, "city": "Nephi", "isTarget": false}, {"x": 2157, "y": -765, "city": "Roosevelt", "isTarget": false}, {"x": 1185, "y": -2948, "city": "Moab", "isTarget": false}, {"x": 2890, "y": 968, "city": "Midway", "isTarget": false}, {"x": 2915, "y": 2141, "city": "Perry", "isTarget": false}, {"x": 2996, "y": 1559, "city": "White City", "isTarget": false}, {"x": 2765, "y": 2348, "city": "Fruit Heights", "isTarget": false}, {"x": 2754, "y": -325, "city": "West Bountiful", "isTarget": false}, {"x": 2668, "y": 57, "city": "Hyde Park", "isTarget": false}, {"x": 2607, "y": 1991, "city": "Sunset", "isTarget": false}, {"x": 1715, "y": -2925, "city": "Ephraim", "isTarget": false}, {"x": 1107, "y": -4443, "city": "Kanab", "isTarget": false}, {"x": 2173, "y": -1238, "city": "Elk Ridge", "isTarget": false}, {"x": 1690, "y": -3522, "city": "Morgan", "isTarget": false}, {"x": 1902, "y": -2521, "city": "La Verkin", "isTarget": false}, {"x": 1946, "y": -2425, "city": "Mountain Green", "isTarget": false}];
+new Chart(document.getElementById('avpChart'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      { label: 'Target Cities', data: avpData.filter(d => d.isTarget), backgroundColor: '#3b82f6', pointRadius: 7, pointStyle: 'triangle' },
+      { label: 'Other Cities', data: avpData.filter(d => !d.isTarget), backgroundColor: '#475569', pointRadius: 3 },
+      { label: 'Perfect Fit', data: [{x:0,y:0},{x:60000,y:60000}], type: 'line', borderColor: '#64748b', borderDash: [5,5], pointRadius: 0, borderWidth: 1 }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } }, tooltip: { callbacks: { label: ctx => ctx.raw.city + ': actual=' + ctx.raw.x.toLocaleString() + ', pred=' + ctx.raw.y.toLocaleString() } } },
+    scales: {
+      x: { title: { display: true, text: 'Actual Commute Out', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: 'Predicted', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+  }
+});
+
+// Residual plot
+const residData = [{"x": 44694, "y": 3948, "city": "Salt Lake City", "isTarget": false}, {"x": 51203, "y": 5910, "city": "West Valley City", "isTarget": true}, {"x": 51101, "y": 7502, "city": "West Jordan", "isTarget": true}, {"x": 27110, "y": 27892, "city": "Unincorporated Area", "isTarget": false}, {"x": 41044, "y": 893, "city": "Sandy", "isTarget": false}, {"x": 31175, "y": 4016, "city": "Orem", "isTarget": false}, {"x": 35696, "y": -358, "city": "Lehi", "isTarget": true}, {"x": 31583, "y": -17450, "city": "St. George", "isTarget": false}, {"x": 27354, "y": 1077, "city": "Provo", "isTarget": false}, {"x": 26381, "y": 253, "city": "Ogden", "isTarget": false}, {"x": 40975, "y": -4172, "city": "South Jordan", "isTarget": true}, {"x": 29904, "y": 2258, "city": "Layton", "isTarget": false}, {"x": 28515, "y": 1710, "city": "Millcreek", "isTarget": false}, {"x": 25699, "y": 3455, "city": "Taylorsville", "isTarget": true}, {"x": 22249, "y": 6404, "city": "Herriman", "isTarget": true}, {"x": 25791, "y": -1903, "city": "Murray", "isTarget": false}, {"x": 20657, "y": 2936, "city": "Eagle Mountain", "isTarget": true}, {"x": 19470, "y": 1624, "city": "Draper", "isTarget": false}, {"x": 16766, "y": -1108, "city": "Logan", "isTarget": false}, {"x": 20284, "y": 2337, "city": "Riverton", "isTarget": true}, {"x": 20661, "y": -393, "city": "Spanish Fork", "isTarget": false}, {"x": 19129, "y": 1247, "city": "Saratoga Springs", "isTarget": true}, {"x": 18594, "y": -1219, "city": "Tooele", "isTarget": false}, {"x": 19861, "y": -1002, "city": "Bountiful", "isTarget": false}, {"x": 21290, "y": -2953, "city": "Roy", "isTarget": false}, {"x": 21810, "y": -3766, "city": "Midvale", "isTarget": false}, {"x": 18046, "y": 454, "city": "Kearns", "isTarget": true}, {"x": 18326, "y": -2211, "city": "Springville", "isTarget": false}, {"x": 17405, "y": -1574, "city": "Pleasant Grove", "isTarget": false}, {"x": 17532, "y": -1416, "city": "Cottonwood Heights", "isTarget": false}, {"x": 12622, "y": -4718, "city": "Cedar City", "isTarget": false}, {"x": 15956, "y": -1822, "city": "American Fork", "isTarget": false}, {"x": 16611, "y": -1314, "city": "Syracuse", "isTarget": false}, {"x": 15538, "y": -634, "city": "Magna", "isTarget": false}, {"x": 16727, "y": -2785, "city": "Holladay", "isTarget": false}, {"x": 17521, "y": -4232, "city": "Clearfield", "isTarget": false}, {"x": 17407, "y": -4618, "city": "Kaysville", "isTarget": false}, {"x": 13292, "y": -2144, "city": "Washington", "isTarget": false}, {"x": 17239, "y": -5250, "city": "South Salt Lake", "isTarget": false}, {"x": 14031, "y": -3814, "city": "Payson", "isTarget": false}, {"x": 14392, "y": -3139, "city": "Clinton", "isTarget": false}, {"x": 11633, "y": -1778, "city": "North Salt Lake", "isTarget": false}, {"x": 14188, "y": -4665, "city": "Farmington", "isTarget": false}, {"x": 10770, "y": -2611, "city": "Heber", "isTarget": false}, {"x": 11619, "y": -3505, "city": "Brigham City", "isTarget": false}, {"x": 12478, "y": -2813, "city": "North Ogden", "isTarget": false}, {"x": 12334, "y": -3089, "city": "West Haven", "isTarget": false}, {"x": 12546, "y": -3453, "city": "Bluffdale", "isTarget": false}, {"x": 9683, "y": -2449, "city": "Hurricane", "isTarget": false}, {"x": 11600, "y": -2701, "city": "Highland", "isTarget": false}, {"x": 11152, "y": -3090, "city": "Santaquin", "isTarget": false}, {"x": 10699, "y": -3031, "city": "South Ogden", "isTarget": false}, {"x": 11204, "y": -4059, "city": "Centerville", "isTarget": false}, {"x": 8673, "y": -1972, "city": "Grantsville", "isTarget": false}, {"x": 8463, "y": -1988, "city": "Smithfield", "isTarget": false}, {"x": 10230, "y": -3769, "city": "Vineyard", "isTarget": false}, {"x": 7624, "y": -1603, "city": "Mapleton", "isTarget": false}, {"x": 7589, "y": -1693, "city": "Stansbury Park", "isTarget": false}, {"x": 5905, "y": -1049, "city": "Tremonton", "isTarget": false}, {"x": 7697, "y": -2270, "city": "Woods Cross", "isTarget": false}, {"x": 6218, "y": -1099, "city": "Hyrum", "isTarget": false}, {"x": 4755, "y": 100, "city": "North Logan", "isTarget": false}, {"x": 4732, "y": 273, "city": "Lindon", "isTarget": false}, {"x": 7066, "y": -1779, "city": "West Point", "isTarget": false}, {"x": 7014, "y": -2017, "city": "Salem", "isTarget": false}, {"x": 6343, "y": -1358, "city": "Pleasant View", "isTarget": false}, {"x": 5561, "y": -777, "city": "Summit Park", "isTarget": false}, {"x": 6202, "y": -1427, "city": "Cedar Hills", "isTarget": false}, {"x": 2045, "y": 1048, "city": "Vernal", "isTarget": false}, {"x": 4601, "y": -239, "city": "Alpine", "isTarget": false}, {"x": 4581, "y": -164, "city": "Washington Terrace", "isTarget": false}, {"x": -1511, "y": 4011, "city": "Park City", "isTarget": false}, {"x": 4931, "y": -611, "city": "Hooper", "isTarget": false}, {"x": 3826, "y": 330, "city": "Riverdale", "isTarget": false}, {"x": 1369, "y": 1445, "city": "Price", "isTarget": false}, {"x": 4354, "y": -216, "city": "Plain City", "isTarget": false}, {"x": 4097, "y": -36, "city": "Nibley", "isTarget": false}, {"x": 3201, "y": 741, "city": "Providence", "isTarget": false}, {"x": 530, "y": 1825, "city": "Richfield", "isTarget": false}, {"x": 3127, "y": 633, "city": "Farr West", "isTarget": false}, {"x": 3543, "y": 158, "city": "Enoch", "isTarget": false}, {"x": 1012, "y": 2403, "city": "Snyderville", "isTarget": false}, {"x": 2403, "y": 911, "city": "Ivins", "isTarget": false}, {"x": 5316, "y": -1781, "city": "Harrisville", "isTarget": false}, {"x": 2962, "y": 594, "city": "South Weber", "isTarget": false}, {"x": 2362, "y": 978, "city": "Santa Clara", "isTarget": false}, {"x": 6, "y": 2198, "city": "Nephi", "isTarget": false}, {"x": -765, "y": 2922, "city": "Roosevelt", "isTarget": false}, {"x": -2948, "y": 4133, "city": "Moab", "isTarget": false}, {"x": 968, "y": 1922, "city": "Midway", "isTarget": false}, {"x": 2141, "y": 774, "city": "Perry", "isTarget": false}, {"x": 1559, "y": 1437, "city": "White City", "isTarget": false}, {"x": 2348, "y": 417, "city": "Fruit Heights", "isTarget": false}, {"x": -325, "y": 3079, "city": "West Bountiful", "isTarget": false}, {"x": 57, "y": 2611, "city": "Hyde Park", "isTarget": false}, {"x": 1991, "y": 616, "city": "Sunset", "isTarget": false}, {"x": -2925, "y": 4640, "city": "Ephraim", "isTarget": false}, {"x": -4443, "y": 5550, "city": "Kanab", "isTarget": false}, {"x": -1238, "y": 3411, "city": "Elk Ridge", "isTarget": false}, {"x": -3522, "y": 5212, "city": "Morgan", "isTarget": false}, {"x": -2521, "y": 4423, "city": "La Verkin", "isTarget": false}, {"x": -2425, "y": 4371, "city": "Mountain Green", "isTarget": false}];
+new Chart(document.getElementById('residChart'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      { label: 'Target', data: residData.filter(d => d.isTarget), backgroundColor: '#3b82f6', pointRadius: 6, pointStyle: 'triangle' },
+      { label: 'Other', data: residData.filter(d => !d.isTarget), backgroundColor: '#475569', pointRadius: 3 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } }, tooltip: { callbacks: { label: ctx => ctx.raw.city } } },
+    scales: {
+      x: { title: { display: true, text: 'Predicted', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: 'Residual', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+  }
+});
+
+// Target cities bar
+const targetCities = [{"city": "West Valley City", "actual": 57113, "predicted": 51203}, {"city": "West Jordan", "actual": 58603, "predicted": 51100}, {"city": "Lehi", "actual": 35338, "predicted": 35696}, {"city": "South Jordan", "actual": 36803, "predicted": 40974}, {"city": "Taylorsville", "actual": 29154, "predicted": 25698}, {"city": "Herriman", "actual": 28653, "predicted": 22248}, {"city": "Eagle Mountain", "actual": 23593, "predicted": 20657}, {"city": "Riverton", "actual": 22621, "predicted": 20283}, {"city": "Saratoga Springs", "actual": 20376, "predicted": 19129}, {"city": "Kearns", "actual": 18500, "predicted": 18045}];
+
+new Chart(document.getElementById('targetChart'), {
+  type: 'bar',
+  data: {
+    labels: targetCities.map(d => d.city),
+    datasets: [
+      { label: 'Actual', data: targetCities.map(d => d.actual), backgroundColor: '#3b82f6', borderRadius: 4 },
+      { label: 'Predicted', data: targetCities.map(d => d.predicted), backgroundColor: '#f59e0b', borderRadius: 4 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#cbd5e1', maxRotation: 45 }, grid: { display: false } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+  }
+});
+</script>
+
+<div class="container" style="padding-bottom:3rem;">
+  <div class="insight">
+    <strong>Methodology Note:</strong> OLS linear regression with 8 predictors on {len(valid)} Utah cities (2,000+ employed residents).
+    DV = commuter outflow (LODES 2023). IVs drawn from LODES, ACS S0801, Census demographics, and UTA transit data.
+    VIF checked for multicollinearity (all &lt; 5 = acceptable). Residual normality assessed via Q-Q correlation ({result['normality_corr']:.3f}).
+    Citation: "Multiple regression analysis of {len(valid)} Utah cities shows that [significant predictors] are the strongest
+    determinants of commuter outflow, explaining {result['r_squared']:.0%} of variance (adjusted R² = {result['adj_r_squared']:.0%})."
+  </div>
+  <p style="color:#64748b; font-size:0.75rem; margin-top:1rem;">
+    Source: LODES 8.4 (2023), ACS S0801 (2023), UTA Ridership, Census Demographics | rydlnk LLC
+  </p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Large UDOT raw data files (re-downloadable from UDOT)
+01_Raw_Data/UDOT_CCS_Hourly/*.xlsx
+01_Raw_Data/UDOT_AADT/*.xlsx
+01_Raw_Data/UDOT_AADT/*.pdf
+01_Raw_Data/UDOT_AADT/*.kmz
+
+# PeMS raw exports (re-downloadable from udot.iteris-pems.com)
+01_Raw_Data/PeMS_Congestion/*.xlsx
+
+# OS files
+.DS_Store
+Thumbs.db
+*.Zone.Identifier
+
+# Python
+__pycache__/
+*.pyc

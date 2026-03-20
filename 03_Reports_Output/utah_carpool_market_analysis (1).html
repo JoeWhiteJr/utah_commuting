@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Utah Carpool Market Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'DM Sans',-apple-system,sans-serif;background:#0a0a0a;color:#e5e5e5;min-height:100vh;padding:24px;line-height:1.5}
+  .header{margin-bottom:28px}.header-row{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .header h1{font-size:26px;font-weight:700;color:#fafafa;letter-spacing:-0.02em}.header p{color:#737373;font-size:14px}
+  .badges{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.badge{background:#1a1a1a;border:1px solid #333;padding:3px 10px;border-radius:5px;font-size:12px;color:#a3a3a3}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid #262626;margin-bottom:24px;overflow-x:auto}
+  .tab{padding:10px 16px;background:0;color:#737373;border:none;border-bottom:2px solid transparent;cursor:pointer;font-size:13px;font-weight:400;font-family:inherit;border-radius:6px 6px 0 0;transition:all .2s;white-space:nowrap}
+  .tab:hover{color:#a3a3a3;background:#111}.tab.active{background:#1a1a1a;color:#fafafa;font-weight:600;border-bottom-color:#ef4444}
+  .tab-content{display:none}.tab-content.active{display:block}
+  .callout{border-radius:8px;padding:14px 16px;margin-bottom:20px;font-size:13px;line-height:1.6}
+  .callout-amber{background:#1a1a0a;border:1px solid #422006;color:#fbbf24}
+  .callout-green{background:#0a1a0a;border:1px solid #14532d;color:#4ade80}
+  .callout-red{background:#1a0a0a;border:1px solid #7f1d1d;color:#fca5a5}
+  .callout-blue{background:#0a0f1a;border:1px solid #1e3a5f;color:#93c5fd}
+  .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+  .kpi{background:#141414;border:1px solid #262626;border-radius:10px;padding:16px;text-align:center}
+  .kpi .value{font-size:22px;font-weight:700;color:#ef4444}.kpi .value.blue{color:#3b82f6}.kpi .value.green{color:#22c55e}.kpi .value.amber{color:#f59e0b}
+  .kpi .label{font-size:11px;color:#737373;margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+  .card{background:#141414;border:1px solid #262626;border-radius:10px;padding:18px;margin-bottom:16px}
+  .card h2{font-size:16px;font-weight:600;color:#fafafa;margin-bottom:14px}
+  .corridor-card{background:#141414;border:1px solid #262626;border-radius:10px;padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color .2s}
+  .corridor-card:hover{border-color:#404040}
+  .corridor-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .corridor-info{flex:1;min-width:0}.corridor-badges{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+  .opp-badge{color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap}
+  .corridor-name{font-size:14px;font-weight:600;color:#fafafa}
+  .corridor-stats{display:flex;gap:16px;font-size:12px;color:#a3a3a3;margin-top:4px;flex-wrap:wrap}
+  .pain-section{text-align:right;flex-shrink:0}.pain-label{font-size:11px;color:#737373;margin-bottom:4px}
+  .pain-row{display:flex;align-items:center;gap:6px}.pain-bar-bg{width:70px;height:8px;background:#262626;border-radius:4px;overflow:hidden}
+  .pain-bar{height:100%;border-radius:4px}.pain-num{font-size:14px;font-weight:700}
+  .corridor-details{display:none;margin-top:14px;padding-top:14px;border-top:1px solid #262626}
+  .corridor-card.expanded .corridor-details{display:block}
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.detail-grid{grid-template-columns:1fr}}
+  .detail-label{color:#737373;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+  .detail-text{color:#d4d4d4;font-size:13px;line-height:1.5}
+  .segment-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .segment-tag{background:#262626;padding:3px 8px;border-radius:4px;font-size:12px;color:#d4d4d4}
+  .mini-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+  .mini-table th{text-align:left;padding:5px 8px;color:#737373;font-weight:600;border-bottom:1px solid #333;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+  .mini-table td{padding:5px 8px;border-bottom:1px solid #1f1f1f;color:#d4d4d4}.mini-table .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .mini-table tr:hover td{background:#1a1a1a}
+  .segment-card{background:#141414;border:1px solid #262626;border-radius:10px;padding:18px;margin-bottom:14px}
+  .segment-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}.segment-icon{font-size:22px}
+  .segment-header h3{font-size:16px;font-weight:600;color:#fafafa;margin:0;text-transform:none;letter-spacing:0}
+  .segment-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px}
+  @media(max-width:700px){.segment-grid{grid-template-columns:1fr}}
+  .segment-full{grid-column:1/-1}
+  .hook-box{grid-column:1/-1;background:#1a1a1a;padding:10px 12px;border-radius:6px;border:1px solid #333;font-size:13px}
+  .hook-label{color:#fbbf24;font-weight:600;font-size:12px}
+  .data-row{background:#141414;border:1px solid #262626;border-radius:8px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:160px 1fr 70px 60px 140px;gap:10px;align-items:center;font-size:13px}
+  @media(max-width:900px){.data-row{grid-template-columns:1fr 1fr}}
+  .data-name{font-weight:600;color:#fafafa}.data-what{color:#a3a3a3}.data-lag{color:#737373;font-size:12px}
+  .data-cost{font-size:12px;font-weight:600}.cost-free{color:#4ade80}.cost-ask{color:#fbbf24}
+  .data-status{font-size:12px;color:#a3a3a3}
+  .chart-wrap{position:relative;width:100%;margin:10px 0}
+  .chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.chart-row{grid-template-columns:1fr}}
+  .flow-bar{display:flex;align-items:center;gap:8px;margin:4px 0}
+  .flow-bar .lbl{font-size:12px;white-space:nowrap;min-width:180px;text-align:right;color:#a3a3a3}
+  .flow-bar .bar{height:20px;background:linear-gradient(90deg,#ef4444,#f97316);border-radius:3px;min-width:2px;transition:width .4s}
+  .flow-bar .val{font-size:12px;font-weight:700;min-width:55px;color:#fafafa}
+  .full-table{width:100%;border-collapse:collapse;font-size:12px}
+  .full-table th{text-align:left;padding:8px 10px;color:#a3a3a3;font-weight:600;border-bottom:1px solid #333;font-size:11px}
+  .full-table td{padding:7px 10px;border-bottom:1px solid #1a1a1a;color:#d4d4d4}
+  .full-table tr:hover td{background:#1a1a1a}.full-table .num{text-align:right;font-variant-numeric:tabular-nums}
+  .full-table .pos{color:#4ade80;font-weight:600}.full-table .neg{color:#f87171;font-weight:600}
+  .phase{margin-bottom:18px}.phase-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .phase-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+  .phase-title{font-size:14px;font-weight:600;color:#fafafa}.phase-items{margin-left:36px}
+  .phase-item{font-size:13px;color:#a3a3a3;line-height:1.5;padding:3px 0 3px 12px;border-left:2px solid rgba(255,255,255,.05)}
+  .phase-item.highlight{color:#fbbf24;font-weight:600}
+  .warning-items{margin-top:8px;line-height:1.7;color:#d4d4d4;font-size:13px}
+  .data-note{margin-top:16px;background:#141414;border:1px solid #262626;border-radius:8px;padding:14px;font-size:13px}
+  .data-note-title{font-weight:600;color:#fafafa;margin-bottom:6px}.data-note-text{color:#a3a3a3;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row"><span style="font-size:28px">🚗</span><h1>Utah Carpool Market Analysis</h1></div>
+  <p>Strategic corridor & segment analysis — backed by Census LODES 2023 data (1.6M worker-commutes)</p>
+  <div class="badges"><span class="badge">Census LODES 8.4</span><span class="badge">2023 Data</span><span class="badge">333 Cities</span><span class="badge">27,275 City Pairs</span></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('corridors',this)">🛣️ Corridors</button>
+  <button class="tab" onclick="showTab('census',this)">📈 Census Data</button>
+  <button class="tab" onclick="showTab('segments',this)">👥 Segments</button>
+  <button class="tab" onclick="showTab('data',this)">📊 Sources</button>
+  <button class="tab" onclick="showTab('action',this)">🎯 Action Plan</button>
+</div>
+
+<!-- ══════ CORRIDORS ══════ -->
+<div id="tab-corridors" class="tab-content active">
+  <div class="kpi-row">
+    <div class="kpi"><div class="value">1,619,040</div><div class="label">Total Worker-Commutes</div></div>
+    <div class="kpi"><div class="value blue">189,901</div><div class="label">Net Inflow to SLC</div></div>
+    <div class="kpi"><div class="value amber">93.4%</div><div class="label">Eagle Mtn Leaves Daily</div></div>
+    <div class="kpi"><div class="value green">14,010</div><div class="label">Orem ↔ Provo Corridor</div></div>
+  </div>
+  <div class="callout callout-amber"><strong>REAL DATA:</strong> Every flow below is from Census LODES 2023. Click any corridor to expand verified worker counts, target segments, and timing.</div>
+
+  <div class="corridor-card" onclick="toggleCorridor(this)"><div class="corridor-top"><div class="corridor-info"><div class="corridor-badges"><span class="opp-badge" style="background:#ef4444">HIGHEST</span><span class="corridor-name">Utah County → Salt Lake City (I-15 North)</span></div><div class="corridor-stats"><span>📊 42,000+ suburb→SLC verified</span><span>⏱️ 25-40 min added</span></div></div><div class="pain-section"><div class="pain-label">PAIN</div><div class="pain-row"><div class="pain-bar-bg"><div class="pain-bar" style="width:95%;background:#ef4444"></div></div><span class="pain-num" style="color:#ef4444">95</span></div></div></div><div class="corridor-details"><div class="detail-grid"><div><div class="detail-label">Why This Corridor</div><div class="detail-text">SLC pulls 189,901 net workers daily — 3x its own working population. Pioneer Crossing at 157% capacity. UDOT spending $1.4B+. $945M light rail proposed Lehi↔Draper.</div><div class="detail-label" style="margin-top:12px">Peak Times</div><div class="detail-text">AM: 6:30-8:30 NB | PM: 4:00-6:30 SB</div></div><div><div class="detail-label">Verified LODES Flows</div><table class="mini-table"><thead><tr><th>From</th><th>To</th><th class="num">Workers</th></tr></thead><tbody><tr><td>West Jordan</td><td>SLC</td><td class="num">16,166</td></tr><tr><td>Sandy</td><td>SLC</td><td class="num">11,267</td></tr><tr><td>South Jordan</td><td>SLC</td><td class="num">8,914</td></tr><tr><td>Herriman</td><td>SLC</td><td class="num">5,829</td></tr><tr><td>Lehi</td><td>SLC</td><td class="num">4,802</td></tr><tr><td>Draper</td><td>SLC</td><td class="num">4,437</td></tr><tr><td>Provo</td><td>SLC</td><td class="num">2,428</td></tr></tbody></table></div></div><div style="margin-top:12px"><div class="detail-label">Target Segments</div><div class="segment-tags"><span class="segment-tag">Tech workers</span><span class="segment-tag">College students</span><span class="segment-tag">Service workers</span></div></div></div></div>
+
+  <div class="corridor-card" onclick="toggleCorridor(this)"><div class="corridor-top"><div class="corridor-info"><div class="corridor-badges"><span class="opp-badge" style="background:#f97316">VERY HIGH — BEACHHEAD</span><span class="corridor-name">Eagle Mountain / Saratoga Springs → Lehi & I-15</span></div><div class="corridor-stats"><span>📊 5,404 to Lehi alone</span><span>⏱️ 20-35 min added</span></div></div><div class="pain-section"><div class="pain-label">PAIN</div><div class="pain-row"><div class="pain-bar-bg"><div class="pain-bar" style="width:90%;background:#f97316"></div></div><span class="pain-num" style="color:#f97316">90</span></div></div></div><div class="corridor-details"><div class="detail-grid"><div><div class="detail-label">Why This Is Your Beachhead</div><div class="detail-text">Eagle Mountain: 25,271 employed residents, only 5,097 local jobs — <strong style="color:#fbbf24">93.4% leave town daily</strong>. Saratoga Springs exports 15,197 net workers. No direct freeway. 12-15% annual pop growth. Mountain View Corridor won't open until 2028.</div><div class="detail-label" style="margin-top:12px">Peak Times</div><div class="detail-text">AM: 6:00-8:00 EB | PM: 4:30-6:30 WB</div></div><div><div class="detail-label">Verified LODES Flows</div><table class="mini-table"><thead><tr><th>From</th><th>To</th><th class="num">Workers</th></tr></thead><tbody><tr><td>Saratoga Springs</td><td>Lehi</td><td class="num">2,778</td></tr><tr><td>Eagle Mountain</td><td>Lehi</td><td class="num">2,626</td></tr></tbody></table><div style="margin-top:8px;padding:8px;background:#1a1a0a;border:1px solid #422006;border-radius:6px;font-size:12px;color:#fbbf24">⚠️ 2023 data. With 12-15% growth, current est: <strong>6,500-7,500+</strong></div></div></div><div style="margin-top:12px"><div class="detail-label">Target Segments</div><div class="segment-tags"><span class="segment-tag">Young families</span><span class="segment-tag">Tech commuters</span><span class="segment-tag">Construction/trades</span></div></div></div></div>
+
+  <div class="corridor-card" onclick="toggleCorridor(this)"><div class="corridor-top"><div class="corridor-info"><div class="corridor-badges"><span class="opp-badge" style="background:#eab308">HIGH (students)</span><span class="corridor-name">Provo ↔ Orem Bidirectional</span></div><div class="corridor-stats"><span>📊 14,010 bidirectional</span><span>⏱️ 10-15 min added</span></div></div><div class="pain-section"><div class="pain-label">PAIN</div><div class="pain-row"><div class="pain-bar-bg"><div class="pain-bar" style="width:55%;background:#eab308"></div></div><span class="pain-num" style="color:#eab308">55</span></div></div></div><div class="corridor-details"><div class="detail-grid"><div><div class="detail-label">Why This Corridor</div><div class="detail-text">Strongest bidirectional pair in the state. UVX exists but limited. BYU parking $60/sem. Student segment = price-sensitive, schedule-predictable, highly social.</div><div class="detail-label" style="margin-top:12px">Peak Times</div><div class="detail-text">AM: 7:30-9:00 | PM: 2:00-5:00 (class blocks)</div></div><div><div class="detail-label">Verified LODES Flows</div><table class="mini-table"><thead><tr><th>From</th><th>To</th><th class="num">Workers</th></tr></thead><tbody><tr><td>Orem</td><td>Provo</td><td class="num">7,661</td></tr><tr><td>Provo</td><td>Orem</td><td class="num">6,349</td></tr><tr><td>Spanish Fork</td><td>Provo</td><td class="num">3,618</td></tr><tr><td>Springville</td><td>Provo</td><td class="num">3,387</td></tr></tbody></table></div></div><div style="margin-top:12px"><div class="detail-label">Target Segments</div><div class="segment-tags"><span class="segment-tag">BYU ↔ UVU students</span><span class="segment-tag">Retail/service</span><span class="segment-tag">Parents</span></div></div></div></div>
+
+  <div class="corridor-card" onclick="toggleCorridor(this)"><div class="corridor-top"><div class="corridor-info"><div class="corridor-badges"><span class="opp-badge" style="background:#22c55e">MODERATE-HIGH</span><span class="corridor-name">South Utah County → Provo / SLC</span></div><div class="corridor-stats"><span>📊 7,000+ to Provo</span><span>⏱️ 15-25 min added</span></div></div><div class="pain-section"><div class="pain-label">PAIN</div><div class="pain-row"><div class="pain-bar-bg"><div class="pain-bar" style="width:70%;background:#22c55e"></div></div><span class="pain-num" style="color:#22c55e">70</span></div></div></div><div class="corridor-details"><div class="detail-grid"><div><div class="detail-label">Why This Corridor</div><div class="detail-text">Spanish Fork + Springville send 7,005 workers to Provo daily. Affordable housing pushes families south while jobs stay north. New I-15 interchange being built.</div></div><div><div class="detail-label">Verified LODES Flows</div><table class="mini-table"><thead><tr><th>From</th><th>To</th><th class="num">Workers</th></tr></thead><tbody><tr><td>Spanish Fork</td><td>Provo</td><td class="num">3,618</td></tr><tr><td>Springville</td><td>Provo</td><td class="num">3,387</td></tr></tbody></table></div></div></div></div>
+
+  <div class="corridor-card" onclick="toggleCorridor(this)"><div class="corridor-top"><div class="corridor-info"><div class="corridor-badges"><span class="opp-badge" style="background:#3b82f6">MODERATE</span><span class="corridor-name">Davis County ↔ Salt Lake County</span></div><div class="corridor-stats"><span>📊 High volume, FrontRunner serves well</span><span>⏱️ 15-25 min</span></div></div><div class="pain-section"><div class="pain-label">PAIN</div><div class="pain-row"><div class="pain-bar-bg"><div class="pain-bar" style="width:60%;background:#3b82f6"></div></div><span class="pain-num" style="color:#3b82f6">60</span></div></div></div><div class="corridor-details"><div class="detail-grid"><div><div class="detail-text">Layton: 37,883 residents, 30,767 jobs (-7,116 net), 15.1% self-contained. FrontRunner = 4M+ riders/yr. New 1800 N interchange ($385M). Less unmet demand than Utah County.</div></div><div><div class="detail-text">FrontRunner already captures significant mode share. Carpool opportunity is in first/last mile connections and off-peak times when FrontRunner frequency drops.</div></div></div></div></div>
+
+  <div class="corridor-card" onclick="toggleCorridor(this)"><div class="corridor-top"><div class="corridor-info"><div class="corridor-badges"><span class="opp-badge" style="background:#8b5cf6">MODERATE</span><span class="corridor-name">Weber County → Salt Lake County</span></div><div class="corridor-stats"><span>📊 Ogden: +21,626 net importer</span><span>⏱️ 20-30 min</span></div></div><div class="pain-section"><div class="pain-label">PAIN</div><div class="pain-row"><div class="pain-bar-bg"><div class="pain-bar" style="width:50%;background:#8b5cf6"></div></div><span class="pain-num" style="color:#8b5cf6">50</span></div></div></div><div class="corridor-details"><div class="detail-grid"><div><div class="detail-text">Ogden: 41,290 residents, 62,916 jobs, 35.5% self-contained. Long commute (35+ mi) makes per-trip gas savings ($8-15) very compelling for carpooling.</div></div><div><div class="detail-text">FrontRunner covers some demand. Outflow is from surrounding Weber suburbs into SLC. Distance = strongest cost-saving argument for riders.</div></div></div></div></div>
+</div>
+
+<!-- ══════ CENSUS DATA ══════ -->
+<div id="tab-census" class="tab-content">
+  <div class="callout callout-blue"><strong>SOURCE:</strong> U.S. Census Bureau LEHD/LODES 8.4 — 2023 employment data, released Dec 2025. 1,619,040 worker-commutes across 333 cities. Only workers who both live AND work in Utah.</div>
+
+  <div class="card"><h2>Top 15 Commuting Flows</h2>
+    <div class="flow-bar"><span class="lbl">SLC → SLC</span><span class="bar" style="width:100%"></span><span class="val">48,678</span></div>
+    <div class="flow-bar"><span class="lbl">St. George → St. George</span><span class="bar" style="width:57.6%"></span><span class="val">28,023</span></div>
+    <div class="flow-bar"><span class="lbl">West Valley → SLC</span><span class="bar" style="width:44.7%"></span><span class="val">21,776</span></div>
+    <div class="flow-bar"><span class="lbl">West Jordan → SLC</span><span class="bar" style="width:33.2%"></span><span class="val">16,166</span></div>
+    <div class="flow-bar"><span class="lbl">Ogden → Ogden</span><span class="bar" style="width:30.1%"></span><span class="val">14,656</span></div>
+    <div class="flow-bar"><span class="lbl">Provo → Provo</span><span class="bar" style="width:26.7%"></span><span class="val">12,978</span></div>
+    <div class="flow-bar"><span class="lbl">Millcreek → SLC</span><span class="bar" style="width:25%"></span><span class="val">12,150</span></div>
+    <div class="flow-bar"><span class="lbl">Sandy → SLC</span><span class="bar" style="width:23.1%"></span><span class="val">11,267</span></div>
+    <div class="flow-bar"><span class="lbl">WVC → WVC</span><span class="bar" style="width:20.1%"></span><span class="val">9,776</span></div>
+    <div class="flow-bar"><span class="lbl">Orem → Orem</span><span class="bar" style="width:19.8%"></span><span class="val">9,629</span></div>
+    <div class="flow-bar"><span class="lbl">Taylorsville → SLC</span><span class="bar" style="width:18.5%"></span><span class="val">9,030</span></div>
+    <div class="flow-bar"><span class="lbl">South Jordan → SLC</span><span class="bar" style="width:18.3%"></span><span class="val">8,914</span></div>
+    <div class="flow-bar"><span class="lbl">Cedar City → Cedar City</span><span class="bar" style="width:18%"></span><span class="val">8,772</span></div>
+    <div class="flow-bar"><span class="lbl">Logan → Logan</span><span class="bar" style="width:18%"></span><span class="val">8,739</span></div>
+    <div class="flow-bar"><span class="lbl">Murray → SLC</span><span class="bar" style="width:16.4%"></span><span class="val">7,984</span></div>
+  </div>
+
+  <div class="card"><h2>Jobs vs. Employed Residents — Top 15</h2><div class="chart-wrap" style="height:480px"><canvas id="jobsVsResidents"></canvas></div></div>
+
+  <div class="chart-row">
+    <div class="card"><h2>Top Net Importers</h2><div class="chart-wrap" style="height:340px"><canvas id="netImporters"></canvas></div></div>
+    <div class="card"><h2>Top Net Exporters (Bedroom Communities)</h2><div class="chart-wrap" style="height:340px"><canvas id="netExporters"></canvas></div></div>
+  </div>
+  <div class="chart-row">
+    <div class="card"><h2>Self-Containment Rate</h2><div class="chart-wrap" style="height:340px"><canvas id="selfContained"></canvas></div></div>
+    <div class="card"><h2>Bidirectional Corridors</h2><div class="chart-wrap" style="height:340px"><canvas id="corridorChart"></canvas></div></div>
+  </div>
+
+  <div class="card"><h2>Top 20 Cities — Full Summary</h2><div style="overflow-x:auto"><table class="full-table"><thead><tr><th>City</th><th class="num">Residents</th><th class="num">Jobs</th><th class="num">Live+Work</th><th class="num">Net Inflow</th><th class="num">Self-%</th></tr></thead><tbody>
+    <tr><td>Salt Lake City</td><td class="num">97,320</td><td class="num">287,221</td><td class="num">48,678</td><td class="num pos">+189,901</td><td class="num">50.0%</td></tr>
+    <tr><td>West Valley City</td><td class="num">66,889</td><td class="num">68,774</td><td class="num">9,776</td><td class="num pos">+1,885</td><td class="num">14.6%</td></tr>
+    <tr><td>West Jordan</td><td class="num">65,342</td><td class="num">39,711</td><td class="num">6,739</td><td class="num neg">-25,631</td><td class="num">10.3%</td></tr>
+    <tr><td>Sandy</td><td class="num">48,329</td><td class="num">51,805</td><td class="num">6,392</td><td class="num pos">+3,476</td><td class="num">13.2%</td></tr>
+    <tr><td>Orem</td><td class="num">44,820</td><td class="num">49,474</td><td class="num">9,629</td><td class="num pos">+4,654</td><td class="num">21.5%</td></tr>
+    <tr><td>Lehi</td><td class="num">42,986</td><td class="num">49,428</td><td class="num">7,648</td><td class="num pos">+6,442</td><td class="num">17.8%</td></tr>
+    <tr><td>St. George</td><td class="num">42,156</td><td class="num">56,828</td><td class="num">28,023</td><td class="num pos">+14,672</td><td class="num">66.5%</td></tr>
+    <tr><td>Provo</td><td class="num">41,409</td><td class="num">62,291</td><td class="num">12,978</td><td class="num pos">+20,882</td><td class="num">31.3%</td></tr>
+    <tr><td>Ogden</td><td class="num">41,290</td><td class="num">62,916</td><td class="num">14,656</td><td class="num pos">+21,626</td><td class="num">35.5%</td></tr>
+    <tr><td>South Jordan</td><td class="num">41,093</td><td class="num">35,731</td><td class="num">4,290</td><td class="num neg">-5,362</td><td class="num">10.4%</td></tr>
+    <tr><td>Layton</td><td class="num">37,883</td><td class="num">30,767</td><td class="num">5,721</td><td class="num neg">-7,116</td><td class="num">15.1%</td></tr>
+    <tr><td>Millcreek</td><td class="num">32,583</td><td class="num">26,981</td><td class="num">2,358</td><td class="num neg">-5,602</td><td class="num">7.2%</td></tr>
+    <tr><td>Taylorsville</td><td class="num">30,806</td><td class="num">20,507</td><td class="num">1,652</td><td class="num neg">-10,299</td><td class="num">5.4%</td></tr>
+    <tr><td>Herriman</td><td class="num">30,218</td><td class="num">7,339</td><td class="num">1,565</td><td class="num neg">-22,879</td><td class="num">5.2%</td></tr>
+    <tr><td>Murray</td><td class="num">26,990</td><td class="num">46,398</td><td class="num">3,102</td><td class="num pos">+19,408</td><td class="num">11.5%</td></tr>
+    <tr><td>Eagle Mountain</td><td class="num">25,271</td><td class="num">5,097</td><td class="num">1,678</td><td class="num neg">-20,174</td><td class="num">6.6%</td></tr>
+    <tr><td>Draper</td><td class="num">24,480</td><td class="num">48,373</td><td class="num">3,386</td><td class="num pos">+23,893</td><td class="num">13.8%</td></tr>
+    <tr><td>Logan</td><td class="num">24,397</td><td class="num">29,319</td><td class="num">8,739</td><td class="num pos">+4,922</td><td class="num">35.8%</td></tr>
+    <tr><td>Riverton</td><td class="num">24,327</td><td class="num">13,456</td><td class="num">1,706</td><td class="num neg">-10,871</td><td class="num">7.0%</td></tr>
+  </tbody></table></div></div>
+</div>
+
+<!-- ══════ SEGMENTS ══════ -->
+<div id="tab-segments" class="tab-content">
+  <div class="segment-card"><div class="segment-header"><span class="segment-icon">💻</span><h3>Tech Workers (Silicon Slopes)</h3></div><div class="segment-grid"><div><div class="detail-label">Market Size</div><div class="detail-text">~80-100K — Lehi: 49,428 jobs, Draper: +23,893 net</div></div><div><div class="detail-label">Where</div><div class="detail-text">Live: Lehi, AF, Eagle Mtn, Saratoga | Work: Lehi, Draper, SLC</div></div><div><div class="detail-label">Schedule</div><div class="detail-text">8-5 or 9-6, many hybrid Tu/W/Th</div></div><div><div class="detail-label">Price</div><div class="detail-text">$5-12/ride, premium for guaranteed schedule</div></div><div class="segment-full"><div class="detail-label">Willingness</div><div class="detail-text">HIGH — tech-savvy, app-native, value time</div></div><div class="hook-box"><span class="hook-label">🎣 HOOK: </span>Time savings + productivity during commute + parking avoidance</div></div></div>
+  <div class="segment-card"><div class="segment-header"><span class="segment-icon">🎓</span><h3>College Students (BYU / UVU / U of U)</h3></div><div class="segment-grid"><div><div class="detail-label">Market Size</div><div class="detail-text">~70K enrolled, ~40K commuters. Provo: 62,291 jobs</div></div><div><div class="detail-label">Where</div><div class="detail-text">Scattered Utah County + SLC. BYU IDs = UTA passes</div></div><div><div class="detail-label">Schedule</div><div class="detail-text">MWF / TTh class blocks, predictable but varied</div></div><div><div class="detail-label">Price</div><div class="detail-text">$2-5/ride (must beat UTA + parking $60/sem)</div></div><div class="segment-full"><div class="detail-label">Willingness</div><div class="detail-text">VERY HIGH — price-sensitive, hate parking, social</div></div><div class="hook-box"><span class="hook-label">🎣 HOOK: </span>Cheaper than parking + gas, social/networking, schedule-matched</div></div></div>
+  <div class="segment-card"><div class="segment-header"><span class="segment-icon">👨‍👩‍👧</span><h3>Young Families / Parents</h3></div><div class="segment-grid"><div><div class="detail-label">Market Size</div><div class="detail-text">Herriman: 30,218 res / 5.2% self. Eagle Mtn: 25,271 / 6.6%</div></div><div><div class="detail-label">Where</div><div class="detail-text">Eagle Mtn, Saratoga, Herriman, S. Jordan, Spanish Fork</div></div><div><div class="detail-label">Schedule</div><div class="detail-text">Rigid — school drop-off/pickup constrains timing</div></div><div><div class="detail-label">Price</div><div class="detail-text">$4-8/ride</div></div><div class="segment-full"><div class="detail-label">Willingness</div><div class="detail-text">MODERATE — logistics barrier, but $200-400/mo savings compelling</div></div><div class="hook-box"><span class="hook-label">🎣 HOOK: </span>Save on second car, gas savings, reliability</div></div></div>
+  <div class="segment-card"><div class="segment-header"><span class="segment-icon">🏥</span><h3>Service / Retail / Healthcare</h3></div><div class="segment-grid"><div><div class="detail-label">Market Size</div><div class="detail-text">~150K+ Wasatch Front. Murray: +19,408 net (healthcare hub)</div></div><div><div class="detail-label">Where</div><div class="detail-text">Live: WVC, Taylorsville, Kearns | Work: SLC, Murray, Sandy</div></div><div><div class="detail-label">Schedule</div><div class="detail-text">Shift-based (6am, 2pm, 10pm), less predictable</div></div><div><div class="detail-label">Price</div><div class="detail-text">$2-4/ride (most price-sensitive)</div></div><div class="segment-full"><div class="detail-label">Willingness</div><div class="detail-text">HIGH but schedule matching harder</div></div><div class="hook-box"><span class="hook-label">🎣 HOOK: </span>Reliable transport for those without cars or unreliable vehicles</div></div></div>
+</div>
+
+<!-- ══════ DATA SOURCES ══════ -->
+<div id="tab-data" class="tab-content">
+  <div class="callout callout-green"><strong>BOTTOM LINE:</strong> LODES baseline is DONE (Census Data tab). For 2024-25: email WFRC, check WFRC maps, pull UDOT counts. That's 90% of what you need.</div>
+  <div class="data-row"><div class="data-name">LODES 2023</div><div class="data-what">City-to-city flows, complete matrix</div><div class="data-lag">2yr lag</div><div class="data-cost cost-free">Free</div><div class="data-status">✅ DONE — Census tab</div></div>
+  <div class="data-row"><div class="data-name">WFRC StreetLight</div><div class="data-what">Relative trip volumes, near real-time</div><div class="data-lag">Monthly</div><div class="data-cost cost-free">Free</div><div class="data-status">✅ maps.wfrc.org</div></div>
+  <div class="data-row"><div class="data-name">UDOT Counts</div><div class="data-what">Daily vehicle volumes, every state road</div><div class="data-lag">Current</div><div class="data-cost cost-free">Free</div><div class="data-status">✅ Available</div></div>
+  <div class="data-row"><div class="data-name">UTA Ridership</div><div class="data-what">Boarding/alighting by stop</div><div class="data-lag">Quarterly</div><div class="data-cost cost-free">Free</div><div class="data-status">✅ opendata.gis.utah.gov</div></div>
+  <div class="data-row"><div class="data-name">BLS QCEW</div><div class="data-what">County employment, through Q2 2025</div><div class="data-lag">6 mo</div><div class="data-cost cost-free">Free</div><div class="data-status">✅ bls.gov/cew</div></div>
+  <div class="data-row"><div class="data-name">ACS 2024</div><div class="data-what">Commute mode, travel time, WFH</div><div class="data-lag">1 yr</div><div class="data-cost cost-free">Free</div><div class="data-status">✅ Released Sep 2025</div></div>
+  <div class="data-row"><div class="data-name">WFRC Request</div><div class="data-what">Custom O-D, StreetLight, model outputs</div><div class="data-lag">Current</div><div class="data-cost cost-ask">Free (ask)</div><div class="data-status">📧 analytics@wfrc.org</div></div>
+  <div class="data-row"><div class="data-name">Utah Moves 2023</div><div class="data-what">25K+ trip diaries — origin, dest, mode, time</div><div class="data-lag">2023</div><div class="data-cost cost-free">Free</div><div class="data-status">✅ Shiny app</div></div>
+  <div class="data-note"><div class="data-note-title">Don't Need Right Now:</div><div class="data-note-text">StreetLight subscription ($20-50K/yr), Replica enterprise, perfect 2025 numbers, CTPP (stale 2016). You're launching 2-3 corridors, not 50.</div></div>
+</div>
+
+<!-- ══════ ACTION PLAN ══════ -->
+<div id="tab-action" class="tab-content">
+  <div class="card"><h2>🎯 Launch Strategy</h2>
+    <div class="phase"><div class="phase-header"><div class="phase-num" style="background:#ef4444">1</div><div class="phase-title">Validate (Weeks 1-2)</div></div><div class="phase-items">
+      <div class="phase-item highlight">✅ LODES data pulled — 1.6M commutes, 333 cities, 27K pairs</div>
+      <div class="phase-item">Email analytics@wfrc.org for 2024 StreetLight O-D data</div>
+      <div class="phase-item">Pull UDOT AADT for I-15 Lehi↔Draper</div>
+      <div class="phase-item">Check Utah Moves survey for timing + mode data</div>
+      <div class="phase-item">Build 1-page market size: TAM × willingness × price</div>
+    </div></div>
+    <div class="phase"><div class="phase-header"><div class="phase-num" style="background:#f97316">2</div><div class="phase-title">Pick Beachhead (Week 3)</div></div><div class="phase-items">
+      <div class="phase-item highlight">RECOMMENDED: Eagle Mtn / Saratoga → Lehi (5,404+ workers, 93.4% leave daily)</div>
+      <div class="phase-item highlight">WHY: Highest pain, captive audience, tech-savvy, predictable schedules</div>
+      <div class="phase-item highlight">ALT: BYU/UVU students — 14,010 Orem↔Provo + 40K student commuters</div>
+      <div class="phase-item">Define 3-5 pickup zones, 2-3 destination clusters</div>
+      <div class="phase-item">Price: undercut Uber 40%+ on scheduled routes</div>
+    </div></div>
+    <div class="phase"><div class="phase-header"><div class="phase-num" style="background:#eab308">3</div><div class="phase-title">Prove It (Weeks 4-8)</div></div><div class="phase-items">
+      <div class="phase-item">WhatsApp/GroupMe pilot: 50 drivers, 200 riders</div>
+      <div class="phase-item">Track: match rate, on-time %, retention, driver earnings, NPS</div>
+      <div class="phase-item">Collect schedule data — YOUR proprietary dataset</div>
+      <div class="phase-item">Iterate matching + pricing before full app build</div>
+    </div></div>
+    <div class="phase"><div class="phase-header"><div class="phase-num" style="background:#22c55e">4</div><div class="phase-title">Scale (Months 3-6)</div></div><div class="phase-items">
+      <div class="phase-item">Expand to I-15 mainline (42K+ verified) + Provo↔Orem</div>
+      <div class="phase-item">Pilot data + LODES = demand projections per corridor</div>
+      <div class="phase-item">Partner with BYU/UVU parking (they want fewer cars)</div>
+      <div class="phase-item">WFRC/UTA TDM partnership — they fund SOV alternatives</div>
+    </div></div>
+  </div>
+  <div class="callout callout-red"><strong>⚠️ QUESTIONS TO ADDRESS:</strong><div class="warning-items">
+    <div>• <strong>Regulatory:</strong> Utah TNP laws — TNC vs vanpool vs carpool matching? Insurance + liability structure matters.</div>
+    <div>• <strong>Chicken-and-egg:</strong> Riders need drivers, drivers need riders. How do you bootstrap 50 matches?</div>
+    <div>• <strong>Why not Waze Carpool / Scoop?</strong> Both struggled nationally. What's your Utah wedge?</div>
+    <div>• <strong>Insurance:</strong> Personal auto excludes commercial ridesharing. Who covers accidents with paying passengers?</div>
+  </div></div>
+</div>
+
+<script>
+function showTab(id,btn){document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active');if(id==='census'&&!window._ci){initCharts();window._ci=true}}
+function toggleCorridor(c){const w=c.classList.contains('expanded');document.querySelectorAll('.corridor-card').forEach(x=>x.classList.remove('expanded'));if(!w)c.classList.add('expanded')}
+function initCharts(){
+  Chart.defaults.font.family="'DM Sans',-apple-system,sans-serif";Chart.defaults.font.size=11;Chart.defaults.color='#a3a3a3';
+  const g={color:'#1f1f1f'},ng={display:false};
+  new Chart(document.getElementById('jobsVsResidents'),{type:'bar',data:{labels:['Salt Lake City','West Valley City','West Jordan','Sandy','Orem','Lehi','St. George','Provo','Ogden','South Jordan','Layton','Millcreek','Taylorsville','Herriman','Murray'],datasets:[{label:'Employed Residents',data:[97320,66889,65342,48329,44820,42986,42156,41409,41290,41093,37883,32583,30806,30218,26990],backgroundColor:'#3b82f6',borderRadius:3},{label:'Jobs in City',data:[287221,68774,39711,51805,49474,49428,56828,62291,62916,35731,30767,26981,20507,7339,46398],backgroundColor:'#22c55e',borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{color:'#a3a3a3'}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw.toLocaleString()}}},scales:{x:{ticks:{callback:v=>(v/1000)+'k'},grid:g},y:{grid:ng}}}});
+  new Chart(document.getElementById('netImporters'),{type:'bar',data:{labels:['Salt Lake City','Draper','Ogden','South Salt Lake','Provo','Murray','St. George','Lindon','American Fork','Park City'],datasets:[{data:[189901,23893,21626,21080,20882,19408,14672,10092,9687,9522],backgroundColor:'#22c55e',borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'+'+c.raw.toLocaleString()+' net'}}},scales:{x:{ticks:{callback:v=>'+'+(v/1000)+'k'},grid:g},y:{grid:ng}}}});
+  new Chart(document.getElementById('netExporters'),{type:'bar',data:{labels:['West Jordan','Herriman','Eagle Mountain','Unincorporated','Saratoga Springs','Kearns','Syracuse','Tooele','Riverton','Taylorsville'],datasets:[{data:[25631,22879,20174,16568,15197,14955,11092,11080,10871,10299],backgroundColor:'#ef4444',borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'-'+c.raw.toLocaleString()+' net'}}},scales:{x:{ticks:{callback:v=>'-'+(v/1000)+'k'},grid:g},y:{grid:ng}}}});
+  new Chart(document.getElementById('selfContained'),{type:'bar',data:{labels:['St. George','Cedar City','Salt Lake City','Logan','Ogden','Provo','Hurricane','Brigham City','Heber','Orem'],datasets:[{data:[66.5,52.6,50,35.8,35.5,31.3,24.3,22.7,22.5,21.5],backgroundColor:['#f59e0b','#f59e0b','#3b82f6','#22c55e','#22c55e','#22c55e','#6366f1','#6366f1','#6366f1','#22c55e'],borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+'% local'}}},scales:{x:{max:75,ticks:{callback:v=>v+'%'},grid:g},y:{grid:ng}}}});
+  new Chart(document.getElementById('corridorChart'),{type:'bar',data:{labels:['Orem↔Provo','Lehi↔SLC','Provo↔SLC','Sandy↔SLC','EagleMtn↔Lehi','Saratoga↔Lehi','SpFork↔Provo'],datasets:[{label:'Direction A →',data:[7661,4802,2428,11267,2626,2778,3618],backgroundColor:'#ef4444',borderRadius:3},{label:'← Direction B',data:[6349,1306,938,2186,384,513,1041],backgroundColor:'#f9737655',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{color:'#a3a3a3'}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw.toLocaleString()}}},scales:{y:{ticks:{callback:v=>v.toLocaleString()},grid:g},x:{grid:ng}}}});
+}
+</script>
+</body>
+</html>

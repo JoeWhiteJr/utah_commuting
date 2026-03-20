@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis 5.1+5.2: Pricing & Break-Even | rydlnk</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 2rem; border-bottom: 2px solid #22c55e; }
+  .header h1 { font-size: 1.8rem; color: #4ade80; }
+  .header .subtitle { color: #94a3b8; margin-top: 0.25rem; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .kpi { background: #1e293b; border-radius: 12px; padding: 1.25rem; border: 1px solid #334155; }
+  .kpi .value { font-size: 1.6rem; font-weight: 700; color: #4ade80; }
+  .kpi .label { font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem; }
+  .kpi .detail { font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+  .chart-box { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; }
+  .chart-box.full { grid-column: 1 / -1; }
+  .chart-box h3 { color: #f1f5f9; margin-bottom: 1rem; font-size: 1.05rem; }
+  .section { margin-top: 2rem; }
+  .section h2 { color: #f1f5f9; font-size: 1.3rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+  .insight { background: #1e3a5f; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .insight strong { color: #60a5fa; }
+  .insight.green { border-left-color: #22c55e; }
+  .insight.green strong { color: #4ade80; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th { background: #334155; color: #cbd5e1; padding: 0.6rem 0.5rem; text-align: right; }
+  th:first-child { text-align: left; }
+  td { padding: 0.5rem 0.5rem; border-bottom: 1px solid #1e293b; text-align: right; }
+  td:first-child { text-align: left; }
+  .cost-table td:first-child { text-align: left; font-weight: 400; }
+  @media (max-width: 768px) { .chart-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <h1>Analysis 5.1 + 5.2: Pricing, Break-Even & Revenue Simulation</h1>
+    <div class="subtitle">Price optimization | Unit economics | 10,000 Monte Carlo simulations | Year 1 projections</div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="value">$202,018/yr</div>
+    <div class="label">Median Combined Revenue</div>
+    <div class="detail">Both corridors, 10K simulations</div>
+  </div>
+  <div class="kpi">
+    <div class="value">99%</div>
+    <div class="label">P(Break Even) Year 1</div>
+    <div class="detail">vs $69,600/yr fixed costs</div>
+  </div>
+  <div class="kpi">
+    <div class="value">145/day</div>
+    <div class="label">Break-Even Riders</div>
+    <div class="detail">Combined, at blended pricing</div>
+  </div>
+  <div class="kpi">
+    <div class="value">$115,997-$328,560</div>
+    <div class="label">80% Confidence Range</div>
+    <div class="detail">10th to 90th percentile</div>
+  </div>
+</div>
+
+<div class="insight green">
+  <strong>Bottom Line:</strong> At median projections, the combined launch corridors generate
+  $202,018/yr in Year 1 platform revenue against $69,600/yr in operating costs.
+  The Monte Carlo simulation shows a 99% probability of breaking even in Year 1.
+  Break-even requires just 145 riders/day — 0.6% of the combined TAM.
+</div>
+
+<!-- 5.1: Price Sensitivity -->
+<div class="section">
+  <h2>5.1: Price Sensitivity — Revenue-Maximizing Price</h2>
+</div>
+
+<div class="chart-row">
+
+  <div class="chart-box">
+    <h3>Corridor A: Price vs Revenue</h3>
+    <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:0.5rem;">
+      Optimal: <strong style="color:#3b82f6;">$6.70/ride</strong> →
+      128 riders/day, $98,644/yr platform revenue
+    </p>
+    <canvas id="price_Corridor_A"></canvas>
+  </div>
+
+  <div class="chart-box">
+    <h3>Corridor B: Price vs Revenue</h3>
+    <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:0.5rem;">
+      Optimal: <strong style="color:#f59e0b;">$4.00/ride</strong> →
+      331 riders/day, $152,196/yr platform revenue
+    </p>
+    <canvas id="price_Corridor_B"></canvas>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Unit Economics</h2>
+  <div class="chart-row">
+    <div class="chart-box">
+      <h3>Per-Trip Economics</h3>
+      <table>
+        <thead><tr><th style="text-align:left">Metric</th><th>Corridor A ($7)</th><th>Corridor B ($3.50)</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:left">Gross Fare</td><td>$7.00</td><td>$3.50</td></tr>
+          <tr><td style="text-align:left">Driver Payout (75%)</td><td>$5.25</td><td>$2.63</td></tr>
+          <tr><td style="text-align:left">Platform Revenue (25%)</td><td>$1.75</td><td>$0.88</td></tr>
+          <tr><td style="text-align:left">Payment Processing (2.9%)</td><td>-$0.20</td><td>-$0.10</td></tr>
+          <tr style="font-weight:700; border-top:2px solid #334155;">
+            <td style="text-align:left">Net per Trip</td><td style="color:#4ade80;">$1.55</td><td style="color:#4ade80;">$0.78</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-box">
+      <h3>Monthly Operating Costs</h3>
+      <table class="cost-table">
+        <thead><tr><th style="text-align:left">Item</th><th>Monthly</th></tr></thead>
+        <tbody>
+          <tr><td>Cloud/Infra (AWS/Vercel)</td><td>$500</td></tr>
+          <tr><td>Twilio SMS/Comms</td><td>$300</td></tr>
+          <tr><td>Payment Processing (Stripe)</td><td>$200</td></tr>
+          <tr><td>Insurance (per-trip liability)</td><td>$800</td></tr>
+          <tr><td>Marketing/User Acquisition</td><td>$2,000</td></tr>
+          <tr><td>Customer Support (bilingual)</td><td>$1,500</td></tr>
+          <tr><td>Misc/Legal/Accounting</td><td>$500</td></tr>
+          <tr style="font-weight:700; border-top:2px solid #334155;">
+            <td>Total Fixed Costs</td><td style="color:#f87171;">$5,800/mo ($69,600/yr)</td></tr>
+          <tr><td style="color:#64748b; font-size:0.75rem;">Founder salaries</td><td style="color:#64748b; font-size:0.75rem;">$0 (Year 1)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Break-even chart -->
+<div class="chart-row">
+  <div class="chart-box full">
+    <h3>Break-Even: Daily Riders Needed at Various Price Points</h3>
+    <canvas id="breakEvenChart" height="80"></canvas>
+  </div>
+</div>
+
+<!-- 5.2: Monte Carlo -->
+<div class="section">
+  <h2>5.2: Monte Carlo Revenue Simulation (Year 1)</h2>
+  <p style="font-size:0.85rem; color:#94a3b8; margin-bottom:1rem;">
+    10,000 simulations with randomized: initial daily rides (triangular), fare variation (normal),
+    driver show rate (beta), monthly growth rate (normal). All distributions based on TAM analysis and market comparables.
+  </p>
+</div>
+
+<div class="chart-row">
+
+  <div class="chart-box">
+    <h3>Corridor A: Year 1 Revenue Distribution</h3>
+    <p style="font-size:0.8rem; color:#94a3b8;">
+      Median: <strong style="color:#3b82f6;">$103,103</strong> |
+      P10-P90: $60,786 — $164,584
+    </p>
+    <canvas id="mc_Corridor_A"></canvas>
+  </div>
+
+  <div class="chart-box">
+    <h3>Corridor B: Year 1 Revenue Distribution</h3>
+    <p style="font-size:0.8rem; color:#94a3b8;">
+      Median: <strong style="color:#f59e0b;">$98,915</strong> |
+      P10-P90: $55,212 — $163,976
+    </p>
+    <canvas id="mc_Corridor_B"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box full">
+    <h3>Combined Year 1 Revenue — Both Corridors</h3>
+    <p style="font-size:0.8rem; color:#94a3b8;">
+      Median: <strong style="color:#22c55e;">$202,018</strong> |
+      P10-P90: $115,997 — $328,560 |
+      P(>$100K): 95% | P(>$250K): 31% | P(>$500K): 0%
+    </p>
+    <canvas id="mc_combined" height="80"></canvas>
+  </div>
+</div>
+
+<!-- Probability table -->
+<div class="section">
+  <h2>Revenue Probability Table</h2>
+  <table>
+    <thead>
+      <tr><th style="text-align:left">Threshold</th><th>Corridor A</th><th>Corridor B</th><th>Combined</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="text-align:left">P(> $25,000)</td>
+        <td style="color:#4ade80;">100%</td>
+        <td style="color:#4ade80;">100%</td>
+        <td style="color:#4ade80;">100%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left">P(> $50,000)</td>
+        <td style="color:#4ade80;">96%</td>
+        <td style="color:#4ade80;">93%</td>
+        <td style="color:#4ade80;">100%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left">P(> $75,000)</td>
+        <td style="color:#4ade80;">78%</td>
+        <td style="color:#4ade80;">73%</td>
+        <td style="color:#4ade80;">99%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left">P(> $100,000)</td>
+        <td style="color:#4ade80;">53%</td>
+        <td style="color:#fbbf24;">49%</td>
+        <td style="color:#4ade80;">95%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left">P(> $150,000)</td>
+        <td style="color:#f87171;">17%</td>
+        <td style="color:#f87171;">16%</td>
+        <td style="color:#4ade80;">76%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left">P(> $200,000)</td>
+        <td style="color:#f87171;">2%</td>
+        <td style="color:#f87171;">2%</td>
+        <td style="color:#4ade80;">51%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left">P(> $250,000)</td>
+        <td style="color:#f87171;">0%</td>
+        <td style="color:#f87171;">0%</td>
+        <td style="color:#fbbf24;">31%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left">P(> $350,000)</td>
+        <td style="color:#f87171;">0%</td>
+        <td style="color:#f87171;">0%</td>
+        <td style="color:#f87171;">7%</td>
+      </tr>
+      <tr>
+        <td style="text-align:left">P(> $500,000)</td>
+        <td style="color:#f87171;">0%</td>
+        <td style="color:#f87171;">0%</td>
+        <td style="color:#f87171;">0%</td>
+      </tr>
+      <tr style="border-top:2px solid #334155; font-weight:700;">
+        <td style="text-align:left">P(Break Even > $69,600)</td>
+        <td>84%</td>
+        <td>78%</td>
+        <td style="color:#4ade80;">99%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+
+new Chart(document.getElementById('price_Corridor_A'), {
+  type: 'line',
+  data: {
+    labels: [1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.0, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5.0, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 6.0, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 7.0, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 9.0, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 10.0, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 11.0, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 12.0, 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.9, 13.0, 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9, 14.0, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9, 15.0],
+    datasets: [
+      { label: 'Daily Riders', data: [301.2, 296.8, 292.3, 288.0, 283.7, 279.5, 275.3, 271.2, 267.2, 263.2, 259.3, 255.4, 251.6, 247.9, 244.2, 240.6, 237.0, 233.4, 230.0, 226.5, 223.2, 219.8, 216.6, 213.3, 210.2, 207.0, 204.0, 200.9, 197.9, 195.0, 192.1, 189.2, 186.4, 183.6, 180.9, 178.2, 175.6, 172.9, 170.4, 167.8, 165.3, 162.9, 160.4, 158.1, 155.7, 153.4, 151.1, 148.8, 146.6, 144.4, 142.3, 140.2, 138.1, 136.0, 134.0, 132.0, 130.1, 128.1, 126.2, 124.3, 122.5, 120.7, 118.9, 117.1, 115.3, 113.6, 111.9, 110.3, 108.6, 107.0, 105.4, 103.8, 102.3, 100.8, 99.3, 97.8, 96.3, 94.9, 93.5, 92.1, 90.7, 89.4, 88.1, 86.7, 85.5, 84.2, 82.9, 81.7, 80.5, 79.3, 78.1, 76.9, 75.8, 74.7, 73.5, 72.5, 71.4, 70.3, 69.3, 68.2, 67.2, 66.2, 65.2, 64.3, 63.3, 62.4, 61.4, 60.5, 59.6, 58.7, 57.9, 57.0, 56.1, 55.3, 54.5, 53.7, 52.9, 52.1, 51.3, 50.5, 49.8, 49.1, 48.3, 47.6, 46.9, 46.2, 45.5, 44.8, 44.2, 43.5, 42.9, 42.2, 41.6, 41.0, 40.4, 39.8, 39.2, 38.6, 38.0, 37.4, 36.9], borderColor: '#3b82f6', yAxisID: 'y1', pointRadius: 0, borderWidth: 2 },
+      { label: 'Platform $/day', data: [150.62, 163.22, 175.41, 187.19, 198.59, 209.61, 220.26, 230.54, 240.46, 250.04, 259.29, 268.2, 276.79, 285.06, 293.02, 300.69, 308.06, 315.15, 321.95, 328.49, 334.75, 340.76, 346.52, 352.03, 357.29, 362.33, 367.13, 371.71, 376.07, 380.22, 384.17, 387.91, 391.45, 394.81, 397.98, 400.96, 403.77, 406.4, 408.87, 411.18, 413.32, 415.31, 417.15, 418.84, 420.39, 421.8, 423.08, 424.22, 425.24, 426.13, 426.9, 427.55, 428.09, 428.52, 428.84, 429.06, 429.17, 429.19, 429.11, 428.94, 428.67, 428.32, 427.89, 427.37, 426.78, 426.11, 425.36, 424.54, 423.65, 422.69, 421.67, 420.59, 419.44, 418.23, 416.97, 415.65, 414.28, 412.86, 411.39, 409.87, 408.3, 406.69, 405.04, 403.35, 401.62, 399.85, 398.04, 396.2, 394.32, 392.42, 390.48, 388.51, 386.52, 384.49, 382.45, 380.38, 378.28, 376.17, 374.03, 371.87, 369.7, 367.5, 365.29, 363.07, 360.83, 358.57, 356.31, 354.03, 351.74, 349.44, 347.13, 344.81, 342.48, 340.15, 337.81, 335.46, 333.11, 330.76, 328.4, 326.04, 323.67, 321.31, 318.94, 316.57, 314.2, 311.84, 309.47, 307.1, 304.74, 302.38, 300.02, 297.66, 295.31, 292.96, 290.62, 288.28, 285.95, 283.62, 281.3, 278.98, 276.67], borderColor: '#4ade80', yAxisID: 'y2', pointRadius: 0, borderWidth: 2 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#94a3b8' } },
+      annotation: { annotations: { optimal: { type: 'line', xMin: 6.7, xMax: 6.7, borderColor: '#ef4444', borderDash: [5,5], label: { display: true, content: 'Optimal $6.70', color: '#ef4444' } } } }
+    },
+    scales: {
+      x: { title: { display: true, text: 'Price ($)', color: '#94a3b8' }, ticks: { color: '#64748b', maxTicksLimit: 15 }, grid: { color: '#1e293b' } },
+      y1: { position: 'left', title: { display: true, text: 'Riders/day', color: '#3b82f6' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      y2: { position: 'right', title: { display: true, text: 'Platform $/day', color: '#4ade80' }, ticks: { color: '#64748b' }, grid: { display: false } },
+    }
+  }
+});
+
+new Chart(document.getElementById('price_Corridor_B'), {
+  type: 'line',
+  data: {
+    labels: [1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.0, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5.0, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 6.0, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 7.0, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 9.0, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 10.0, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 11.0, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 12.0, 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.9, 13.0, 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9, 14.0, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9, 15.0],
+    datasets: [
+      { label: 'Daily Riders', data: [700.9, 683.6, 666.7, 650.3, 634.2, 618.6, 603.3, 588.4, 573.9, 559.7, 545.9, 532.4, 519.3, 506.4, 493.9, 481.7, 469.8, 458.2, 446.9, 435.9, 425.1, 414.6, 404.4, 394.4, 384.7, 375.2, 365.9, 356.9, 348.1, 339.5, 331.1, 322.9, 314.9, 307.2, 299.6, 292.2, 285.0, 277.9, 271.1, 264.4, 257.9, 251.5, 245.3, 239.2, 233.3, 227.6, 221.9, 216.5, 211.1, 205.9, 200.8, 195.9, 191.0, 186.3, 181.7, 177.2, 172.8, 168.6, 164.4, 160.4, 156.4, 152.5, 148.8, 145.1, 141.5, 138.0, 134.6, 131.3, 128.0, 124.9, 121.8, 118.8, 115.9, 113.0, 110.2, 107.5, 104.8, 102.2, 99.7, 97.3, 94.9, 92.5, 90.2, 88.0, 85.8, 83.7, 81.6, 79.6, 77.7, 75.7, 73.9, 72.1, 70.3, 68.5, 66.8, 65.2, 63.6, 62.0, 60.5, 59.0, 57.5, 56.1, 54.7, 53.4, 52.1, 50.8, 49.5, 48.3, 47.1, 45.9, 44.8, 43.7, 42.6, 41.6, 40.5, 39.5, 38.6, 37.6, 36.7, 35.8, 34.9, 34.0, 33.2, 32.4, 31.6, 30.8, 30.0, 29.3, 28.6, 27.9, 27.2, 26.5, 25.9, 25.2, 24.6, 24.0, 23.4, 22.8, 22.3, 21.7, 21.2], borderColor: '#f59e0b', yAxisID: 'y1', pointRadius: 0, borderWidth: 2 },
+      { label: 'Platform $/day', data: [350.46, 375.99, 400.04, 422.68, 443.95, 463.92, 482.63, 500.13, 516.48, 531.71, 545.88, 559.02, 571.18, 582.4, 592.72, 602.17, 610.79, 618.63, 625.7, 632.04, 637.69, 642.68, 647.03, 650.78, 653.94, 656.56, 658.64, 660.22, 661.33, 661.97, 662.18, 661.98, 661.38, 660.41, 659.08, 657.42, 655.44, 653.15, 650.58, 647.74, 644.64, 641.29, 637.72, 633.94, 629.95, 625.78, 621.42, 616.9, 612.23, 607.41, 602.45, 597.37, 592.17, 586.87, 581.46, 575.97, 570.39, 564.73, 559.01, 553.23, 547.39, 541.5, 535.57, 529.6, 523.6, 517.57, 511.52, 505.46, 499.38, 493.3, 487.21, 481.12, 475.03, 468.95, 462.89, 456.83, 450.79, 444.78, 438.78, 432.81, 426.87, 420.95, 415.07, 409.22, 403.41, 397.64, 391.9, 386.21, 380.55, 374.95, 369.38, 363.87, 358.39, 352.97, 347.6, 342.28, 337.01, 331.79, 326.62, 321.5, 316.44, 311.44, 306.48, 301.58, 296.74, 291.95, 287.22, 282.54, 277.92, 273.36, 268.85, 264.4, 260.0, 255.66, 251.37, 247.15, 242.97, 238.85, 234.79, 230.78, 226.83, 222.93, 219.09, 215.3, 211.56, 207.88, 204.24, 200.67, 197.14, 193.67, 190.24, 186.87, 183.55, 180.28, 177.06, 173.89, 170.76, 167.69, 164.66, 161.68, 158.74], borderColor: '#4ade80', yAxisID: 'y2', pointRadius: 0, borderWidth: 2 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#94a3b8' } },
+      annotation: { annotations: { optimal: { type: 'line', xMin: 4.0, xMax: 4.0, borderColor: '#ef4444', borderDash: [5,5], label: { display: true, content: 'Optimal $4.00', color: '#ef4444' } } } }
+    },
+    scales: {
+      x: { title: { display: true, text: 'Price ($)', color: '#94a3b8' }, ticks: { color: '#64748b', maxTicksLimit: 15 }, grid: { color: '#1e293b' } },
+      y1: { position: 'left', title: { display: true, text: 'Riders/day', color: '#f59e0b' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      y2: { position: 'right', title: { display: true, text: 'Platform $/day', color: '#4ade80' }, ticks: { color: '#64748b' }, grid: { display: false } },
+    }
+  }
+});
+
+new Chart(document.getElementById('breakEvenChart'), {
+  type: 'line',
+  data: {
+    labels: [2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0, 10.5, 11.0, 11.5, 12.0],
+    datasets: [{
+      label: 'Riders/day to break even (fixed costs only)',
+      data: [298.2, 238.6, 198.8, 170.4, 149.1, 132.5, 119.3, 108.4, 99.4, 91.8, 85.2, 79.5, 74.6, 70.2, 66.3, 62.8, 59.6, 56.8, 54.2, 51.9, 49.7],
+      borderColor: '#f87171',
+      backgroundColor: '#f8717120',
+      fill: true,
+      pointRadius: 2,
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { title: { display: true, text: 'Average Fare ($)', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: 'Daily Riders Needed', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('mc_Corridor_A'), {
+  type: 'bar',
+  data: {
+    labels: [27086, 33400, 39714, 46028, 52342, 58656, 64970, 71284, 77598, 83911, 90225, 96539, 102853, 109167, 115481, 121795, 128109, 134423, 140737, 147050, 153364, 159678, 165992, 172306, 178620, 184934, 191248, 197562, 203875, 210189, 216503, 222817, 229131, 235445, 241759, 248073, 254387, 260700, 267014, 273328].map(v => '$' + (v/1000).toFixed(0) + 'K'),
+    datasets: [{ data: [15, 95, 149, 246, 337, 423, 546, 614, 642, 660, 614, 638, 549, 513, 455, 433, 448, 431, 368, 319, 315, 235, 220, 185, 134, 127, 82, 59, 55, 40, 21, 14, 7, 3, 3, 1, 1, 2, 0, 0], backgroundColor: '#3b82f680', borderColor: '#3b82f6', borderWidth: 1 }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 10 }, grid: { display: false } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Simulations', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('mc_Corridor_B'), {
+  type: 'bar',
+  data: {
+    labels: [21265, 28630, 35996, 43361, 50726, 58092, 65457, 72822, 80188, 87553, 94918, 102284, 109649, 117014, 124380, 131745, 139110, 146476, 153841, 161207, 168572, 175937, 183303, 190668, 198033, 205399, 212764, 220129, 227495, 234860, 242225, 249591, 256956, 264322, 271687, 279052, 286418, 293783, 301148, 308514].map(v => '$' + (v/1000).toFixed(0) + 'K'),
+    datasets: [{ data: [28, 112, 246, 344, 499, 628, 641, 706, 716, 708, 680, 570, 599, 570, 466, 387, 381, 327, 313, 217, 213, 181, 125, 91, 70, 60, 38, 29, 19, 9, 12, 3, 6, 3, 0, 1, 0, 0, 1, 0], backgroundColor: '#f59e0b80', borderColor: '#f59e0b', borderWidth: 1 }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 10 }, grid: { display: false } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Simulations', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('mc_combined'), {
+  type: 'bar',
+  data: {
+    labels: [48351, 62030, 75710, 89389, 103068, 116747, 130427, 144106, 157785, 171464, 185144, 198823, 212502, 226181, 239861, 253540, 267219, 280898, 294578, 308257, 321936, 335615, 349295, 362974, 376653, 390332, 404012, 417691, 431370, 445049, 458729, 472408, 486087, 499766, 513446, 527125, 540804, 554483, 568163, 581842].map(v => '$' + (v/1000).toFixed(0) + 'K'),
+    datasets: [{ data: [22, 99, 198, 294, 414, 519, 605, 679, 673, 673, 675, 608, 551, 513, 502, 455, 408, 371, 323, 304, 228, 216, 173, 128, 106, 73, 62, 43, 34, 17, 12, 9, 5, 3, 2, 0, 1, 0, 1, 0], backgroundColor: '#22c55e80', borderColor: '#22c55e', borderWidth: 1 }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 10 }, grid: { display: false } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Simulations', color: '#94a3b8' } }
+    }
+  }
+});
+</script>
+
+<div class="container" style="padding-bottom:3rem;">
+  <div class="insight">
+    <strong>Key Assumptions & Caveats:</strong><br>
+    - Price elasticity estimates (-0.15 Corridor A, -0.25 Corridor B) are pre-launch assumptions — replace with real data after pilot<br>
+    - Monte Carlo uses triangular distribution for initial rides, normal for fares/growth, beta for driver show rate<br>
+    - Fixed costs assume lean startup (no office, no full-time employees besides founders)<br>
+    - Founder salaries not included — this is operating break-even, not full profitability<br>
+    - Year 1 assumes launch in month 1 with immediate rider acquisition (optimistic)<br>
+    - Driver supply is modeled via "show rate" (beta distribution), not separately simulated
+  </div>
+  <p style="color:#64748b; font-size:0.75rem; margin-top:1rem;">
+    Source: TAM from Analysis 2.1, elasticity from transit/rideshare literature | 10,000 Monte Carlo iterations | rydlnk LLC
+  </p>
+</div>
+
+</body>
+</html>

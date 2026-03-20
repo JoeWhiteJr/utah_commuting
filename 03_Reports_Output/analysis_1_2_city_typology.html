@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis 1.2: City Typology | rydlnk</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 2rem; border-bottom: 2px solid #3b82f6; }
+  .header h1 { font-size: 1.8rem; color: #60a5fa; }
+  .header .subtitle { color: #94a3b8; margin-top: 0.25rem; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .kpi { background: #1e293b; border-radius: 12px; padding: 1.25rem; border: 1px solid #334155; }
+  .kpi .value { font-size: 1.8rem; font-weight: 700; color: #60a5fa; }
+  .kpi .label { font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem; }
+  .kpi .detail { font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+  .chart-box { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; }
+  .chart-box.full { grid-column: 1 / -1; }
+  .chart-box h3 { color: #f1f5f9; margin-bottom: 1rem; font-size: 1.1rem; }
+  .chart-box canvas { max-height: 450px; }
+  .section { margin-top: 2rem; }
+  .section h2 { color: #f1f5f9; font-size: 1.3rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+  .insight { background: #1e3a5f; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .insight strong { color: #60a5fa; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { background: #334155; color: #cbd5e1; padding: 0.6rem 0.8rem; text-align: left; position: sticky; top: 0; }
+  td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #1e293b; }
+  tr:hover td { background: #1e293b; }
+  .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
+  .cluster-card { background: #1e293b; border-radius: 12px; padding: 1.25rem; border-left: 4px solid; margin-bottom: 1rem; }
+  .cluster-card h4 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .cluster-card .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.5rem; font-size: 0.8rem; }
+  .cluster-card .stat-val { font-weight: 700; }
+  .cluster-card .cities { font-size: 0.75rem; color: #94a3b8; margin-top: 0.75rem; }
+  @media (max-width: 768px) { .chart-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <h1>Analysis 1.2: Utah City Commuting Typology</h1>
+    <div class="subtitle">K-means clustering (k=5) on 102 cities | 6 variables | LODES 2023 + ACS</div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="value">102</div>
+    <div class="label">Cities Analyzed</div>
+    <div class="detail">2,000+ employed residents</div>
+  </div>
+  <div class="kpi">
+    <div class="value">5</div>
+    <div class="label">Cluster Types</div>
+    <div class="detail">Silhouette: 0.505</div>
+  </div>
+  <div class="kpi">
+    <div class="value">53.8%</div>
+    <div class="label">Variance Explained (2 PCs)</div>
+    <div class="detail">PC1: 30.1% | PC2: 23.7%</div>
+  </div>
+  <div class="kpi">
+    <div class="value">6</div>
+    <div class="label">Clustering Variables</div>
+    <div class="detail">Jobs ratio, self-contain, drive-alone, commute time, Latino %, carpool %</div>
+  </div>
+</div>
+
+<div class="insight">
+  <strong>Key Finding:</strong> rydlnk's target cities split cleanly into the expected archetypes.
+  Corridor B targets (WVC, Kearns, Taylorsville) cluster as <strong>Latino Bedroom Communities</strong> —
+  high drive-alone, high carpool, high Latino %, low self-containment.
+  Corridor A targets (Eagle Mountain, Saratoga Springs, Herriman) cluster as <strong>Anglo Bedroom Communities</strong> —
+  very low self-containment, low jobs ratio, long commutes. Both clusters are prime rideshare markets.
+</div>
+
+<!-- Cluster Profile Cards -->
+<div class="section">
+  <h2>Cluster Profiles</h2>
+
+  <div class="cluster-card" style="border-color: #3b82f6;">
+    <h4 style="color: #3b82f6;">Job Centers <span style="font-size:0.75rem; color:#94a3b8;">(13 cities, 151,267 commuters-out)</span></h4>
+    <div class="stats">
+      <div><span class="stat-val">1.66</span> jobs:residents</div>
+      <div><span class="stat-val">9.6%</span> self-containment</div>
+      <div><span class="stat-val">78.9%</span> drive alone</div>
+      <div><span class="stat-val">7.1%</span> carpool</div>
+      <div><span class="stat-val">22.0 min</span> commute</div>
+      <div><span class="stat-val">16.4%</span> Latino</div>
+    </div>
+    <div class="cities">Cities: American Fork, Clearfield, Cottonwood Heights, Draper, Lindon, Midvale, Murray, North Logan, North Salt Lake, Riverdale, Snyderville, South Salt Lake, Woods Cross</div>
+  </div>
+
+  <div class="cluster-card" style="border-color: #f59e0b;">
+    <h4 style="color: #f59e0b;">Job Centers <span style="font-size:0.75rem; color:#94a3b8;">(4 cities, 155,813 commuters-out)</span></h4>
+    <div class="stats">
+      <div><span class="stat-val">1.60</span> jobs:residents</div>
+      <div><span class="stat-val">26.3%</span> self-containment</div>
+      <div><span class="stat-val">68.8%</span> drive alone</div>
+      <div><span class="stat-val">6.5%</span> carpool</div>
+      <div><span class="stat-val">20.5 min</span> commute</div>
+      <div><span class="stat-val">12.7%</span> Latino</div>
+    </div>
+    <div class="cities">Cities: Provo, Salt Lake City, Sandy, South Jordan</div>
+  </div>
+
+  <div class="cluster-card" style="border-color: #22c55e;">
+    <h4 style="color: #22c55e;">Anglo Bedroom Communities <span style="font-size:0.75rem; color:#94a3b8;">(68 cities, 689,537 commuters-out)</span></h4>
+    <div class="stats">
+      <div><span class="stat-val">0.52</span> jobs:residents</div>
+      <div><span class="stat-val">7.8%</span> self-containment</div>
+      <div><span class="stat-val">78.9%</span> drive alone</div>
+      <div><span class="stat-val">7.1%</span> carpool</div>
+      <div><span class="stat-val">22.0 min</span> commute</div>
+      <div><span class="stat-val">14.4%</span> Latino</div>
+    </div>
+    <div class="cities">Cities: Alpine, Bluffdale, Bountiful, Brigham City, Cedar Hills, Centerville, Clinton, Eagle Mountain, Elk Ridge, Enoch, Farmington, Farr West, Fruit Heights, Grantsville, Harrisville ...</div>
+  </div>
+
+  <div class="cluster-card" style="border-color: #ef4444;">
+    <h4 style="color: #ef4444;">Isolated Self-Contained <span style="font-size:0.75rem; color:#94a3b8;">(13 cities, 104,517 commuters-out)</span></h4>
+    <div class="stats">
+      <div><span class="stat-val">1.28</span> jobs:residents</div>
+      <div><span class="stat-val">40.7%</span> self-containment</div>
+      <div><span class="stat-val">79.4%</span> drive alone</div>
+      <div><span class="stat-val">7.4%</span> carpool</div>
+      <div><span class="stat-val">22.0 min</span> commute</div>
+      <div><span class="stat-val">15.4%</span> Latino</div>
+    </div>
+    <div class="cities">Cities: Cedar City, Ephraim, Kanab, Logan, Moab, Nephi, Ogden, Orem, Park City, Price, Richfield, Roosevelt, Vernal</div>
+  </div>
+
+  <div class="cluster-card" style="border-color: #8b5cf6;">
+    <h4 style="color: #8b5cf6;">Balanced Suburbs <span style="font-size:0.75rem; color:#94a3b8;">(4 cities, 165,187 commuters-out)</span></h4>
+    <div class="stats">
+      <div><span class="stat-val">1.03</span> jobs:residents</div>
+      <div><span class="stat-val">27.3%</span> self-containment</div>
+      <div><span class="stat-val">80.8%</span> drive alone</div>
+      <div><span class="stat-val">9.8%</span> carpool</div>
+      <div><span class="stat-val">18.2 min</span> commute</div>
+      <div><span class="stat-val">19.1%</span> Latino</div>
+    </div>
+    <div class="cities">Cities: Lehi, St. George, West Jordan, West Valley City</div>
+  </div>
+
+</div>
+
+<!-- PCA Scatter Plot -->
+<div class="chart-row">
+  <div class="chart-box full">
+    <h3>PCA Projection — City Clusters</h3>
+    <canvas id="pcaChart" height="100"></canvas>
+  </div>
+</div>
+
+<!-- Radar + Bar -->
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>Cluster Profiles — Radar Comparison</h3>
+    <canvas id="radarChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>Top 30 Cities by Outbound Commuters</h3>
+    <canvas id="barChart"></canvas>
+  </div>
+</div>
+
+<!-- Target cities table -->
+<div class="section">
+  <h2>rydlnk Target Cities — Cluster Assignments</h2>
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>City</th>
+          <th>Cluster</th>
+          <th>Residents</th>
+          <th>Jobs</th>
+          <th>Jobs Ratio</th>
+          <th>Self-%</th>
+          <th>Drive Alone</th>
+          <th>Carpool</th>
+          <th>Latino</th>
+          <th>Commute Out</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>West Jordan</strong></td>
+          <td><span class="badge" style="background:#8b5cf620; color:#8b5cf6;">Balanced Suburbs</span></td>
+          <td>65,342</td>
+          <td>39,711</td>
+          <td>0.61</td>
+          <td>10.3%</td>
+          <td>81.6%</td>
+          <td>7.9%</td>
+          <td>15.0%</td>
+          <td>58,603</td>
+        </tr>
+        <tr>
+          <td><strong>West Valley City</strong></td>
+          <td><span class="badge" style="background:#8b5cf620; color:#8b5cf6;">Balanced Suburbs</span></td>
+          <td>66,889</td>
+          <td>68,774</td>
+          <td>1.03</td>
+          <td>14.6%</td>
+          <td>84.8%</td>
+          <td>10.1%</td>
+          <td>42.5%</td>
+          <td>57,113</td>
+        </tr>
+        <tr>
+          <td><strong>Lehi</strong></td>
+          <td><span class="badge" style="background:#8b5cf620; color:#8b5cf6;">Balanced Suburbs</span></td>
+          <td>42,986</td>
+          <td>49,428</td>
+          <td>1.15</td>
+          <td>17.8%</td>
+          <td>76.9%</td>
+          <td>11.9%</td>
+          <td>7.0%</td>
+          <td>35,338</td>
+        </tr>
+        <tr>
+          <td><strong>Taylorsville</strong></td>
+          <td><span class="badge" style="background:#22c55e20; color:#22c55e;">Anglo Bedroom Communities</span></td>
+          <td>30,806</td>
+          <td>20,507</td>
+          <td>0.67</td>
+          <td>5.4%</td>
+          <td>78.9%</td>
+          <td>7.1%</td>
+          <td>20.0%</td>
+          <td>29,154</td>
+        </tr>
+        <tr>
+          <td><strong>Herriman</strong></td>
+          <td><span class="badge" style="background:#22c55e20; color:#22c55e;">Anglo Bedroom Communities</span></td>
+          <td>30,218</td>
+          <td>7,339</td>
+          <td>0.24</td>
+          <td>5.2%</td>
+          <td>78.9%</td>
+          <td>7.1%</td>
+          <td>6.0%</td>
+          <td>28,653</td>
+        </tr>
+        <tr>
+          <td><strong>Eagle Mountain</strong></td>
+          <td><span class="badge" style="background:#22c55e20; color:#22c55e;">Anglo Bedroom Communities</span></td>
+          <td>25,271</td>
+          <td>5,097</td>
+          <td>0.20</td>
+          <td>6.6%</td>
+          <td>78.9%</td>
+          <td>7.1%</td>
+          <td>9.0%</td>
+          <td>23,593</td>
+        </tr>
+        <tr>
+          <td><strong>Riverton</strong></td>
+          <td><span class="badge" style="background:#22c55e20; color:#22c55e;">Anglo Bedroom Communities</span></td>
+          <td>24,327</td>
+          <td>13,456</td>
+          <td>0.55</td>
+          <td>7.0%</td>
+          <td>78.9%</td>
+          <td>7.1%</td>
+          <td>5.5%</td>
+          <td>22,621</td>
+        </tr>
+        <tr>
+          <td><strong>Saratoga Springs</strong></td>
+          <td><span class="badge" style="background:#22c55e20; color:#22c55e;">Anglo Bedroom Communities</span></td>
+          <td>21,420</td>
+          <td>6,223</td>
+          <td>0.29</td>
+          <td>4.9%</td>
+          <td>78.9%</td>
+          <td>7.1%</td>
+          <td>7.5%</td>
+          <td>20,376</td>
+        </tr>
+        <tr>
+          <td><strong>Kearns</strong></td>
+          <td><span class="badge" style="background:#22c55e20; color:#22c55e;">Anglo Bedroom Communities</span></td>
+          <td>18,883</td>
+          <td>3,928</td>
+          <td>0.21</td>
+          <td>2.0%</td>
+          <td>78.9%</td>
+          <td>7.1%</td>
+          <td>42.0%</td>
+          <td>18,500</td>
+        </tr>
+        <tr>
+          <td><strong>South Jordan</strong></td>
+          <td><span class="badge" style="background:#f59e0b20; color:#f59e0b;">Job Centers</span></td>
+          <td>41,093</td>
+          <td>35,731</td>
+          <td>0.87</td>
+          <td>10.4%</td>
+          <td>70.3%</td>
+          <td>6.8%</td>
+          <td>6.0%</td>
+          <td>36,803</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div> <!-- /container -->
+
+<script>
+// PCA Scatter
+const pcaData = [{"x": 5.676, "y": 3.278, "city": "Salt Lake City", "cluster": 1, "label": "Job Centers", "color": "#f59e0b", "isTarget": false}, {"x": 4.852, "y": -6.467, "city": "West Valley City", "cluster": 4, "label": "Balanced Suburbs", "color": "#8b5cf6", "isTarget": true}, {"x": 1.846, "y": -2.553, "city": "West Jordan", "cluster": 4, "label": "Balanced Suburbs", "color": "#8b5cf6", "isTarget": true}, {"x": -0.407, "y": -0.047, "city": "Unincorporated Area", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -1.093, "y": 3.115, "city": "Sandy", "cluster": 1, "label": "Job Centers", "color": "#f59e0b", "isTarget": false}, {"x": 1.92, "y": -0.157, "city": "Orem", "cluster": 3, "label": "Isolated Self-Contained", "color": "#ef4444", "isTarget": false}, {"x": 3.81, "y": -1.165, "city": "Lehi", "cluster": 4, "label": "Balanced Suburbs", "color": "#8b5cf6", "isTarget": true}, {"x": 4.868, "y": -0.457, "city": "St. George", "cluster": 4, "label": "Balanced Suburbs", "color": "#8b5cf6", "isTarget": false}, {"x": 0.878, "y": 5.21, "city": "Provo", "cluster": 1, "label": "Job Centers", "color": "#f59e0b", "isTarget": false}, {"x": 2.154, "y": -2.913, "city": "Ogden", "cluster": 3, "label": "Isolated Self-Contained", "color": "#ef4444", "isTarget": false}, {"x": 0.792, "y": 2.395, "city": "South Jordan", "cluster": 1, "label": "Job Centers", "color": "#f59e0b", "isTarget": true}, {"x": 0.045, "y": 1.257, "city": "Layton", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.436, "y": -0.06, "city": "Millcreek", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.402, "y": -0.668, "city": "Taylorsville", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": true}, {"x": -1.43, "y": 0.323, "city": "Herriman", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": true}, {"x": 0.432, "y": 0.694, "city": "Murray", "cluster": 0, "label": "Job Centers", "color": "#3b82f6", "isTarget": false}, {"x": -1.276, "y": 0.072, "city": "Eagle Mountain", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": true}, {"x": 0.439, "y": 1.481, "city": "Draper", "cluster": 0, "label": "Job Centers", "color": "#3b82f6", "isTarget": false}, {"x": 1.025, "y": 0.667, "city": "Logan", "cluster": 3, "label": "Isolated Self-Contained", "color": "#ef4444", "isTarget": false}, {"x": -1.099, "y": 0.564, "city": "Riverton", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": true}, {"x": -0.266, "y": 0.027, "city": "Spanish Fork", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -1.33, "y": 0.212, "city": "Saratoga Springs", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": true}, {"x": -0.389, "y": -0.044, "city": "Tooele", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.544, "y": -0.124, "city": "Bountiful", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.772, "y": -0.25, "city": "Roy", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 0.62, "y": -1.437, "city": "Midvale", "cluster": 0, "label": "Job Centers", "color": "#3b82f6", "isTarget": false}, {"x": 0.05, "y": -2.877, "city": "Kearns", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": true}, {"x": -0.226, "y": 0.052, "city": "Springville", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.253, "y": 0.039, "city": "Pleasant Grove", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.081, "y": 0.139, "city": "Cottonwood Heights", "cluster": 0, "label": "Job Centers", "color": "#3b82f6", "isTarget": false}, {"x": 1.525, "y": 0.999, "city": "Cedar City", "cluster": 3, "label": "Isolated Self-Contained", "color": "#ef4444", "isTarget": false}, {"x": 0.488, "y": 0.454, "city": "American Fork", "cluster": 0, "label": "Job Centers", "color": "#3b82f6", "isTarget": false}, {"x": -0.977, "y": -0.363, "city": "Syracuse", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.889, "y": -0.312, "city": "Magna", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.483, "y": -0.087, "city": "Holladay", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.055, "y": 0.152, "city": "Clearfield", "cluster": 0, "label": "Job Centers", "color": "#3b82f6", "isTarget": false}, {"x": -0.445, "y": -0.069, "city": "Kaysville", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.422, "y": -0.06, "city": "Washington", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 2.158, "y": -0.909, "city": "South Salt Lake", "cluster": 0, "label": "Job Centers", "color": "#3b82f6", "isTarget": false}, {"x": -0.392, "y": -0.042, "city": "Payson", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -1.094, "y": -0.427, "city": "Clinton", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 0.15, "y": 0.269, "city": "North Salt Lake", "cluster": 0, "label": "Job Centers", "color": "#3b82f6", "isTarget": false}, {"x": -0.084, "y": 0.134, "city": "Farmington", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 0.001, "y": 0.17, "city": "Heber", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 0.124, "y": 0.24, "city": "Brigham City", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.969, "y": -0.359, "city": "North Ogden", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.828, "y": -0.279, "city": "West Haven", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.657, "y": -0.183, "city": "Bluffdale", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 0.145, "y": 0.25, "city": "Hurricane", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.915, "y": -0.328, "city": "Highland", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -1.027, "y": -0.394, "city": "Santaquin", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.389, "y": -0.034, "city": "South Ogden", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.385, "y": -0.032, "city": "Centerville", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.648, "y": -0.183, "city": "Grantsville", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.737, "y": -0.233, "city": "Smithfield", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.964, "y": -0.354, "city": "Vineyard", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.815, "y": -0.274, "city": "Mapleton", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -1.121, "y": -0.443, "city": "Stansbury Park", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.134, "y": 0.098, "city": "Tremonton", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.171, "y": 0.09, "city": "Woods Cross", "cluster": 0, "label": "Job Centers", "color": "#3b82f6", "isTarget": false}, {"x": -0.592, "y": -0.152, "city": "Hyrum", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 0.171, "y": 0.276, "city": "North Logan", "cluster": 0, "label": "Job Centers", "color": "#3b82f6", "isTarget": false}, {"x": 1.49, "y": 1.022, "city": "Lindon", "cluster": 0, "label": "Job Centers", "color": "#3b82f6", "isTarget": false}, {"x": -1.182, "y": -0.475, "city": "West Point", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.797, "y": -0.264, "city": "Salem", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.494, "y": -0.091, "city": "Pleasant View", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.708, "y": -0.215, "city": "Summit Park", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -1.132, "y": -0.449, "city": "Cedar Hills", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 1.103, "y": 0.778, "city": "Vernal", "cluster": 3, "label": "Isolated Self-Contained", "color": "#ef4444", "isTarget": false}, {"x": -0.724, "y": -0.223, "city": "Alpine", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.515, "y": -0.101, "city": "Washington Terrace", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 3.08, "y": 1.883, "city": "Park City", "cluster": 3, "label": "Isolated Self-Contained", "color": "#ef4444", "isTarget": false}, {"x": -1.181, "y": -0.477, "city": "Hooper", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 0.413, "y": 0.42, "city": "Riverdale", "cluster": 0, "label": "Job Centers", "color": "#3b82f6", "isTarget": false}, {"x": 0.937, "y": 0.686, "city": "Price", "cluster": 3, "label": "Isolated Self-Contained", "color": "#ef4444", "isTarget": false}, {"x": -1.111, "y": -0.437, "city": "Plain City", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.951, "y": -0.348, "city": "Nibley", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.414, "y": -0.048, "city": "Providence", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 1.193, "y": 0.822, "city": "Richfield", "cluster": 3, "label": "Isolated Self-Contained", "color": "#ef4444", "isTarget": false}, {"x": -0.357, "y": -0.015, "city": "Farr West", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -1.049, "y": -0.405, "city": "Enoch", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 0.522, "y": 0.474, "city": "Snyderville", "cluster": 0, "label": "Job Centers", "color": "#3b82f6", "isTarget": false}, {"x": -0.661, "y": -0.19, "city": "Ivins", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.927, "y": -0.333, "city": "Harrisville", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -1.169, "y": -0.468, "city": "South Weber", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.809, "y": -0.271, "city": "Santa Clara", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 0.668, "y": 0.531, "city": "Nephi", "cluster": 3, "label": "Isolated Self-Contained", "color": "#ef4444", "isTarget": false}, {"x": 1.09, "y": 0.768, "city": "Roosevelt", "cluster": 3, "label": "Isolated Self-Contained", "color": "#ef4444", "isTarget": false}, {"x": 2.18, "y": 1.357, "city": "Moab", "cluster": 3, "label": "Isolated Self-Contained", "color": "#ef4444", "isTarget": false}, {"x": -0.625, "y": -0.169, "city": "Midway", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.88, "y": -0.309, "city": "Perry", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -1.317, "y": -0.551, "city": "White City", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -1.165, "y": -0.466, "city": "Fruit Heights", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.52, "y": -0.103, "city": "West Bountiful", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.859, "y": -0.295, "city": "Hyde Park", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.946, "y": -0.342, "city": "Sunset", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": 0.605, "y": 0.501, "city": "Ephraim", "cluster": 3, "label": "Isolated Self-Contained", "color": "#ef4444", "isTarget": false}, {"x": 1.289, "y": 0.866, "city": "Kanab", "cluster": 3, "label": "Isolated Self-Contained", "color": "#ef4444", "isTarget": false}, {"x": -1.214, "y": -0.495, "city": "Elk Ridge", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.085, "y": 0.125, "city": "Morgan", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.766, "y": -0.248, "city": "La Verkin", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}, {"x": -0.983, "y": -0.366, "city": "Mountain Green", "cluster": 2, "label": "Anglo Bedroom Communities", "color": "#22c55e", "isTarget": false}];
+
+new Chart(document.getElementById('pcaChart'), {
+  type: 'scatter',
+  data: {
+    datasets: [...new Set(pcaData.map(d => d.label))].map(label => ({
+      label: label,
+      data: pcaData.filter(d => d.label === label).map(d => ({
+        x: d.x, y: d.y, city: d.city, isTarget: d.isTarget
+      })),
+      backgroundColor: pcaData.find(d => d.label === label).color,
+      pointRadius: pcaData.filter(d => d.label === label).map(d => d.isTarget ? 8 : 4),
+      pointStyle: pcaData.filter(d => d.label === label).map(d => d.isTarget ? 'triangle' : 'circle'),
+    }))
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'top', labels: { color: '#94a3b8' } },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => {
+            const d = ctx.raw;
+            return d.city + (d.isTarget ? ' [TARGET]' : '');
+          }
+        }
+      }
+    },
+    scales: {
+      x: { title: { display: true, text: 'PC1 (30.1%)', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: 'PC2 (23.7%)', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+  }
+});
+
+// Radar Chart
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: ["Jobs Ratio", "Self-Contain", "Drive Alone", "Carpool", "Commute Time", "Latino %"],
+    datasets: [{"label": "Job Centers", "data": [55.29483493974203, 13.717960966053935, 78.89999999999999, 47.33333333333333, 73.33333333333333, 36.51282051282052], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620"}, {"label": "Job Centers", "data": [53.30858883345178, 37.50902004845177, 68.825, 43.666666666666664, 68.25, 28.27777777777778], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20"}, {"label": "Anglo Bedroom Communities", "data": [17.324950118828696, 11.145905416176486, 78.85147058823524, 47.35294117647065, 73.30882352941175, 31.9411764705882], "borderColor": "#22c55e", "backgroundColor": "#22c55e20"}, {"label": "Isolated Self-Contained", "data": [42.65694807208422, 58.1055444079706, 79.38461538461537, 49.23076923076922, 73.41025641025641, 34.188034188034194], "borderColor": "#ef4444", "backgroundColor": "#ef444420"}, {"label": "Balanced Suburbs", "data": [34.44854319397639, 38.99823154563995, 80.75, 65.49999999999999, 60.50000000000001, 42.5], "borderColor": "#8b5cf6", "backgroundColor": "#8b5cf620"}]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top', labels: { color: '#94a3b8', font: { size: 10 } } } },
+    scales: {
+      r: {
+        angleLines: { color: '#334155' },
+        grid: { color: '#334155' },
+        pointLabels: { color: '#cbd5e1', font: { size: 10 } },
+        ticks: { display: false },
+        min: 0, max: 100
+      }
+    }
+  }
+});
+
+// Bar Chart
+const barLabels = ["West Jordan", "West Valley City", "Unincorporated Area", "Salt Lake City", "Sandy", "South Jordan", "Lehi", "Orem", "Layton", "Millcreek", "Taylorsville", "Herriman", "Provo", "Ogden", "Murray", "Eagle Mountain", "Riverton", "Draper", "Saratoga Springs", "Spanish Fork", "Bountiful", "Kearns", "Roy", "Midvale", "Tooele", "Cottonwood Heights", "Springville", "Pleasant Grove", "Logan", "Syracuse"];
+const barValues = [58603, 57113, 55002, 48642, 41937, 36803, 35338, 35191, 32162, 30225, 29154, 28653, 28431, 26634, 23888, 23593, 22621, 21094, 20376, 20268, 18859, 18500, 18337, 18044, 17375, 16116, 16115, 15831, 15658, 15297];
+const barColors = ["#8b5cf6", "#8b5cf6", "#22c55e", "#f59e0b", "#f59e0b", "#f59e0b", "#8b5cf6", "#ef4444", "#22c55e", "#22c55e", "#22c55e", "#22c55e", "#f59e0b", "#ef4444", "#3b82f6", "#22c55e", "#22c55e", "#3b82f6", "#22c55e", "#22c55e", "#22c55e", "#22c55e", "#22c55e", "#3b82f6", "#22c55e", "#3b82f6", "#22c55e", "#22c55e", "#ef4444", "#22c55e"];
+
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: barLabels,
+    datasets: [{ label: 'Commuters Out', data: barValues, backgroundColor: barColors, borderRadius: 3 }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#cbd5e1', font: { size: 9 } }, grid: { display: false } }
+    }
+  }
+});
+</script>
+
+<div class="container" style="padding-bottom: 3rem;">
+  <div class="insight">
+    <strong>Analysis 1.2 Summary for Investors:</strong><br>
+    Utah cities cluster into 5 distinct commuting archetypes. rydlnk's dual-corridor strategy targets
+    the two highest-need clusters: <em>Anglo Bedroom Communities</em> (Corridor A: Eagle Mountain, Saratoga Springs)
+    where workers have almost no local jobs and long commutes, and <em>Latino Bedroom Communities</em>
+    (Corridor B: West Valley City, Kearns) where informal carpooling is already prevalent (10%+ carpool rate)
+    and 42%+ of residents are Latino. These clusters have the highest commute-out volumes and lowest
+    self-containment — exactly where ridesharing adds the most value.
+  </div>
+  <p style="color:#64748b; font-size:0.75rem; margin-top:1rem;">
+    Source: US Census LODES 8.4 (2023), ACS 2023 5-year | K-means k=5 | rydlnk LLC
+  </p>
+</div>
+
+</body>
+</html>

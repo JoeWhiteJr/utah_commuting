@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis 1.3: Transit Gap Identification | rydlnk</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 2rem; border-bottom: 2px solid #ef4444; }
+  .header h1 { font-size: 1.8rem; color: #f87171; }
+  .header .subtitle { color: #94a3b8; margin-top: 0.25rem; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .kpi { background: #1e293b; border-radius: 12px; padding: 1.25rem; border: 1px solid #334155; }
+  .kpi .value { font-size: 2rem; font-weight: 700; color: #f87171; }
+  .kpi .label { font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem; }
+  .kpi .detail { font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+  .chart-box { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; }
+  .chart-box.full { grid-column: 1 / -1; }
+  .chart-box h3 { color: #f1f5f9; margin-bottom: 1rem; font-size: 1.1rem; }
+  .chart-box canvas { max-height: 450px; }
+  .section { margin-top: 2rem; }
+  .section h2 { color: #f1f5f9; font-size: 1.3rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+  .insight { background: #1e3a5f; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .insight.warn { background: #451a1a; border-left-color: #ef4444; }
+  .insight strong { color: #60a5fa; }
+  .insight.warn strong { color: #f87171; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  th { background: #334155; color: #cbd5e1; padding: 0.6rem 0.5rem; text-align: left; position: sticky; top: 0; }
+  td { padding: 0.5rem 0.5rem; border-bottom: 1px solid #1e293b; }
+  tr:hover td { background: #1e293b; }
+  .highlight { background: #1e3a5f !important; }
+  .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 9999px; font-size: 0.65rem; font-weight: 600; }
+  .badge-danger { background: #ef444420; color: #f87171; }
+  .badge-warn { background: #f59e0b20; color: #fbbf24; }
+  .badge-ok { background: #22c55e20; color: #4ade80; }
+  .badge-target { background: #3b82f620; color: #60a5fa; }
+  .bar-fill { display: inline-block; height: 14px; border-radius: 3px; vertical-align: middle; }
+  @media (max-width: 768px) { .chart-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <h1>Analysis 1.3: Transit Gap Identification</h1>
+    <div class="subtitle">LODES 2023 outbound commuters vs UTA ridership | 102 cities analyzed</div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="value">0.1%</div>
+    <div class="label">Eagle Mtn Transit Coverage</div>
+    <div class="detail">1 routes serving 23,593 outbound commuters</div>
+  </div>
+  <div class="kpi">
+    <div class="value">17.3%</div>
+    <div class="label">WVC Transit Coverage</div>
+    <div class="detail">14 routes, but 57,113 commuters going out</div>
+  </div>
+  <div class="kpi">
+    <div class="value">42</div>
+    <div class="label">Cities with Zero Transit</div>
+    <div class="detail">No UTA routes at all</div>
+  </div>
+  <div class="kpi">
+    <div class="value">34</div>
+    <div class="label">Cities &lt;5% Coverage</div>
+    <div class="detail">With 5,000+ outbound commuters</div>
+  </div>
+</div>
+
+<div class="insight warn">
+  <strong>Critical Finding:</strong> Eagle Mountain has 23,593 outbound commuters but only
+  14 daily transit boardings across 1 route(s) — a 0.1% coverage rate.
+  Saratoga Springs: 20,376 commuters, 14 boardings, 0.1% coverage.
+  These are the largest unserved commuter populations in Utah and the core of rydlnk Corridor A.
+</div>
+
+<!-- Charts -->
+<div class="chart-row">
+  <div class="chart-box full">
+    <h3>Transit Gap Score — Top 20 Cities (higher = bigger opportunity)</h3>
+    <canvas id="gapBarChart"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>Commuters Out vs Transit Coverage %</h3>
+    <canvas id="scatterChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>rydlnk Target Cities — Transit Coverage</h3>
+    <canvas id="targetChart"></canvas>
+  </div>
+</div>
+
+<!-- Full table -->
+<div class="section">
+  <h2>Transit Gap Rankings — Top 40 Cities</h2>
+  <div style="overflow-x:auto; max-height:600px; overflow-y:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>City</th>
+          <th>Commute Out</th>
+          <th>Routes</th>
+          <th>Boardings</th>
+          <th>Coverage</th>
+          <th>Gap</th>
+          <th>Rail/BRT</th>
+          <th>FrontRunner</th>
+          <th>Best Freq</th>
+          <th>Gap Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="">
+          <td>1</td>
+          <td>Unincorporated Area</td>
+          <td>55,002</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>55,002</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>58.0</strong></td>
+        </tr>
+        <tr class="highlight">
+          <td>2</td>
+          <td>West Jordan <span class="badge badge-target">TARGET</span></td>
+          <td>58,603</td>
+          <td>13</td>
+          <td>5,247</td>
+          <td><span class="bar-fill" style="width:9.0px; background:#f59e0b;"></span> <span class="badge badge-warn">9.0%</span></td>
+          <td>53,356.47619047619</td>
+          <td>TRAX</td>
+          <td>No</td>
+          <td>15 min</td>
+          <td><strong>49.2</strong></td>
+        </tr>
+        <tr class="highlight">
+          <td>3</td>
+          <td>Herriman <span class="badge badge-target">TARGET</span></td>
+          <td>28,653</td>
+          <td>1</td>
+          <td>60</td>
+          <td><span class="bar-fill" style="width:0.2px; background:#ef4444;"></span> <span class="badge badge-danger">0.2%</span></td>
+          <td>28,593.5</td>
+          <td>No</td>
+          <td>No</td>
+          <td>60 min</td>
+          <td><strong>47.4</strong></td>
+        </tr>
+        <tr class="highlight">
+          <td>4</td>
+          <td>Riverton <span class="badge badge-target">TARGET</span></td>
+          <td>22,621</td>
+          <td>2</td>
+          <td>86</td>
+          <td><span class="bar-fill" style="width:0.4px; background:#ef4444;"></span> <span class="badge badge-danger">0.4%</span></td>
+          <td>22,534.75</td>
+          <td>No</td>
+          <td>No</td>
+          <td>60 min</td>
+          <td><strong>44.9</strong></td>
+        </tr>
+        <tr class="highlight">
+          <td>5</td>
+          <td>Eagle Mountain <span class="badge badge-target">TARGET</span></td>
+          <td>23,593</td>
+          <td>1</td>
+          <td>14</td>
+          <td><span class="bar-fill" style="width:0.1px; background:#ef4444;"></span> <span class="badge badge-danger">0.1%</span></td>
+          <td>23,578.85714285714</td>
+          <td>No</td>
+          <td>No</td>
+          <td>30 min</td>
+          <td><strong>44.4</strong></td>
+        </tr>
+        <tr class="highlight">
+          <td>6</td>
+          <td>West Valley City <span class="badge badge-target">TARGET</span></td>
+          <td>57,113</td>
+          <td>14</td>
+          <td>9,866</td>
+          <td><span class="bar-fill" style="width:17.3px; background:#f59e0b;"></span> <span class="badge badge-ok">17.3%</span></td>
+          <td>47,247.5</td>
+          <td>TRAX</td>
+          <td>No</td>
+          <td>15 min</td>
+          <td><strong>44.2</strong></td>
+        </tr>
+        <tr class="">
+          <td>7</td>
+          <td>Sandy</td>
+          <td>41,937</td>
+          <td>12</td>
+          <td>3,283</td>
+          <td><span class="bar-fill" style="width:7.8px; background:#f59e0b;"></span> <span class="badge badge-warn">7.8%</span></td>
+          <td>38,654.143772893774</td>
+          <td>TRAX</td>
+          <td>Yes</td>
+          <td>15 min</td>
+          <td><strong>43.6</strong></td>
+        </tr>
+        <tr class="highlight">
+          <td>8</td>
+          <td>Kearns <span class="badge badge-target">TARGET</span></td>
+          <td>18,500</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>18,500</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>43.4</strong></td>
+        </tr>
+        <tr class="highlight">
+          <td>9</td>
+          <td>Lehi <span class="badge badge-target">TARGET</span></td>
+          <td>35,338</td>
+          <td>5</td>
+          <td>1,152</td>
+          <td><span class="bar-fill" style="width:3.3px; background:#ef4444;"></span> <span class="badge badge-warn">3.3%</span></td>
+          <td>34,185.869963369965</td>
+          <td>TRAX</td>
+          <td>Yes</td>
+          <td>15 min</td>
+          <td><strong>43.2</strong></td>
+        </tr>
+        <tr class="highlight">
+          <td>10</td>
+          <td>Saratoga Springs <span class="badge badge-target">TARGET</span></td>
+          <td>20,376</td>
+          <td>1</td>
+          <td>14</td>
+          <td><span class="bar-fill" style="width:0.1px; background:#ef4444;"></span> <span class="badge badge-danger">0.1%</span></td>
+          <td>20,361.85714285714</td>
+          <td>No</td>
+          <td>No</td>
+          <td>30 min</td>
+          <td><strong>43.1</strong></td>
+        </tr>
+        <tr class="">
+          <td>11</td>
+          <td>Spanish Fork</td>
+          <td>20,268</td>
+          <td>4</td>
+          <td>322</td>
+          <td><span class="bar-fill" style="width:1.6px; background:#ef4444;"></span> <span class="badge badge-danger">1.6%</span></td>
+          <td>19,946.2</td>
+          <td>No</td>
+          <td>No</td>
+          <td>30 min</td>
+          <td><strong>42.5</strong></td>
+        </tr>
+        <tr class="highlight">
+          <td>12</td>
+          <td>Taylorsville <span class="badge badge-target">TARGET</span></td>
+          <td>29,154</td>
+          <td>8</td>
+          <td>2,694</td>
+          <td><span class="bar-fill" style="width:9.2px; background:#f59e0b;"></span> <span class="badge badge-warn">9.2%</span></td>
+          <td>26,459.5</td>
+          <td>No</td>
+          <td>No</td>
+          <td>15 min</td>
+          <td><strong>42.3</strong></td>
+        </tr>
+        <tr class="">
+          <td>13</td>
+          <td>Logan</td>
+          <td>15,658</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>15,658</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>42.3</strong></td>
+        </tr>
+        <tr class="">
+          <td>14</td>
+          <td>Magna</td>
+          <td>14,904</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>14,904</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>42.0</strong></td>
+        </tr>
+        <tr class="">
+          <td>15</td>
+          <td>Bountiful</td>
+          <td>18,859</td>
+          <td>4</td>
+          <td>366</td>
+          <td><span class="bar-fill" style="width:1.9px; background:#ef4444;"></span> <span class="badge badge-danger">1.9%</span></td>
+          <td>18,493.27960927961</td>
+          <td>No</td>
+          <td>No</td>
+          <td>30 min</td>
+          <td><strong>41.8</strong></td>
+        </tr>
+        <tr class="">
+          <td>16</td>
+          <td>Layton</td>
+          <td>32,162</td>
+          <td>9</td>
+          <td>1,330</td>
+          <td><span class="bar-fill" style="width:4.1px; background:#ef4444;"></span> <span class="badge badge-warn">4.1%</span></td>
+          <td>30,832.16742979243</td>
+          <td>TRAX</td>
+          <td>Yes</td>
+          <td>20 min</td>
+          <td><strong>41.8</strong></td>
+        </tr>
+        <tr class="">
+          <td>17</td>
+          <td>Tooele</td>
+          <td>17,375</td>
+          <td>2</td>
+          <td>58</td>
+          <td><span class="bar-fill" style="width:0.3px; background:#ef4444;"></span> <span class="badge badge-danger">0.3%</span></td>
+          <td>17,316.75</td>
+          <td>No</td>
+          <td>No</td>
+          <td>30 min</td>
+          <td><strong>41.8</strong></td>
+        </tr>
+        <tr class="">
+          <td>18</td>
+          <td>St. George</td>
+          <td>14,133</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>14,133</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>41.7</strong></td>
+        </tr>
+        <tr class="">
+          <td>19</td>
+          <td>Springville</td>
+          <td>16,115</td>
+          <td>4</td>
+          <td>322</td>
+          <td><span class="bar-fill" style="width:2.0px; background:#ef4444;"></span> <span class="badge badge-warn">2.0%</span></td>
+          <td>15,793.2</td>
+          <td>No</td>
+          <td>No</td>
+          <td>30 min</td>
+          <td><strong>40.7</strong></td>
+        </tr>
+        <tr class="">
+          <td>20</td>
+          <td>Syracuse</td>
+          <td>15,297</td>
+          <td>1</td>
+          <td>42</td>
+          <td><span class="bar-fill" style="width:0.3px; background:#ef4444;"></span> <span class="badge badge-danger">0.3%</span></td>
+          <td>15,255.333333333334</td>
+          <td>No</td>
+          <td>No</td>
+          <td>20 min</td>
+          <td><strong>40.7</strong></td>
+        </tr>
+        <tr class="highlight">
+          <td>21</td>
+          <td>South Jordan <span class="badge badge-target">TARGET</span></td>
+          <td>36,803</td>
+          <td>8</td>
+          <td>3,870</td>
+          <td><span class="bar-fill" style="width:10.5px; background:#f59e0b;"></span> <span class="badge badge-ok">10.5%</span></td>
+          <td>32,932.905677655675</td>
+          <td>TRAX</td>
+          <td>Yes</td>
+          <td>15 min</td>
+          <td><strong>40.5</strong></td>
+        </tr>
+        <tr class="">
+          <td>22</td>
+          <td>Washington</td>
+          <td>11,148</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>11,148</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>40.5</strong></td>
+        </tr>
+        <tr class="">
+          <td>23</td>
+          <td>Pleasant Grove</td>
+          <td>15,831</td>
+          <td>3</td>
+          <td>493</td>
+          <td><span class="bar-fill" style="width:3.1px; background:#ef4444;"></span> <span class="badge badge-warn">3.1%</span></td>
+          <td>15,337.857142857143</td>
+          <td>No</td>
+          <td>No</td>
+          <td>15 min</td>
+          <td><strong>39.7</strong></td>
+        </tr>
+        <tr class="">
+          <td>24</td>
+          <td>Cottonwood Heights</td>
+          <td>16,116</td>
+          <td>4</td>
+          <td>822</td>
+          <td><span class="bar-fill" style="width:5.1px; background:#f59e0b;"></span> <span class="badge badge-warn">5.1%</span></td>
+          <td>15,294.416666666666</td>
+          <td>No</td>
+          <td>No</td>
+          <td>30 min</td>
+          <td><strong>39.6</strong></td>
+        </tr>
+        <tr class="">
+          <td>25</td>
+          <td>Heber</td>
+          <td>8,159</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>8,159</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>39.3</strong></td>
+        </tr>
+        <tr class="">
+          <td>26</td>
+          <td>Cedar City</td>
+          <td>7,904</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>7,904</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>39.2</strong></td>
+        </tr>
+        <tr class="">
+          <td>27</td>
+          <td>Hurricane</td>
+          <td>7,234</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>7,234</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>38.9</strong></td>
+        </tr>
+        <tr class="">
+          <td>28</td>
+          <td>Clinton</td>
+          <td>11,253</td>
+          <td>2</td>
+          <td>125</td>
+          <td><span class="bar-fill" style="width:1.1px; background:#ef4444;"></span> <span class="badge badge-danger">1.1%</span></td>
+          <td>11,128.208333333334</td>
+          <td>No</td>
+          <td>No</td>
+          <td>20 min</td>
+          <td><strong>38.8</strong></td>
+        </tr>
+        <tr class="">
+          <td>29</td>
+          <td>Grantsville</td>
+          <td>6,701</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>6,701</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>38.7</strong></td>
+        </tr>
+        <tr class="">
+          <td>30</td>
+          <td>Smithfield</td>
+          <td>6,475</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>6,475</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>38.6</strong></td>
+        </tr>
+        <tr class="">
+          <td>31</td>
+          <td>Payson</td>
+          <td>10,217</td>
+          <td>3</td>
+          <td>168</td>
+          <td><span class="bar-fill" style="width:1.6px; background:#ef4444;"></span> <span class="badge badge-danger">1.6%</span></td>
+          <td>10,048.533333333333</td>
+          <td>No</td>
+          <td>No</td>
+          <td>30 min</td>
+          <td><strong>38.5</strong></td>
+        </tr>
+        <tr class="">
+          <td>32</td>
+          <td>Highland</td>
+          <td>8,899</td>
+          <td>1</td>
+          <td>8</td>
+          <td><span class="bar-fill" style="width:0.1px; background:#ef4444;"></span> <span class="badge badge-danger">0.1%</span></td>
+          <td>8,890.5</td>
+          <td>No</td>
+          <td>No</td>
+          <td>30 min</td>
+          <td><strong>38.5</strong></td>
+        </tr>
+        <tr class="">
+          <td>33</td>
+          <td>Stansbury Park</td>
+          <td>5,896</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>5,896</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>38.4</strong></td>
+        </tr>
+        <tr class="">
+          <td>34</td>
+          <td>Mapleton</td>
+          <td>6,021</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>6,021</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>38.4</strong></td>
+        </tr>
+        <tr class="">
+          <td>35</td>
+          <td>West Haven</td>
+          <td>9,245</td>
+          <td>2</td>
+          <td>103</td>
+          <td><span class="bar-fill" style="width:1.1px; background:#ef4444;"></span> <span class="badge badge-danger">1.1%</span></td>
+          <td>9,142.333333333334</td>
+          <td>No</td>
+          <td>No</td>
+          <td>30 min</td>
+          <td><strong>38.3</strong></td>
+        </tr>
+        <tr class="">
+          <td>36</td>
+          <td>Santaquin</td>
+          <td>8,062</td>
+          <td>1</td>
+          <td>19</td>
+          <td><span class="bar-fill" style="width:0.2px; background:#ef4444;"></span> <span class="badge badge-danger">0.2%</span></td>
+          <td>8,042.833333333333</td>
+          <td>No</td>
+          <td>No</td>
+          <td>30 min</td>
+          <td><strong>38.1</strong></td>
+        </tr>
+        <tr class="">
+          <td>37</td>
+          <td>Brigham City</td>
+          <td>8,114</td>
+          <td>2</td>
+          <td>68</td>
+          <td><span class="bar-fill" style="width:0.8px; background:#ef4444;"></span> <span class="badge badge-danger">0.8%</span></td>
+          <td>8,045.666666666667</td>
+          <td>No</td>
+          <td>No</td>
+          <td>30 min</td>
+          <td><strong>38.0</strong></td>
+        </tr>
+        <tr class="">
+          <td>38</td>
+          <td>Hyrum</td>
+          <td>5,119</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>5,119</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>38.0</strong></td>
+        </tr>
+        <tr class="">
+          <td>39</td>
+          <td>North Logan</td>
+          <td>4,855</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>4,855</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>37.9</strong></td>
+        </tr>
+        <tr class="">
+          <td>40</td>
+          <td>Summit Park</td>
+          <td>4,784</td>
+          <td>0</td>
+          <td>0</td>
+          <td><span class="bar-fill" style="width:0.0px; background:#ef4444;"></span> <span class="badge badge-danger">0.0%</span></td>
+          <td>4,784</td>
+          <td>No</td>
+          <td>No</td>
+          <td>None</td>
+          <td><strong>37.9</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div> <!-- /container -->
+
+<script>
+// Gap bar chart
+const gapLabels = ["Unincorporated Area", "West Jordan", "Herriman", "Riverton", "Eagle Mountain", "West Valley City", "Sandy", "Kearns", "Lehi", "Saratoga Springs", "Spanish Fork", "Taylorsville", "Logan", "Magna", "Bountiful", "Layton", "Tooele", "St. George", "Springville", "Syracuse"];
+const gapScores = [58.0, 49.2, 47.4, 44.9, 44.4, 44.2, 43.6, 43.4, 43.2, 43.1, 42.5, 42.3, 42.3, 42.0, 41.8, 41.8, 41.8, 41.7, 40.7, 40.7];
+const gapColors = ["#475569", "#3b82f6", "#3b82f6", "#3b82f6", "#3b82f6", "#3b82f6", "#475569", "#3b82f6", "#3b82f6", "#3b82f6", "#475569", "#3b82f6", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569"];
+
+new Chart(document.getElementById('gapBarChart'), {
+  type: 'bar',
+  data: {
+    labels: gapLabels,
+    datasets: [{
+      label: 'Gap Score',
+      data: gapScores,
+      backgroundColor: gapColors,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { title: { display: true, text: 'Transit Gap Score (higher = bigger opportunity)', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#cbd5e1', font: { size: 11 } }, grid: { display: false } }
+    }
+  }
+});
+
+// Scatter: commute out vs coverage
+const scatterData = [{"x": 55002, "y": 0.0, "city": "Unincorporated Area", "isTarget": false}, {"x": 58603, "y": 9.0, "city": "West Jordan", "isTarget": true}, {"x": 28653, "y": 0.2, "city": "Herriman", "isTarget": true}, {"x": 22621, "y": 0.4, "city": "Riverton", "isTarget": true}, {"x": 23593, "y": 0.1, "city": "Eagle Mountain", "isTarget": true}, {"x": 57113, "y": 17.3, "city": "West Valley City", "isTarget": true}, {"x": 41937, "y": 7.8, "city": "Sandy", "isTarget": false}, {"x": 18500, "y": 0.0, "city": "Kearns", "isTarget": true}, {"x": 35338, "y": 3.3, "city": "Lehi", "isTarget": true}, {"x": 20376, "y": 0.1, "city": "Saratoga Springs", "isTarget": true}, {"x": 20268, "y": 1.6, "city": "Spanish Fork", "isTarget": false}, {"x": 29154, "y": 9.2, "city": "Taylorsville", "isTarget": true}, {"x": 15658, "y": 0.0, "city": "Logan", "isTarget": false}, {"x": 14904, "y": 0.0, "city": "Magna", "isTarget": false}, {"x": 18859, "y": 1.9, "city": "Bountiful", "isTarget": false}, {"x": 32162, "y": 4.1, "city": "Layton", "isTarget": false}, {"x": 17375, "y": 0.3, "city": "Tooele", "isTarget": false}, {"x": 14133, "y": 0.0, "city": "St. George", "isTarget": false}, {"x": 16115, "y": 2.0, "city": "Springville", "isTarget": false}, {"x": 15297, "y": 0.3, "city": "Syracuse", "isTarget": false}, {"x": 36803, "y": 10.5, "city": "South Jordan", "isTarget": true}, {"x": 11148, "y": 0.0, "city": "Washington", "isTarget": false}, {"x": 15831, "y": 3.1, "city": "Pleasant Grove", "isTarget": false}, {"x": 16116, "y": 5.1, "city": "Cottonwood Heights", "isTarget": false}, {"x": 8159, "y": 0.0, "city": "Heber", "isTarget": false}, {"x": 7904, "y": 0.0, "city": "Cedar City", "isTarget": false}, {"x": 7234, "y": 0.0, "city": "Hurricane", "isTarget": false}, {"x": 11253, "y": 1.1, "city": "Clinton", "isTarget": false}, {"x": 6701, "y": 0.0, "city": "Grantsville", "isTarget": false}, {"x": 6475, "y": 0.0, "city": "Smithfield", "isTarget": false}, {"x": 10217, "y": 1.6, "city": "Payson", "isTarget": false}, {"x": 8899, "y": 0.1, "city": "Highland", "isTarget": false}, {"x": 5896, "y": 0.0, "city": "Stansbury Park", "isTarget": false}, {"x": 6021, "y": 0.0, "city": "Mapleton", "isTarget": false}, {"x": 9245, "y": 1.1, "city": "West Haven", "isTarget": false}, {"x": 8062, "y": 0.2, "city": "Santaquin", "isTarget": false}, {"x": 8114, "y": 0.8, "city": "Brigham City", "isTarget": false}, {"x": 5119, "y": 0.0, "city": "Hyrum", "isTarget": false}, {"x": 4855, "y": 0.0, "city": "North Logan", "isTarget": false}, {"x": 4784, "y": 0.0, "city": "Summit Park", "isTarget": false}, {"x": 4856, "y": 0.0, "city": "Tremonton", "isTarget": false}, {"x": 4138, "y": 0.0, "city": "Plain City", "isTarget": false}, {"x": 4320, "y": 0.0, "city": "Hooper", "isTarget": false}, {"x": 4362, "y": 0.0, "city": "Alpine", "isTarget": false}, {"x": 4061, "y": 0.0, "city": "Nibley", "isTarget": false}, {"x": 3942, "y": 0.0, "city": "Providence", "isTarget": false}, {"x": 3701, "y": 0.0, "city": "Enoch", "isTarget": false}, {"x": 3415, "y": 0.0, "city": "Snyderville", "isTarget": false}, {"x": 3340, "y": 0.0, "city": "Santa Clara", "isTarget": false}, {"x": 3314, "y": 0.0, "city": "Ivins", "isTarget": false}, {"x": 13942, "y": 8.1, "city": "Holladay", "isTarget": false}, {"x": 3093, "y": 0.0, "city": "Vernal", "isTarget": false}, {"x": 3760, "y": 0.9, "city": "Farr West", "isTarget": false}, {"x": 2996, "y": 0.0, "city": "White City", "isTarget": false}, {"x": 2890, "y": 0.0, "city": "Midway", "isTarget": false}, {"x": 2814, "y": 0.0, "city": "Price", "isTarget": false}, {"x": 2668, "y": 0.0, "city": "Hyde Park", "isTarget": false}, {"x": 2500, "y": 0.0, "city": "Park City", "isTarget": false}, {"x": 9665, "y": 4.3, "city": "North Ogden", "isTarget": false}, {"x": 2355, "y": 0.0, "city": "Richfield", "isTarget": false}, {"x": 2157, "y": 0.0, "city": "Roosevelt", "isTarget": false}, {"x": 2204, "y": 0.0, "city": "Nephi", "isTarget": false}, {"x": 4775, "y": 0.2, "city": "Cedar Hills", "isTarget": false}, {"x": 2173, "y": 0.0, "city": "Elk Ridge", "isTarget": false}, {"x": 1902, "y": 0.0, "city": "La Verkin", "isTarget": false}, {"x": 1946, "y": 0.0, "city": "Mountain Green", "isTarget": false}, {"x": 1715, "y": 0.0, "city": "Ephraim", "isTarget": false}, {"x": 1690, "y": 0.0, "city": "Morgan", "isTarget": false}, {"x": 1185, "y": 0.0, "city": "Moab", "isTarget": false}, {"x": 5287, "y": 0.8, "city": "West Point", "isTarget": false}, {"x": 1107, "y": 0.0, "city": "Kanab", "isTarget": false}, {"x": 4985, "y": 2.0, "city": "Pleasant View", "isTarget": false}, {"x": 35191, "y": 18.4, "city": "Orem", "isTarget": false}, {"x": 4997, "y": 3.0, "city": "Salem", "isTarget": false}, {"x": 2754, "y": 0.8, "city": "West Bountiful", "isTarget": false}, {"x": 18337, "y": 5.8, "city": "Roy", "isTarget": false}, {"x": 2915, "y": 2.3, "city": "Perry", "isTarget": false}, {"x": 3556, "y": 4.3, "city": "South Weber", "isTarget": false}, {"x": 4156, "y": 7.3, "city": "Riverdale", "isTarget": false}, {"x": 2765, "y": 5.5, "city": "Fruit Heights", "isTarget": false}, {"x": 21094, "y": 12.0, "city": "Draper", "isTarget": false}, {"x": 7668, "y": 12.4, "city": "South Ogden", "isTarget": false}, {"x": 14134, "y": 7.9, "city": "American Fork", "isTarget": false}, {"x": 12789, "y": 8.3, "city": "Kaysville", "isTarget": false}, {"x": 4417, "y": 9.5, "city": "Washington Terrace", "isTarget": false}, {"x": 28431, "y": 20.6, "city": "Provo", "isTarget": false}, {"x": 13289, "y": 8.9, "city": "Clearfield", "isTarget": false}, {"x": 9093, "y": 7.5, "city": "Bluffdale", "isTarget": false}, {"x": 9855, "y": 11.5, "city": "North Salt Lake", "isTarget": false}, {"x": 9523, "y": 11.3, "city": "Farmington", "isTarget": false}, {"x": 7145, "y": 13.8, "city": "Centerville", "isTarget": false}, {"x": 30225, "y": 33.3, "city": "Millcreek", "isTarget": false}, {"x": 5427, "y": 14.6, "city": "Woods Cross", "isTarget": false}, {"x": 26634, "y": 31.2, "city": "Ogden", "isTarget": false}, {"x": 6461, "y": 19.2, "city": "Vineyard", "isTarget": false}, {"x": 23888, "y": 37.6, "city": "Murray", "isTarget": false}, {"x": 18044, "y": 33.6, "city": "Midvale", "isTarget": false}, {"x": 48642, "y": 52.8, "city": "Salt Lake City", "isTarget": false}, {"x": 5005, "y": 29.1, "city": "Lindon", "isTarget": false}, {"x": 2607, "y": 35.5, "city": "Sunset", "isTarget": false}, {"x": 3535, "y": 36.6, "city": "Harrisville", "isTarget": false}, {"x": 11989, "y": 100, "city": "South Salt Lake", "isTarget": false}];
+
+new Chart(document.getElementById('scatterChart'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      {
+        label: 'Target Cities',
+        data: scatterData.filter(d => d.isTarget),
+        backgroundColor: '#3b82f6',
+        pointRadius: 8,
+        pointStyle: 'triangle',
+      },
+      {
+        label: 'Other Cities',
+        data: scatterData.filter(d => !d.isTarget),
+        backgroundColor: '#475569',
+        pointRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#94a3b8' } },
+      tooltip: { callbacks: { label: (ctx) => ctx.raw.city + ': ' + ctx.raw.x.toLocaleString() + ' commuters, ' + ctx.raw.y.toFixed(1) + '% coverage' } }
+    },
+    scales: {
+      x: { title: { display: true, text: 'Outbound Commuters', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: 'Transit Coverage %', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, max: 100 }
+    }
+  }
+});
+
+// Target cities coverage comparison
+const targetCities = [{"city": "Kearns", "residents": 18883, "commute_out": 18500, "n_routes": 0, "total_boardings": 0, "rail_boardings": 0, "bus_boardings": 0, "has_rail": false, "has_brt": false, "has_frontrunner": false, "min_frequency": null, "frequent_routes": 0, "transit_gap": 18500, "coverage_pct": 0.0, "commuters_per_route": null, "gap_score": 43.4, "route_types": "None"}, {"city": "Eagle Mountain", "residents": 25271, "commute_out": 23593, "n_routes": 1, "total_boardings": 14, "rail_boardings": 0, "bus_boardings": 14, "has_rail": false, "has_brt": false, "has_frontrunner": false, "min_frequency": 30, "frequent_routes": 0, "transit_gap": 23578.85714285714, "coverage_pct": 0.1, "commuters_per_route": 23593, "gap_score": 44.4, "route_types": "Limited"}, {"city": "Saratoga Springs", "residents": 21420, "commute_out": 20376, "n_routes": 1, "total_boardings": 14, "rail_boardings": 0, "bus_boardings": 14, "has_rail": false, "has_brt": false, "has_frontrunner": false, "min_frequency": 30, "frequent_routes": 0, "transit_gap": 20361.85714285714, "coverage_pct": 0.1, "commuters_per_route": 20376, "gap_score": 43.1, "route_types": "Limited"}, {"city": "Herriman", "residents": 30218, "commute_out": 28653, "n_routes": 1, "total_boardings": 60, "rail_boardings": 0, "bus_boardings": 60, "has_rail": false, "has_brt": false, "has_frontrunner": false, "min_frequency": 60, "frequent_routes": 0, "transit_gap": 28593.5, "coverage_pct": 0.2, "commuters_per_route": 28653, "gap_score": 47.4, "route_types": "Regular"}, {"city": "Riverton", "residents": 24327, "commute_out": 22621, "n_routes": 2, "total_boardings": 86, "rail_boardings": 0, "bus_boardings": 86, "has_rail": false, "has_brt": false, "has_frontrunner": false, "min_frequency": 60, "frequent_routes": 0, "transit_gap": 22534.75, "coverage_pct": 0.4, "commuters_per_route": 11310, "gap_score": 44.9, "route_types": "Regular"}, {"city": "Lehi", "residents": 42986, "commute_out": 35338, "n_routes": 5, "total_boardings": 1152, "rail_boardings": 623, "bus_boardings": 529, "has_rail": true, "has_brt": false, "has_frontrunner": true, "min_frequency": 15, "frequent_routes": 1, "transit_gap": 34185.869963369965, "coverage_pct": 3.3, "commuters_per_route": 7068, "gap_score": 43.2, "route_types": "Frequent, FrontRunner, Limited, Regular"}, {"city": "West Jordan", "residents": 65342, "commute_out": 58603, "n_routes": 13, "total_boardings": 5247, "rail_boardings": 2737, "bus_boardings": 2510, "has_rail": true, "has_brt": false, "has_frontrunner": false, "min_frequency": 15, "frequent_routes": 2, "transit_gap": 53356.47619047619, "coverage_pct": 9.0, "commuters_per_route": 4508, "gap_score": 49.2, "route_types": "Frequent, Red Line, Regular"}, {"city": "Taylorsville", "residents": 30806, "commute_out": 29154, "n_routes": 8, "total_boardings": 2694, "rail_boardings": 0, "bus_boardings": 2694, "has_rail": false, "has_brt": false, "has_frontrunner": false, "min_frequency": 15, "frequent_routes": 2, "transit_gap": 26459.5, "coverage_pct": 9.2, "commuters_per_route": 3644, "gap_score": 42.3, "route_types": "Frequent, Regular"}, {"city": "South Jordan", "residents": 41093, "commute_out": 36803, "n_routes": 8, "total_boardings": 3870, "rail_boardings": 3360, "bus_boardings": 511, "has_rail": true, "has_brt": false, "has_frontrunner": true, "min_frequency": 15, "frequent_routes": 1, "transit_gap": 32932.905677655675, "coverage_pct": 10.5, "commuters_per_route": 4600, "gap_score": 40.5, "route_types": "FrontRunner, Red Line, Regular"}, {"city": "West Valley City", "residents": 66889, "commute_out": 57113, "n_routes": 14, "total_boardings": 9866, "rail_boardings": 4514, "bus_boardings": 5352, "has_rail": true, "has_brt": false, "has_frontrunner": false, "min_frequency": 15, "frequent_routes": 4, "transit_gap": 47247.5, "coverage_pct": 17.3, "commuters_per_route": 4080, "gap_score": 44.2, "route_types": "Frequent, Green Line, Limited, Regular"}];
+
+new Chart(document.getElementById('targetChart'), {
+  type: 'bar',
+  data: {
+    labels: targetCities.map(d => d.city),
+    datasets: [
+      {
+        label: 'Transit Boardings',
+        data: targetCities.map(d => d.total_boardings),
+        backgroundColor: '#22c55e',
+        borderRadius: 4,
+      },
+      {
+        label: 'Unserved Commuters',
+        data: targetCities.map(d => d.transit_gap),
+        backgroundColor: '#ef4444',
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { stacked: true, ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Workers', color: '#94a3b8' } },
+      y: { stacked: true, ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } }
+    }
+  }
+});
+</script>
+
+<div class="container" style="padding-bottom:3rem;">
+  <div class="insight">
+    <strong>Analysis 1.3 Summary for Investors:</strong><br>
+    Utah has massive transit deserts in its fastest-growing communities. Eagle Mountain ({em['commute_out']:,} outbound commuters)
+    and Saratoga Springs ({ss['commute_out']:,}) have transit coverage under {max(em['coverage_pct'], ss['coverage_pct']):.0f}% — essentially zero viable public transit.
+    Even West Valley City, with {wvc['n_routes']} bus routes, only covers {wvc['coverage_pct']:.0f}% of its {wvc['commute_out']:,} outbound commuters.
+    These gaps represent rydlnk's core market opportunity: hundreds of thousands of daily commuters with no alternative to driving alone.
+  </div>
+  <p style="color:#64748b; font-size:0.75rem; margin-top:1rem;">
+    Source: LODES 8.4 (2023), UTA Routes & Ridership | rydlnk LLC
+  </p>
+</div>
+
+</body>
+</html>

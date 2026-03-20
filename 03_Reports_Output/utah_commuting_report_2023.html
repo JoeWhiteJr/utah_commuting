@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Utah Commuting Flow Analysis — 2023</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f8f9fb;
+    --card: #ffffff;
+    --border: #e2e6ed;
+    --text: #1a1d2e;
+    --muted: #5c6478;
+    --accent: #3b5bdb;
+    --accent2: #22b8cf;
+    --red: #e03131;
+    --green: #2f9e44;
+    --orange: #f08c00;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  header { background: linear-gradient(135deg, #1a1d2e 0%, #2d3250 100%); color: white; padding: 3rem 0; margin-bottom: 2rem; }
+  header .container { padding-top: 0; padding-bottom: 0; }
+  header h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+  header p { color: #a0aec0; font-size: 1.05rem; }
+  header .meta { display: flex; gap: 2rem; margin-top: 1rem; flex-wrap: wrap; }
+  header .meta span { background: rgba(255,255,255,0.1); padding: 0.3rem 0.8rem; border-radius: 6px; font-size: 0.9rem; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; text-align: center; }
+  .kpi .value { font-size: 2rem; font-weight: 700; color: var(--accent); }
+  .kpi .label { font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem 2rem; margin-bottom: 2rem; }
+  .card h2 { font-size: 1.3rem; margin-bottom: 1rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; display: inline-block; }
+  .card h3 { font-size: 1.05rem; margin: 1.5rem 0 0.75rem; color: var(--muted); }
+
+  .chart-container { position: relative; width: 100%; max-width: 900px; margin: 1rem auto; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  @media (max-width: 800px) { .chart-row { grid-template-columns: 1fr; } }
+
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  th { background: #f1f3f7; text-align: left; padding: 0.6rem 0.8rem; font-weight: 600; border-bottom: 2px solid var(--border); }
+  td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--border); }
+  tr:hover td { background: #f8faff; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--green); font-weight: 600; }
+  .neg { color: var(--red); font-weight: 600; }
+
+  .insight { background: #edf2ff; border-left: 4px solid var(--accent); padding: 1rem 1.25rem; margin: 1rem 0; border-radius: 0 8px 8px 0; }
+  .insight strong { color: var(--accent); }
+
+  .flow-bar { display: flex; align-items: center; gap: 0.5rem; margin: 0.3rem 0; }
+  .flow-bar .bar { height: 22px; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 4px; min-width: 2px; }
+  .flow-bar .lbl { font-size: 0.82rem; white-space: nowrap; min-width: 200px; text-align: right; }
+  .flow-bar .val { font-size: 0.82rem; font-weight: 600; min-width: 60px; }
+
+  footer { text-align: center; padding: 2rem 0; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); margin-top: 2rem; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>Utah City-to-City Commuting Flows</h1>
+    <p>Analysis of employment commuting patterns across 333 Utah cities</p>
+    <div class="meta">
+      <span>Data: Census LODES 8.4</span>
+      <span>Year: 2023</span>
+      <span>Released: December 2025</span>
+      <span>Job Type: All Jobs (JT00)</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    <div class="kpi"><div class="value">1,619,040</div><div class="label">Total Worker-Commutes</div></div>
+    <div class="kpi"><div class="value">27,275</div><div class="label">City-to-City Pairs</div></div>
+    <div class="kpi"><div class="value">333</div><div class="label">Origin Cities</div></div>
+    <div class="kpi"><div class="value">328</div><div class="label">Destination Cities</div></div>
+  </div>
+
+  <!-- Key Findings -->
+  <div class="card">
+    <h2>Key Findings</h2>
+    <div class="insight"><strong>Salt Lake City dominates:</strong> With 287,221 jobs but only 97,320 employed residents, SLC draws a net inflow of +189,901 workers daily — nearly 3x its own working population commutes in from elsewhere.</div>
+    <div class="insight"><strong>Bedroom communities are clearly identifiable:</strong> West Jordan (-25,631), Herriman (-22,879), and Eagle Mountain (-20,174) export far more workers than they employ locally. These fast-growing suburbs have housing but lag in job creation.</div>
+    <div class="insight"><strong>Silicon Slopes is real:</strong> Lehi now has 49,428 jobs vs. 42,986 residents — a net importer of 6,442 workers. Draper is even more dramatic at +23,893 net inflow, reflecting the tech corridor's pull.</div>
+    <div class="insight"><strong>St. George is Utah's most self-contained city (66.5%):</strong> Two-thirds of employed St. George residents work within the city, reflecting its geographic isolation and growing local economy.</div>
+    <div class="insight"><strong>The Orem-Provo corridor is heavily interlinked:</strong> 7,661 workers commute Orem→Provo and 6,349 go Provo→Orem — making it one of the strongest bidirectional commute pairs in the state.</div>
+  </div>
+
+  <!-- Top 15 Commuting Flows -->
+  <div class="card">
+    <h2>Top 15 Commuting Flows</h2>
+    <p style="color:var(--muted);margin-bottom:1rem;">Largest city-to-city worker flows. Includes intra-city (live and work in same city).</p>
+    <div id="top-flows-bars">
+      <div class="flow-bar"><span class="lbl">Salt Lake City → Salt Lake City</span><span class="bar" style="width:100%"></span><span class="val">48,678</span></div>
+      <div class="flow-bar"><span class="lbl">St. George → St. George</span><span class="bar" style="width:57.6%"></span><span class="val">28,023</span></div>
+      <div class="flow-bar"><span class="lbl">West Valley City → Salt Lake City</span><span class="bar" style="width:44.7%"></span><span class="val">21,776</span></div>
+      <div class="flow-bar"><span class="lbl">West Jordan → Salt Lake City</span><span class="bar" style="width:33.2%"></span><span class="val">16,166</span></div>
+      <div class="flow-bar"><span class="lbl">Ogden → Ogden</span><span class="bar" style="width:30.1%"></span><span class="val">14,656</span></div>
+      <div class="flow-bar"><span class="lbl">Provo → Provo</span><span class="bar" style="width:26.7%"></span><span class="val">12,978</span></div>
+      <div class="flow-bar"><span class="lbl">Millcreek → Salt Lake City</span><span class="bar" style="width:25.0%"></span><span class="val">12,150</span></div>
+      <div class="flow-bar"><span class="lbl">Sandy → Salt Lake City</span><span class="bar" style="width:23.1%"></span><span class="val">11,267</span></div>
+      <div class="flow-bar"><span class="lbl">West Valley City → W. Valley City</span><span class="bar" style="width:20.1%"></span><span class="val">9,776</span></div>
+      <div class="flow-bar"><span class="lbl">Orem → Orem</span><span class="bar" style="width:19.8%"></span><span class="val">9,629</span></div>
+      <div class="flow-bar"><span class="lbl">Taylorsville → Salt Lake City</span><span class="bar" style="width:18.5%"></span><span class="val">9,030</span></div>
+      <div class="flow-bar"><span class="lbl">South Jordan → Salt Lake City</span><span class="bar" style="width:18.3%"></span><span class="val">8,914</span></div>
+      <div class="flow-bar"><span class="lbl">Cedar City → Cedar City</span><span class="bar" style="width:18.0%"></span><span class="val">8,772</span></div>
+      <div class="flow-bar"><span class="lbl">Logan → Logan</span><span class="bar" style="width:18.0%"></span><span class="val">8,739</span></div>
+      <div class="flow-bar"><span class="lbl">Murray → Salt Lake City</span><span class="bar" style="width:16.4%"></span><span class="val">7,984</span></div>
+    </div>
+  </div>
+
+  <!-- Charts Row: Jobs vs Residents + Net Inflow -->
+  <div class="card">
+    <h2>Jobs vs. Employed Residents — Top 15 Cities</h2>
+    <div class="chart-container" style="max-height:500px;">
+      <canvas id="jobsVsResidents"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-row">
+    <div class="card">
+      <h2>Top Net Job Importers</h2>
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:0.5rem;">Cities that pull in more workers than they send out</p>
+      <div class="chart-container"><canvas id="netImporters"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Top Net Job Exporters</h2>
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:0.5rem;">Bedroom communities — residents commute elsewhere</p>
+      <div class="chart-container"><canvas id="netExporters"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Self-Containment -->
+  <div class="card">
+    <h2>Self-Containment Rate — Top 10 Cities (5,000+ residents)</h2>
+    <p style="color:var(--muted);margin-bottom:1rem;">Percentage of employed residents who also work within the same city</p>
+    <div class="chart-container" style="max-height:400px;"><canvas id="selfContained"></canvas></div>
+  </div>
+
+  <!-- Key Corridors -->
+  <div class="card">
+    <h2>Key Commuting Corridors</h2>
+    <p style="color:var(--muted);margin-bottom:1rem;">Selected city pairs showing directional commuter volumes</p>
+
+    <div class="two-col">
+      <div>
+        <h3>Salt Lake City Corridors</h3>
+        <table>
+          <thead><tr><th>From</th><th>To</th><th class="num">Workers</th></tr></thead>
+          <tbody>
+            <tr><td>West Jordan</td><td>Salt Lake City</td><td class="num">16,166</td></tr>
+            <tr><td>Sandy</td><td>Salt Lake City</td><td class="num">11,267</td></tr>
+            <tr><td>South Jordan</td><td>Salt Lake City</td><td class="num">8,914</td></tr>
+            <tr><td>Herriman</td><td>Salt Lake City</td><td class="num">5,829</td></tr>
+            <tr><td>Lehi</td><td>Salt Lake City</td><td class="num">4,802</td></tr>
+            <tr><td>Draper</td><td>Salt Lake City</td><td class="num">4,437</td></tr>
+            <tr><td>Provo</td><td>Salt Lake City</td><td class="num">2,428</td></tr>
+            <tr><td>American Fork</td><td>Salt Lake City</td><td class="num">1,079</td></tr>
+            <tr style="background:#f0f7ff"><td>Salt Lake City</td><td>Lehi</td><td class="num">1,306</td></tr>
+            <tr style="background:#f0f7ff"><td>Salt Lake City</td><td>Provo</td><td class="num">938</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3>Utah County Corridors</h3>
+        <table>
+          <thead><tr><th>From</th><th>To</th><th class="num">Workers</th></tr></thead>
+          <tbody>
+            <tr><td>Orem</td><td>Provo</td><td class="num">7,661</td></tr>
+            <tr><td>Provo</td><td>Orem</td><td class="num">6,349</td></tr>
+            <tr><td>Spanish Fork</td><td>Provo</td><td class="num">3,618</td></tr>
+            <tr><td>Springville</td><td>Provo</td><td class="num">3,387</td></tr>
+            <tr><td>Saratoga Springs</td><td>Lehi</td><td class="num">2,778</td></tr>
+            <tr><td>Eagle Mountain</td><td>Lehi</td><td class="num">2,626</td></tr>
+          </tbody>
+        </table>
+        <div class="insight" style="margin-top:1.5rem"><strong>Lehi vs SLC pull:</strong> 4,802 Lehi residents commute to SLC, but only 1,306 go the other direction — a 3.7:1 ratio. However, Lehi's net job balance is positive (+6,442), drawing heavily from Eagle Mountain and Saratoga Springs.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Corridor comparison chart -->
+  <div class="card">
+    <h2>Bidirectional Corridor Comparison</h2>
+    <div class="chart-container" style="max-height:420px;"><canvas id="corridorChart"></canvas></div>
+  </div>
+
+  <!-- Full Top 20 Table -->
+  <div class="card">
+    <h2>Top 20 Cities — Full Summary</h2>
+    <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>City</th>
+          <th class="num">Employed Residents</th>
+          <th class="num">Jobs in City</th>
+          <th class="num">Live &amp; Work Here</th>
+          <th class="num">Net Inflow</th>
+          <th class="num">Self-Contained</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Salt Lake City</td><td class="num">97,320</td><td class="num">287,221</td><td class="num">48,678</td><td class="num pos">+189,901</td><td class="num">50.0%</td></tr>
+        <tr><td>West Valley City</td><td class="num">66,889</td><td class="num">68,774</td><td class="num">9,776</td><td class="num pos">+1,885</td><td class="num">14.6%</td></tr>
+        <tr><td>West Jordan</td><td class="num">65,342</td><td class="num">39,711</td><td class="num">6,739</td><td class="num neg">-25,631</td><td class="num">10.3%</td></tr>
+        <tr><td>Unincorporated Area</td><td class="num">61,339</td><td class="num">44,771</td><td class="num">6,337</td><td class="num neg">-16,568</td><td class="num">10.3%</td></tr>
+        <tr><td>Sandy</td><td class="num">48,329</td><td class="num">51,805</td><td class="num">6,392</td><td class="num pos">+3,476</td><td class="num">13.2%</td></tr>
+        <tr><td>Orem</td><td class="num">44,820</td><td class="num">49,474</td><td class="num">9,629</td><td class="num pos">+4,654</td><td class="num">21.5%</td></tr>
+        <tr><td>Lehi</td><td class="num">42,986</td><td class="num">49,428</td><td class="num">7,648</td><td class="num pos">+6,442</td><td class="num">17.8%</td></tr>
+        <tr><td>St. George</td><td class="num">42,156</td><td class="num">56,828</td><td class="num">28,023</td><td class="num pos">+14,672</td><td class="num">66.5%</td></tr>
+        <tr><td>Provo</td><td class="num">41,409</td><td class="num">62,291</td><td class="num">12,978</td><td class="num pos">+20,882</td><td class="num">31.3%</td></tr>
+        <tr><td>Ogden</td><td class="num">41,290</td><td class="num">62,916</td><td class="num">14,656</td><td class="num pos">+21,626</td><td class="num">35.5%</td></tr>
+        <tr><td>South Jordan</td><td class="num">41,093</td><td class="num">35,731</td><td class="num">4,290</td><td class="num neg">-5,362</td><td class="num">10.4%</td></tr>
+        <tr><td>Layton</td><td class="num">37,883</td><td class="num">30,767</td><td class="num">5,721</td><td class="num neg">-7,116</td><td class="num">15.1%</td></tr>
+        <tr><td>Millcreek</td><td class="num">32,583</td><td class="num">26,981</td><td class="num">2,358</td><td class="num neg">-5,602</td><td class="num">7.2%</td></tr>
+        <tr><td>Taylorsville</td><td class="num">30,806</td><td class="num">20,507</td><td class="num">1,652</td><td class="num neg">-10,299</td><td class="num">5.4%</td></tr>
+        <tr><td>Herriman</td><td class="num">30,218</td><td class="num">7,339</td><td class="num">1,565</td><td class="num neg">-22,879</td><td class="num">5.2%</td></tr>
+        <tr><td>Murray</td><td class="num">26,990</td><td class="num">46,398</td><td class="num">3,102</td><td class="num pos">+19,408</td><td class="num">11.5%</td></tr>
+        <tr><td>Eagle Mountain</td><td class="num">25,271</td><td class="num">5,097</td><td class="num">1,678</td><td class="num neg">-20,174</td><td class="num">6.6%</td></tr>
+        <tr><td>Draper</td><td class="num">24,480</td><td class="num">48,373</td><td class="num">3,386</td><td class="num pos">+23,893</td><td class="num">13.8%</td></tr>
+        <tr><td>Logan</td><td class="num">24,397</td><td class="num">29,319</td><td class="num">8,739</td><td class="num pos">+4,922</td><td class="num">35.8%</td></tr>
+        <tr><td>Riverton</td><td class="num">24,327</td><td class="num">13,456</td><td class="num">1,706</td><td class="num neg">-10,871</td><td class="num">7.0%</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- Methodology -->
+  <div class="card">
+    <h2>Data Source &amp; Methodology</h2>
+    <table>
+      <tr><td style="width:200px;font-weight:600;">Data Source</td><td>U.S. Census Bureau LEHD/LODES (Origin-Destination Employment Statistics)</td></tr>
+      <tr><td style="font-weight:600;">LODES Version</td><td>8.4</td></tr>
+      <tr><td style="font-weight:600;">Data Year</td><td>2023</td></tr>
+      <tr><td style="font-weight:600;">Release Date</td><td>December 2025</td></tr>
+      <tr><td style="font-weight:600;">File Used</td><td>ut_od_main_JT00_2023.csv.gz (intra-state, all job types)</td></tr>
+      <tr><td style="font-weight:600;">Geography</td><td>Census block → aggregated to city/place via ut_xwalk.csv.gz</td></tr>
+    </table>
+    <h3>Important Notes</h3>
+    <ul style="margin:0.75rem 0 0 1.5rem;color:var(--muted);font-size:0.9rem;">
+      <li>This data counts <strong>jobs</strong>, not unique workers. A person holding 2 jobs appears twice.</li>
+      <li>Self-employed, military, and some agricultural workers are excluded from LODES.</li>
+      <li>Census blocks in unincorporated areas may not map to a named city/place.</li>
+      <li>Small counts are subject to Census noise infusion for privacy protection.</li>
+      <li>Only workers who both live AND work in Utah are included (main OD file).</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  <p>Generated from Census LODES 8.4 data &middot; Analysis by Claude (Anthropic) &middot; March 2026</p>
+  <p>Companion files: utah_commuting_matrix_2023.xlsx &middot; utah_commuting_flows_2023.csv</p>
+</footer>
+
+<script>
+const fontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+Chart.defaults.font.family = fontFamily;
+Chart.defaults.font.size = 12;
+
+// Jobs vs Residents - Horizontal Grouped Bar
+new Chart(document.getElementById('jobsVsResidents'), {
+  type: 'bar',
+  data: {
+    labels: ['Salt Lake City','West Valley City','West Jordan','Sandy','Orem','Lehi','St. George','Provo','Ogden','South Jordan','Layton','Millcreek','Taylorsville','Herriman','Murray'],
+    datasets: [
+      { label: 'Employed Residents', data: [97320,66889,65342,48329,44820,42986,42156,41409,41290,41093,37883,32583,30806,30218,26990], backgroundColor: '#3b5bdb', borderRadius: 4 },
+      { label: 'Jobs in City', data: [287221,68774,39711,51805,49474,49428,56828,62291,62916,35731,30767,26981,20507,7339,46398], backgroundColor: '#22b8cf', borderRadius: 4 }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw.toLocaleString() } } },
+    scales: { x: { ticks: { callback: v => (v/1000)+'k' }, grid: { color: '#f0f0f0' } }, y: { grid: { display: false } } }
+  }
+});
+
+// Net Importers
+new Chart(document.getElementById('netImporters'), {
+  type: 'bar',
+  data: {
+    labels: ['Salt Lake City','Draper','Ogden','South Salt Lake','Provo','Murray','St. George','Lindon','American Fork','Park City'],
+    datasets: [{ data: [189901,23893,21626,21080,20882,19408,14672,10092,9687,9522], backgroundColor: '#2f9e44', borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '+' + ctx.raw.toLocaleString() + ' net workers' } } },
+    scales: { x: { ticks: { callback: v => '+' + (v/1000)+'k' }, grid: { color: '#f0f0f0' } }, y: { grid: { display: false } } }
+  }
+});
+
+// Net Exporters
+new Chart(document.getElementById('netExporters'), {
+  type: 'bar',
+  data: {
+    labels: ['West Jordan','Herriman','Eagle Mountain','Unincorporated','Saratoga Springs','Kearns','Syracuse','Tooele','Riverton','Taylorsville'],
+    datasets: [{ data: [25631,22879,20174,16568,15197,14955,11092,11080,10871,10299], backgroundColor: '#e03131', borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '-' + ctx.raw.toLocaleString() + ' net workers' } } },
+    scales: { x: { ticks: { callback: v => '-' + (v/1000)+'k' }, grid: { color: '#f0f0f0' } }, y: { grid: { display: false } } }
+  }
+});
+
+// Self-Containment
+new Chart(document.getElementById('selfContained'), {
+  type: 'bar',
+  data: {
+    labels: ['St. George','Cedar City','Salt Lake City','Logan','Ogden','Provo','Hurricane','Brigham City','Heber','Orem'],
+    datasets: [{ data: [66.5,52.6,50.0,35.8,35.5,31.3,24.3,22.7,22.5,21.5], backgroundColor: ['#f08c00','#f08c00','#3b5bdb','#22b8cf','#22b8cf','#22b8cf','#94d82d','#94d82d','#94d82d','#22b8cf'], borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.raw + '% of residents work locally' } } },
+    scales: { x: { max: 75, ticks: { callback: v => v+'%' }, grid: { color: '#f0f0f0' } }, y: { grid: { display: false } } }
+  }
+});
+
+// Bidirectional Corridors
+new Chart(document.getElementById('corridorChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Orem ↔ Provo', 'Lehi ↔ SLC', 'Provo ↔ SLC', 'Sandy ↔ SLC', 'Eagle Mtn ↔ Lehi', 'Saratoga ↔ Lehi', 'Spanish Fork ↔ Provo'],
+    datasets: [
+      { label: 'Direction A →', data: [7661, 4802, 2428, 11267, 2626, 2778, 3618], backgroundColor: '#3b5bdb', borderRadius: 4 },
+      { label: '← Direction B', data: [6349, 1306, 938, 2186, 384, 513, 1041], backgroundColor: '#b8c4e8', borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top' },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw.toLocaleString() + ' workers' } }
+    },
+    scales: { y: { ticks: { callback: v => v.toLocaleString() }, grid: { color: '#f0f0f0' } }, x: { grid: { display: false } } }
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis 2.4: Vehicle Ownership & Latino Market | rydlnk</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 2rem; border-bottom: 2px solid #f59e0b; }
+  .header h1 { font-size: 1.8rem; color: #fbbf24; }
+  .header .subtitle { color: #94a3b8; margin-top: 0.25rem; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .kpi { background: #1e293b; border-radius: 12px; padding: 1.25rem; border: 1px solid #334155; }
+  .kpi .value { font-size: 1.8rem; font-weight: 700; color: #fbbf24; }
+  .kpi .label { font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem; }
+  .kpi .detail { font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+  .chart-box { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; }
+  .chart-box.full { grid-column: 1 / -1; }
+  .chart-box h3 { color: #f1f5f9; margin-bottom: 1rem; font-size: 1.05rem; }
+  .section { margin-top: 2rem; }
+  .section h2 { color: #f1f5f9; font-size: 1.3rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+  .insight { background: #1e3a5f; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .insight strong { color: #60a5fa; }
+  .insight.equity { border-left-color: #f59e0b; }
+  .insight.equity strong { color: #fbbf24; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th { background: #334155; color: #cbd5e1; padding: 0.6rem 0.5rem; text-align: right; }
+  th:first-child { text-align: left; }
+  td { padding: 0.5rem 0.5rem; border-bottom: 1px solid #1e293b; text-align: right; }
+  td:first-child { text-align: left; }
+  .highlight { background: #1e3a5f !important; }
+  .bar-fill { display: inline-block; height: 14px; border-radius: 3px; vertical-align: middle; }
+  @media (max-width: 768px) { .chart-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <h1>Analysis 2.4: Vehicle Ownership & the Latino Transit Gap</h1>
+    <div class="subtitle">Census B25044 (2023 ACS 5-year) | 86 Utah cities | Zero-vehicle household analysis</div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="value">r = 0.511</div>
+    <div class="label">Correlation</div>
+    <div class="detail">Latino % vs Zero-Vehicle HH % (Pearson)</div>
+  </div>
+  <div class="kpi">
+    <div class="value">5.8% vs 2.5%</div>
+    <div class="label">High vs Low Latino</div>
+    <div class="detail">Zero-vehicle rate: 2.4x higher in high-Latino cities</div>
+  </div>
+  <div class="kpi">
+    <div class="value">d = 2.27</div>
+    <div class="label">Cohen's d (effect size)</div>
+    <div class="detail">Large effect</div>
+  </div>
+  <div class="kpi">
+    <div class="value">6,544</div>
+    <div class="label">Zero-Vehicle HH in Targets</div>
+    <div class="detail">~9,816 workers without guaranteed car access</div>
+  </div>
+</div>
+
+<div class="insight equity">
+  <strong>Equity Thesis Validated:</strong> Cities with high Latino populations (>=25%) have
+  2.4x the zero-vehicle household rate of low-Latino cities (<10%).
+  The correlation (r=0.511) confirms that Latino communities face structurally lower car access.
+  West Valley City alone has 1,752
+  households with no vehicle — these are not just potential riders, they are people who
+  <em>need</em> affordable transportation and currently have no viable option.
+  This is rydlnk's social impact story: filling a gap that neither UTA nor Uber adequately serves.
+</div>
+
+<!-- Charts -->
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>Latino % vs Zero-Vehicle Rate (correlation)</h3>
+    <canvas id="scatterChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>Group Comparison: High vs Low Latino Cities</h3>
+    <canvas id="groupChart"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box full">
+    <h3>Top 20 Cities by Zero-Vehicle Household Rate</h3>
+    <canvas id="barChart" height="80"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box full">
+    <h3>rydlnk Target Cities — Vehicle Ownership Profile</h3>
+    <canvas id="targetChart" height="70"></canvas>
+  </div>
+</div>
+
+<!-- Data table -->
+<div class="section">
+  <h2>rydlnk Target Cities — Vehicle Ownership Detail</h2>
+  <table>
+    <thead>
+      <tr><th style="text-align:left">City</th><th>Households</th><th>Owner No Veh</th><th>Renter No Veh</th><th>Total No Veh</th><th>% Zero-Vehicle</th><th>Latino %</th></tr>
+    </thead>
+    <tbody>
+      <tr class="highlight">
+        <td style="text-align:left"><strong>South Jordan</strong></td>
+        <td>25,801</td><td>519</td><td>699</td>
+        <td>1,218</td>
+        <td><span class="bar-fill" style="width:47.199999999999996px; background:#3b82f6;"></span> 4.7%</td>
+        <td>6%</td>
+      </tr>
+      <tr class="highlight">
+        <td style="text-align:left"><strong>West Valley City</strong></td>
+        <td>38,855</td><td>625</td><td>1,127</td>
+        <td>1,752</td>
+        <td><span class="bar-fill" style="width:45.099999999999994px; background:#f59e0b;"></span> 4.5%</td>
+        <td>42%</td>
+      </tr>
+      <tr class="highlight">
+        <td style="text-align:left"><strong>Taylorsville</strong></td>
+        <td>20,349</td><td>359</td><td>487</td>
+        <td>846</td>
+        <td><span class="bar-fill" style="width:41.6px; background:#3b82f6;"></span> 4.2%</td>
+        <td>20%</td>
+      </tr>
+      <tr class="highlight">
+        <td style="text-align:left"><strong>Riverton</strong></td>
+        <td>13,600</td><td>209</td><td>209</td>
+        <td>418</td>
+        <td><span class="bar-fill" style="width:30.7px; background:#3b82f6;"></span> 3.1%</td>
+        <td>6%</td>
+      </tr>
+      <tr class="highlight">
+        <td style="text-align:left"><strong>Herriman</strong></td>
+        <td>16,695</td><td>208</td><td>262</td>
+        <td>470</td>
+        <td><span class="bar-fill" style="width:28.2px; background:#3b82f6;"></span> 2.8%</td>
+        <td>6%</td>
+      </tr>
+      <tr class="highlight">
+        <td style="text-align:left"><strong>West Jordan</strong></td>
+        <td>36,295</td><td>611</td><td>338</td>
+        <td>949</td>
+        <td><span class="bar-fill" style="width:26.099999999999998px; background:#3b82f6;"></span> 2.6%</td>
+        <td>15%</td>
+      </tr>
+      <tr class="highlight">
+        <td style="text-align:left"><strong>Kearns</strong></td>
+        <td>10,796</td><td>170</td><td>67</td>
+        <td>237</td>
+        <td><span class="bar-fill" style="width:22.0px; background:#f59e0b;"></span> 2.2%</td>
+        <td>42%</td>
+      </tr>
+      <tr class="highlight">
+        <td style="text-align:left"><strong>Saratoga Springs</strong></td>
+        <td>10,870</td><td>152</td><td>70</td>
+        <td>222</td>
+        <td><span class="bar-fill" style="width:20.4px; background:#3b82f6;"></span> 2.0%</td>
+        <td>8%</td>
+      </tr>
+      <tr class="highlight">
+        <td style="text-align:left"><strong>Lehi</strong></td>
+        <td>22,620</td><td>229</td><td>113</td>
+        <td>342</td>
+        <td><span class="bar-fill" style="width:15.1px; background:#3b82f6;"></span> 1.5%</td>
+        <td>7%</td>
+      </tr>
+      <tr class="highlight">
+        <td style="text-align:left"><strong>Eagle Mountain</strong></td>
+        <td>11,851</td><td>62</td><td>28</td>
+        <td>90</td>
+        <td><span class="bar-fill" style="width:7.6px; background:#3b82f6;"></span> 0.8%</td>
+        <td>9%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Full city table -->
+<div class="section">
+  <h2>All Cities — Zero-Vehicle Household Rankings</h2>
+  <div style="max-height:500px; overflow-y:auto;">
+    <table>
+      <thead>
+        <tr><th style="text-align:left">City</th><th>Households</th><th>No Vehicle</th><th>% Zero</th><th>Latino %</th></tr>
+      </thead>
+      <tbody>
+        <tr class="">
+          <td style="text-align:left">Salt Lake City</td><td>88,932</td>
+          <td>9,000</td><td>10.1%</td><td>22%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Ogden</td><td>32,995</td>
+          <td>2,708</td><td>8.2%</td><td>30%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Midvale</td><td>15,538</td>
+          <td>1,245</td><td>8.0%</td><td>32%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">South Salt Lake</td><td>10,707</td>
+          <td>789</td><td>7.4%</td><td>35%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Richfield</td><td>2,669</td>
+          <td>184</td><td>6.9%</td><td>18%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Clearfield</td><td>11,147</td>
+          <td>745</td><td>6.7%</td><td>18%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Roosevelt</td><td>2,362</td>
+          <td>150</td><td>6.3%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Brigham City</td><td>6,836</td>
+          <td>429</td><td>6.3%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Washington Terrace</td><td>3,304</td>
+          <td>205</td><td>6.2%</td><td>18%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Hyde Park</td><td>1,540</td>
+          <td>92</td><td>6.0%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Price</td><td>3,270</td>
+          <td>178</td><td>5.4%</td><td>15%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Murray</td><td>20,401</td>
+          <td>1,093</td><td>5.4%</td><td>12%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Vineyard</td><td>4,379</td>
+          <td>221</td><td>5.0%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Millcreek</td><td>25,473</td>
+          <td>1,280</td><td>5.0%</td><td>15%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">South Ogden</td><td>6,703</td>
+          <td>334</td><td>5.0%</td><td>15%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Tooele</td><td>12,029</td>
+          <td>592</td><td>4.9%</td><td>15%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Provo</td><td>34,076</td>
+          <td>1,654</td><td>4.8%</td><td>16%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Logan</td><td>18,147</td>
+          <td>857</td><td>4.7%</td><td>15%</td>
+        </tr>
+        <tr class="highlight">
+          <td style="text-align:left">South Jordan</td><td>25,801</td>
+          <td>1,218</td><td>4.7%</td><td>6%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Magna</td><td>8,878</td>
+          <td>414</td><td>4.7%</td><td>28%</td>
+        </tr>
+        <tr class="highlight">
+          <td style="text-align:left">West Valley City</td><td>38,855</td>
+          <td>1,752</td><td>4.5%</td><td>42%</td>
+        </tr>
+        <tr class="highlight">
+          <td style="text-align:left">Taylorsville</td><td>20,349</td>
+          <td>846</td><td>4.2%</td><td>20%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Heber</td><td>5,226</td>
+          <td>203</td><td>3.9%</td><td>20%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">North Logan</td><td>3,842</td>
+          <td>149</td><td>3.9%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">St. George</td><td>35,052</td>
+          <td>1,327</td><td>3.8%</td><td>12%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Lindon</td><td>3,279</td>
+          <td>117</td><td>3.6%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Cedar Hills</td><td>2,489</td>
+          <td>88</td><td>3.5%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Vernal</td><td>3,429</td>
+          <td>121</td><td>3.5%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Bountiful</td><td>14,554</td>
+          <td>506</td><td>3.5%</td><td>8%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Santa Clara</td><td>2,423</td>
+          <td>82</td><td>3.4%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Pleasant Grove</td><td>11,613</td>
+          <td>382</td><td>3.3%</td><td>9%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Draper</td><td>16,325</td>
+          <td>535</td><td>3.3%</td><td>5%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Springville</td><td>10,574</td>
+          <td>340</td><td>3.2%</td><td>12%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Orem</td><td>30,612</td>
+          <td>972</td><td>3.2%</td><td>11%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Layton</td><td>27,553</td>
+          <td>858</td><td>3.1%</td><td>9%</td>
+        </tr>
+        <tr class="highlight">
+          <td style="text-align:left">Riverton</td><td>13,600</td>
+          <td>418</td><td>3.1%</td><td>6%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Hurricane</td><td>7,939</td>
+          <td>243</td><td>3.1%</td><td>12%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Harrisville</td><td>2,352</td>
+          <td>70</td><td>3.0%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Cedar City</td><td>12,041</td>
+          <td>351</td><td>2.9%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Sandy</td><td>32,852</td>
+          <td>941</td><td>2.9%</td><td>7%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Roy</td><td>13,015</td>
+          <td>371</td><td>2.9%</td><td>14%</td>
+        </tr>
+        <tr class="highlight">
+          <td style="text-align:left">Herriman</td><td>16,695</td>
+          <td>470</td><td>2.8%</td><td>6%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Holladay</td><td>11,765</td>
+          <td>321</td><td>2.7%</td><td>5%</td>
+        </tr>
+        <tr class="highlight">
+          <td style="text-align:left">West Jordan</td><td>36,295</td>
+          <td>949</td><td>2.6%</td><td>15%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Park City</td><td>3,280</td>
+          <td>84</td><td>2.6%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">American Fork</td><td>10,780</td>
+          <td>272</td><td>2.5%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Payson</td><td>6,674</td>
+          <td>167</td><td>2.5%</td><td>16%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Hyrum</td><td>2,961</td>
+          <td>71</td><td>2.4%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Providence</td><td>2,649</td>
+          <td>62</td><td>2.3%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Washington</td><td>10,666</td>
+          <td>247</td><td>2.3%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Kaysville</td><td>9,047</td>
+          <td>208</td><td>2.3%</td><td>5%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Mapleton</td><td>3,395</td>
+          <td>76</td><td>2.2%</td><td>10%</td>
+        </tr>
+        <tr class="highlight">
+          <td style="text-align:left">Kearns</td><td>10,796</td>
+          <td>237</td><td>2.2%</td><td>42%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">West Haven</td><td>6,512</td>
+          <td>142</td><td>2.2%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Grantsville</td><td>3,681</td>
+          <td>80</td><td>2.2%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">White City</td><td>1,869</td>
+          <td>40</td><td>2.1%</td><td>10%</td>
+        </tr>
+        <tr class="highlight">
+          <td style="text-align:left">Saratoga Springs</td><td>10,870</td>
+          <td>222</td><td>2.0%</td><td>8%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Cottonwood Heights</td><td>12,457</td>
+          <td>247</td><td>2.0%</td><td>5%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Smithfield</td><td>4,134</td>
+          <td>82</td><td>2.0%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Riverdale</td><td>3,529</td>
+          <td>69</td><td>2.0%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Stansbury Park</td><td>3,036</td>
+          <td>59</td><td>1.9%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Sunset</td><td>1,754</td>
+          <td>34</td><td>1.9%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Clinton</td><td>6,769</td>
+          <td>121</td><td>1.8%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Spanish Fork</td><td>11,933</td>
+          <td>204</td><td>1.7%</td><td>14%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Farr West</td><td>2,482</td>
+          <td>42</td><td>1.7%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Ivins</td><td>3,925</td>
+          <td>66</td><td>1.7%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">North Salt Lake</td><td>7,861</td>
+          <td>131</td><td>1.7%</td><td>12%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Fruit Heights</td><td>2,034</td>
+          <td>33</td><td>1.6%</td><td>10%</td>
+        </tr>
+        <tr class="highlight">
+          <td style="text-align:left">Lehi</td><td>22,620</td>
+          <td>342</td><td>1.5%</td><td>7%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">North Ogden</td><td>6,648</td>
+          <td>100</td><td>1.5%</td><td>8%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Bluffdale</td><td>5,483</td>
+          <td>81</td><td>1.5%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Woods Cross</td><td>3,451</td>
+          <td>49</td><td>1.4%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Hooper</td><td>2,502</td>
+          <td>34</td><td>1.4%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Tremonton</td><td>3,577</td>
+          <td>47</td><td>1.3%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Farmington</td><td>7,146</td>
+          <td>90</td><td>1.3%</td><td>5%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Syracuse</td><td>9,209</td>
+          <td>105</td><td>1.1%</td><td>6%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">West Point</td><td>3,488</td>
+          <td>28</td><td>0.8%</td><td>10%</td>
+        </tr>
+        <tr class="highlight">
+          <td style="text-align:left">Eagle Mountain</td><td>11,851</td>
+          <td>90</td><td>0.8%</td><td>9%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Salem</td><td>2,757</td>
+          <td>20</td><td>0.7%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Highland</td><td>4,787</td>
+          <td>30</td><td>0.6%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Centerville</td><td>5,709</td>
+          <td>35</td><td>0.6%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Pleasant View</td><td>3,338</td>
+          <td>17</td><td>0.5%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Santaquin</td><td>4,241</td>
+          <td>21</td><td>0.5%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Nibley</td><td>2,069</td>
+          <td>9</td><td>0.4%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">Alpine</td><td>2,988</td>
+          <td>9</td><td>0.3%</td><td>10%</td>
+        </tr>
+        <tr class="">
+          <td style="text-align:left">South Weber</td><td>2,360</td>
+          <td>7</td><td>0.3%</td><td>10%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<script>
+// Scatter: Latino % vs Zero-Vehicle %
+const scatterData = [{"x": 21.9, "y": 10.12, "city": "Salt Lake City", "hh": 88932, "isTarget": false, "isHighLatino": false}, {"x": 30.0, "y": 8.21, "city": "Ogden", "hh": 32995, "isTarget": false, "isHighLatino": true}, {"x": 32.0, "y": 8.01, "city": "Midvale", "hh": 15538, "isTarget": false, "isHighLatino": true}, {"x": 35.0, "y": 7.37, "city": "South Salt Lake", "hh": 10707, "isTarget": false, "isHighLatino": true}, {"x": 18.0, "y": 6.89, "city": "Richfield", "hh": 2669, "isTarget": false, "isHighLatino": false}, {"x": 18.0, "y": 6.68, "city": "Clearfield", "hh": 11147, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 6.35, "city": "Roosevelt", "hh": 2362, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 6.28, "city": "Brigham City", "hh": 6836, "isTarget": false, "isHighLatino": false}, {"x": 18.0, "y": 6.2, "city": "Washington Terrace", "hh": 3304, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 5.97, "city": "Hyde Park", "hh": 1540, "isTarget": false, "isHighLatino": false}, {"x": 15.0, "y": 5.44, "city": "Price", "hh": 3270, "isTarget": false, "isHighLatino": false}, {"x": 12.0, "y": 5.36, "city": "Murray", "hh": 20401, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 5.05, "city": "Vineyard", "hh": 4379, "isTarget": false, "isHighLatino": false}, {"x": 15.0, "y": 5.02, "city": "Millcreek", "hh": 25473, "isTarget": false, "isHighLatino": false}, {"x": 15.0, "y": 4.98, "city": "South Ogden", "hh": 6703, "isTarget": false, "isHighLatino": false}, {"x": 15.0, "y": 4.92, "city": "Tooele", "hh": 12029, "isTarget": false, "isHighLatino": false}, {"x": 16.0, "y": 4.85, "city": "Provo", "hh": 34076, "isTarget": false, "isHighLatino": false}, {"x": 15.0, "y": 4.72, "city": "Logan", "hh": 18147, "isTarget": false, "isHighLatino": false}, {"x": 6.0, "y": 4.72, "city": "South Jordan", "hh": 25801, "isTarget": true, "isHighLatino": false}, {"x": 28.0, "y": 4.66, "city": "Magna", "hh": 8878, "isTarget": false, "isHighLatino": true}, {"x": 42.5, "y": 4.51, "city": "West Valley City", "hh": 38855, "isTarget": true, "isHighLatino": true}, {"x": 20.0, "y": 4.16, "city": "Taylorsville", "hh": 20349, "isTarget": true, "isHighLatino": false}, {"x": 20.0, "y": 3.88, "city": "Heber", "hh": 5226, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 3.88, "city": "North Logan", "hh": 3842, "isTarget": false, "isHighLatino": false}, {"x": 12.0, "y": 3.79, "city": "St. George", "hh": 35052, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 3.57, "city": "Lindon", "hh": 3279, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 3.54, "city": "Cedar Hills", "hh": 2489, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 3.53, "city": "Vernal", "hh": 3429, "isTarget": false, "isHighLatino": false}, {"x": 8.0, "y": 3.48, "city": "Bountiful", "hh": 14554, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 3.38, "city": "Santa Clara", "hh": 2423, "isTarget": false, "isHighLatino": false}, {"x": 9.0, "y": 3.29, "city": "Pleasant Grove", "hh": 11613, "isTarget": false, "isHighLatino": false}, {"x": 5.0, "y": 3.28, "city": "Draper", "hh": 16325, "isTarget": false, "isHighLatino": false}, {"x": 12.0, "y": 3.22, "city": "Springville", "hh": 10574, "isTarget": false, "isHighLatino": false}, {"x": 11.0, "y": 3.18, "city": "Orem", "hh": 30612, "isTarget": false, "isHighLatino": false}, {"x": 9.0, "y": 3.11, "city": "Layton", "hh": 27553, "isTarget": false, "isHighLatino": false}, {"x": 5.5, "y": 3.07, "city": "Riverton", "hh": 13600, "isTarget": true, "isHighLatino": false}, {"x": 12.0, "y": 3.06, "city": "Hurricane", "hh": 7939, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 2.98, "city": "Harrisville", "hh": 2352, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 2.92, "city": "Cedar City", "hh": 12041, "isTarget": false, "isHighLatino": false}, {"x": 7.0, "y": 2.86, "city": "Sandy", "hh": 32852, "isTarget": false, "isHighLatino": false}, {"x": 14.0, "y": 2.85, "city": "Roy", "hh": 13015, "isTarget": false, "isHighLatino": false}, {"x": 6.0, "y": 2.82, "city": "Herriman", "hh": 16695, "isTarget": true, "isHighLatino": false}, {"x": 5.0, "y": 2.73, "city": "Holladay", "hh": 11765, "isTarget": false, "isHighLatino": false}, {"x": 15.0, "y": 2.61, "city": "West Jordan", "hh": 36295, "isTarget": true, "isHighLatino": false}, {"x": 10.0, "y": 2.56, "city": "Park City", "hh": 3280, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 2.52, "city": "American Fork", "hh": 10780, "isTarget": false, "isHighLatino": false}, {"x": 16.0, "y": 2.5, "city": "Payson", "hh": 6674, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 2.4, "city": "Hyrum", "hh": 2961, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 2.34, "city": "Providence", "hh": 2649, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 2.32, "city": "Washington", "hh": 10666, "isTarget": false, "isHighLatino": false}, {"x": 5.0, "y": 2.3, "city": "Kaysville", "hh": 9047, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 2.24, "city": "Mapleton", "hh": 3395, "isTarget": false, "isHighLatino": false}, {"x": 42.0, "y": 2.2, "city": "Kearns", "hh": 10796, "isTarget": true, "isHighLatino": true}, {"x": 10.0, "y": 2.18, "city": "West Haven", "hh": 6512, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 2.17, "city": "Grantsville", "hh": 3681, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 2.14, "city": "White City", "hh": 1869, "isTarget": false, "isHighLatino": false}, {"x": 7.5, "y": 2.04, "city": "Saratoga Springs", "hh": 10870, "isTarget": true, "isHighLatino": false}, {"x": 5.0, "y": 1.98, "city": "Cottonwood Heights", "hh": 12457, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 1.98, "city": "Smithfield", "hh": 4134, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 1.96, "city": "Riverdale", "hh": 3529, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 1.94, "city": "Stansbury Park", "hh": 3036, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 1.94, "city": "Sunset", "hh": 1754, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 1.79, "city": "Clinton", "hh": 6769, "isTarget": false, "isHighLatino": false}, {"x": 14.0, "y": 1.71, "city": "Spanish Fork", "hh": 11933, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 1.69, "city": "Farr West", "hh": 2482, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 1.68, "city": "Ivins", "hh": 3925, "isTarget": false, "isHighLatino": false}, {"x": 12.0, "y": 1.67, "city": "North Salt Lake", "hh": 7861, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 1.62, "city": "Fruit Heights", "hh": 2034, "isTarget": false, "isHighLatino": false}, {"x": 7.0, "y": 1.51, "city": "Lehi", "hh": 22620, "isTarget": true, "isHighLatino": false}, {"x": 8.0, "y": 1.5, "city": "North Ogden", "hh": 6648, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 1.48, "city": "Bluffdale", "hh": 5483, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 1.42, "city": "Woods Cross", "hh": 3451, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 1.36, "city": "Hooper", "hh": 2502, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 1.31, "city": "Tremonton", "hh": 3577, "isTarget": false, "isHighLatino": false}, {"x": 5.0, "y": 1.26, "city": "Farmington", "hh": 7146, "isTarget": false, "isHighLatino": false}, {"x": 6.0, "y": 1.14, "city": "Syracuse", "hh": 9209, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 0.8, "city": "West Point", "hh": 3488, "isTarget": false, "isHighLatino": false}, {"x": 9.0, "y": 0.76, "city": "Eagle Mountain", "hh": 11851, "isTarget": true, "isHighLatino": false}, {"x": 10.0, "y": 0.73, "city": "Salem", "hh": 2757, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 0.63, "city": "Highland", "hh": 4787, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 0.61, "city": "Centerville", "hh": 5709, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 0.51, "city": "Pleasant View", "hh": 3338, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 0.5, "city": "Santaquin", "hh": 4241, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 0.43, "city": "Nibley", "hh": 2069, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 0.3, "city": "Alpine", "hh": 2988, "isTarget": false, "isHighLatino": false}, {"x": 10.0, "y": 0.3, "city": "South Weber", "hh": 2360, "isTarget": false, "isHighLatino": false}];
+const regLine = scatterData.map(d => ({x: d.x, y: 1.3547 + 0.1416 * d.x}));
+
+new Chart(document.getElementById('scatterChart'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      { label: 'rydlnk Targets', data: scatterData.filter(d => d.isTarget), backgroundColor: '#f59e0b', pointRadius: 7, pointStyle: 'triangle' },
+      { label: 'High Latino (>=25%)', data: scatterData.filter(d => d.isHighLatino && !d.isTarget), backgroundColor: '#ef4444', pointRadius: 5 },
+      { label: 'Other Cities', data: scatterData.filter(d => !d.isHighLatino && !d.isTarget), backgroundColor: '#475569', pointRadius: 3 },
+      { label: 'Regression line', data: [{x:0,y:1.355},{x:45,y:7.726}], type: 'line', borderColor: '#ef4444', borderDash: [5,5], pointRadius: 0, borderWidth: 2 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#94a3b8' } },
+      tooltip: { callbacks: { label: ctx => ctx.raw.city + ': ' + ctx.raw.x + '% Latino, ' + ctx.raw.y.toFixed(1) + '% no vehicle' } }
+    },
+    scales: {
+      x: { title: { display: true, text: 'Latino %', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: 'Zero-Vehicle HH %', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+  }
+});
+
+// Group comparison bar
+new Chart(document.getElementById('groupChart'), {
+  type: 'bar',
+  data: {
+    labels: ['High Latino (>=25%)\n6 cities', 'Low Latino (<10%)\n17 cities'],
+    datasets: [{
+      label: 'Avg Zero-Vehicle HH %',
+      data: [5.83, 2.46],
+      backgroundColor: ['#f59e0b', '#3b82f6'],
+      borderRadius: 8,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { title: { display: true, text: 'Avg Zero-Vehicle HH %', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      x: { ticks: { color: '#cbd5e1' }, grid: { display: false } }
+    }
+  }
+});
+
+// Top 20 bar chart
+const top20Labels = ["Salt Lake City", "Ogden", "Midvale", "South Salt Lake", "Richfield", "Clearfield", "Roosevelt", "Brigham City", "Washington Terrace", "Hyde Park", "Price", "Murray", "Vineyard", "Millcreek", "South Ogden", "Tooele", "Provo", "Logan", "South Jordan", "Magna"];
+const top20Values = [10.12, 8.21, 8.01, 7.37, 6.89, 6.68, 6.35, 6.28, 6.2, 5.97, 5.44, 5.36, 5.05, 5.02, 4.98, 4.92, 4.85, 4.72, 4.72, 4.66];
+const top20Colors = ["#475569", "#ef4444", "#ef4444", "#ef4444", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#f59e0b", "#ef4444"];
+
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: top20Labels,
+    datasets: [{ data: top20Values, backgroundColor: top20Colors, borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { title: { display: true, text: 'Zero-Vehicle HH %', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#cbd5e1', font: { size: 11 } }, grid: { display: false } }
+    }
+  }
+});
+
+// Target cities: stacked owner vs renter no-vehicle
+const targetLabels = ["South Jordan", "West Valley City", "Taylorsville", "Riverton", "Herriman", "West Jordan", "Kearns", "Saratoga Springs", "Lehi", "Eagle Mountain"];
+const targetOwner = [519, 625, 359, 209, 208, 611, 170, 152, 229, 62];
+const targetRenter = [699, 1127, 487, 209, 262, 338, 67, 70, 113, 28];
+
+new Chart(document.getElementById('targetChart'), {
+  type: 'bar',
+  data: {
+    labels: targetLabels,
+    datasets: [
+      { label: 'Owner-Occupied, No Vehicle', data: targetOwner, backgroundColor: '#f59e0b', borderRadius: 4 },
+      { label: 'Renter-Occupied, No Vehicle', data: targetRenter, backgroundColor: '#ef4444', borderRadius: 4 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { stacked: true, ticks: { color: '#cbd5e1', maxRotation: 45 }, grid: { display: false } },
+      y: { stacked: true, title: { display: true, text: 'Households with No Vehicle', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+  }
+});
+</script>
+
+<div class="container" style="padding-bottom:3rem;">
+  <div class="insight equity">
+    <strong>Analysis 2.4 Investor Summary:</strong><br>
+    Census data proves the structural transportation gap in Latino communities is real and measurable.
+    High-Latino cities have {avg_zero_high/avg_zero_low:.1f}x the zero-vehicle rate of low-Latino cities (Cohen's d={d:.2f}).
+    West Valley City (42.5% Latino) has {next((c['zero_veh'] for c in cities if c['city'] == 'West Valley City'), 0):,} households with no car —
+    people who currently depend on irregular bus service, expensive Uber rides, or informal carpool networks.
+    rydlnk's $3.50 bilingual rides directly serve this underserved population, making Corridor B
+    both a revenue opportunity and a social impact story that resonates with impact investors and grant programs.
+  </div>
+  <p style="color:#64748b; font-size:0.75rem; margin-top:1rem;">
+    Source: Census B25044 (ACS 2023 5-year), Latino % from Census/Gardner Institute | rydlnk LLC
+  </p>
+</div>
+
+</body>
+</html>

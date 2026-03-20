@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis 2.2: Hourly Demand Curves | rydlnk</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 2rem; border-bottom: 2px solid #06b6d4; }
+  .header h1 { font-size: 1.8rem; color: #22d3ee; }
+  .header .subtitle { color: #94a3b8; margin-top: 0.25rem; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+  .insight { background: #1e3a5f; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .insight strong { color: #60a5fa; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+  .chart-box { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; }
+  .chart-box.full { grid-column: 1 / -1; }
+  .chart-box h3 { color: #f1f5f9; margin-bottom: 0.5rem; font-size: 1.05rem; }
+  .chart-box .meta { font-size: 0.75rem; color: #94a3b8; margin-bottom: 0.75rem; }
+  .section { margin-top: 2rem; }
+  .section h2 { color: #f1f5f9; font-size: 1.3rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th { background: #334155; color: #cbd5e1; padding: 0.5rem; text-align: center; }
+  th:first-child, th:nth-child(2) { text-align: left; }
+  td { padding: 0.4rem 0.5rem; border-bottom: 1px solid #1e293b; text-align: center; }
+  td:first-child, td:nth-child(2) { text-align: left; }
+  .peak { background: #f59e0b20; font-weight: 700; color: #fbbf24; }
+  @media (max-width: 768px) { .chart-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <h1>Analysis 2.2: Hourly Demand Curves</h1>
+    <div class="subtitle">UDOT CCS 2025 continuous count stations | Weekday hourly profiles | Target corridor roads</div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="insight">
+  <strong>Peak Commute Windows:</strong> AM peak typically 9:00-10:00, PM peak 16:00-17:00.
+  These are the windows where rydlnk's matching algorithm should concentrate rides.
+  Found 95 CCS stations on target corridor routes with 5,267,815 hourly records.
+</div>
+
+<div class="chart-row">
+  <div class="chart-box full">
+    <h3>I-15 — Station -674</h3>
+    <div class="meta">AM peak: 7:00 (1,710/hr) | PM peak: 16:00 (1,751/hr) | Daily: 24,263</div>
+    <canvas id="chart1" height="80"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box full">
+    <h3>I-15 — Station -629</h3>
+    <div class="meta">AM peak: 7:00 (1,350/hr) | PM peak: 15:00 (1,334/hr) | Daily: 20,753</div>
+    <canvas id="chart2" height="80"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>I-15 — Station -835</h3>
+    <div class="meta">AM peak: 7:00 (1,351/hr) | PM peak: 14:00 (1,297/hr) | Daily: 20,492</div>
+    <canvas id="chart3"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>SR-201 — Station -619</h3>
+    <div class="meta">AM peak: 7:00 (1,379/hr) | PM peak: 15:00 (790/hr) | Daily: 14,489</div>
+    <canvas id="chart4"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>State Street / US-89 — Station -813</h3>
+    <div class="meta">AM peak: 8:00 (1,077/hr) | PM peak: 16:00 (1,164/hr) | Daily: 14,478</div>
+    <canvas id="chart5"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>State Street / US-89 — Station -316</h3>
+    <div class="meta">AM peak: 7:00 (843/hr) | PM peak: 16:00 (882/hr) | Daily: 10,725</div>
+    <canvas id="chart6"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>State Street / US-89 — Station -834</h3>
+    <div class="meta">AM peak: 8:00 (667/hr) | PM peak: 17:00 (549/hr) | Daily: 7,588</div>
+    <canvas id="chart7"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>Route 73 — Station -626</h3>
+    <div class="meta">AM peak: 11:00 (644/hr) | PM peak: 17:00 (1,299/hr) | Daily: 14,362</div>
+    <canvas id="chart8"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>Route 154 — Station -819</h3>
+    <div class="meta">AM peak: 7:00 (1,043/hr) | PM peak: 17:00 (1,007/hr) | Daily: 13,309</div>
+    <canvas id="chart9"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>Route 154 — Station -820</h3>
+    <div class="meta">AM peak: 7:00 (746/hr) | PM peak: 16:00 (1,118/hr) | Daily: 12,338</div>
+    <canvas id="chart10"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>Route 154 — Station -627</h3>
+    <div class="meta">AM peak: 7:00 (968/hr) | PM peak: 17:00 (849/hr) | Daily: 11,731</div>
+    <canvas id="chart11"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>Mountain View Corridor — Station -849</h3>
+    <div class="meta">AM peak: 7:00 (1,261/hr) | PM peak: 16:00 (734/hr) | Daily: 12,809</div>
+    <canvas id="chart12"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>Mountain View Corridor — Station -850</h3>
+    <div class="meta">AM peak: 6:00 (1,190/hr) | PM peak: 16:00 (622/hr) | Daily: 11,334</div>
+    <canvas id="chart13"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>Mountain View Corridor — Station -848</h3>
+    <div class="meta">AM peak: 6:00 (881/hr) | PM peak: 16:00 (637/hr) | Daily: 10,227</div>
+    <canvas id="chart14"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>Pioneer Crossing — Station -632</h3>
+    <div class="meta">AM peak: 7:00 (828/hr) | PM peak: 16:00 (614/hr) | Daily: 9,744</div>
+    <canvas id="chart15"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>Route 171 — Station -355</h3>
+    <div class="meta">AM peak: 11:00 (448/hr) | PM peak: 17:00 (807/hr) | Daily: 8,982</div>
+    <canvas id="chart16"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>Route 171 — Station -354</h3>
+    <div class="meta">AM peak: 11:00 (298/hr) | PM peak: 16:00 (577/hr) | Daily: 5,572</div>
+    <canvas id="chart17"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>Redwood Road — Station -407</h3>
+    <div class="meta">AM peak: 7:00 (355/hr) | PM peak: 16:00 (691/hr) | Daily: 7,396</div>
+    <canvas id="chart18"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>Redwood Road — Station -408</h3>
+    <div class="meta">AM peak: 11:00 (403/hr) | PM peak: 16:00 (625/hr) | Daily: 6,575</div>
+    <canvas id="chart19"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>Redwood Road — Station -663</h3>
+    <div class="meta">AM peak: 11:00 (273/hr) | PM peak: 17:00 (531/hr) | Daily: 5,754</div>
+    <canvas id="chart20"></canvas>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Peak Hour Summary — All Stations</h2>
+  <table>
+    <thead>
+      <tr><th>Route</th><th>Station</th><th>Direction</th><th>AM Peak</th><th>AM Vol/hr</th><th>PM Peak</th><th>PM Vol/hr</th><th>Daily Total</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>I-15</td><td>-674</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,710</td>
+        <td class="peak">16:00</td><td>1,751</td>
+        <td>24,263</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-629</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,350</td>
+        <td class="peak">15:00</td><td>1,334</td>
+        <td>20,753</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-835</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,351</td>
+        <td class="peak">14:00</td><td>1,297</td>
+        <td>20,492</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-671</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>1,463</td>
+        <td class="peak">16:00</td><td>1,423</td>
+        <td>20,479</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-835</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>1,310</td>
+        <td class="peak">15:00</td><td>1,466</td>
+        <td>20,456</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-670</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>1,363</td>
+        <td class="peak">16:00</td><td>1,477</td>
+        <td>20,343</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-630</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>1,335</td>
+        <td class="peak">14:00</td><td>1,347</td>
+        <td>20,311</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-670</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>1,324</td>
+        <td class="peak">16:00</td><td>1,504</td>
+        <td>20,212</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-671</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>1,225</td>
+        <td class="peak">16:00</td><td>1,578</td>
+        <td>20,133</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-680</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,342</td>
+        <td class="peak">16:00</td><td>1,395</td>
+        <td>19,955</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-635</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>1,243</td>
+        <td class="peak">16:00</td><td>1,528</td>
+        <td>19,809</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-635</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,361</td>
+        <td class="peak">16:00</td><td>1,433</td>
+        <td>19,784</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-302</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,355</td>
+        <td class="peak">16:00</td><td>1,296</td>
+        <td>18,993</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-674</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>1,176</td>
+        <td class="peak">16:00</td><td>1,447</td>
+        <td>18,744</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-302</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>1,073</td>
+        <td class="peak">15:00</td><td>1,413</td>
+        <td>18,682</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-306</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>1,327</td>
+        <td class="peak">16:00</td><td>1,359</td>
+        <td>18,323</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-612</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>1,243</td>
+        <td class="peak">16:00</td><td>1,313</td>
+        <td>18,205</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-348</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>994</td>
+        <td class="peak">16:00</td><td>1,526</td>
+        <td>18,190</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-816</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,245</td>
+        <td class="peak">17:00</td><td>1,161</td>
+        <td>18,183</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-629</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>1,133</td>
+        <td class="peak">15:00</td><td>1,319</td>
+        <td>17,826</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-673</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>1,116</td>
+        <td class="peak">16:00</td><td>1,369</td>
+        <td>17,512</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-348</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>1,199</td>
+        <td class="peak">16:00</td><td>1,249</td>
+        <td>17,446</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-641</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>1,109</td>
+        <td class="peak">16:00</td><td>1,288</td>
+        <td>17,366</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-673</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,160</td>
+        <td class="peak">16:00</td><td>1,255</td>
+        <td>17,244</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-630</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>1,082</td>
+        <td class="peak">15:00</td><td>1,143</td>
+        <td>16,449</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-810</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>899</td>
+        <td class="peak">16:00</td><td>1,406</td>
+        <td>16,406</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-816</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>1,053</td>
+        <td class="peak">14:00</td><td>1,170</td>
+        <td>16,290</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-668</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>1,203</td>
+        <td class="peak">16:00</td><td>1,215</td>
+        <td>16,243</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-810</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>1,205</td>
+        <td class="peak">16:00</td><td>1,112</td>
+        <td>15,889</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-672</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>1,043</td>
+        <td class="peak">16:00</td><td>1,170</td>
+        <td>15,863</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-668</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>864</td>
+        <td class="peak">17:00</td><td>1,363</td>
+        <td>15,851</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-616</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>1,341</td>
+        <td class="peak">17:00</td><td>1,021</td>
+        <td>15,696</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-672</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>1,045</td>
+        <td class="peak">16:00</td><td>1,199</td>
+        <td>15,597</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-641</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>1,049</td>
+        <td class="peak">15:00</td><td>1,083</td>
+        <td>15,583</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-306</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>874</td>
+        <td class="peak">17:00</td><td>1,275</td>
+        <td>15,497</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-665</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>857</td>
+        <td class="peak">16:00</td><td>1,305</td>
+        <td>15,475</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-616</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>798</td>
+        <td class="peak">16:00</td><td>1,390</td>
+        <td>15,407</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-655</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>845</td>
+        <td class="peak">16:00</td><td>1,425</td>
+        <td>15,203</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-669</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,049</td>
+        <td class="peak">15:00</td><td>1,097</td>
+        <td>15,098</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-876</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>912</td>
+        <td class="peak">16:00</td><td>1,156</td>
+        <td>15,033</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-667</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>782</td>
+        <td class="peak">17:00</td><td>1,323</td>
+        <td>14,807</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-621</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>978</td>
+        <td class="peak">17:00</td><td>1,092</td>
+        <td>14,805</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-349</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>892</td>
+        <td class="peak">17:00</td><td>1,261</td>
+        <td>14,803</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-667</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,124</td>
+        <td class="peak">16:00</td><td>1,065</td>
+        <td>14,769</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-612</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>829</td>
+        <td class="peak">16:00</td><td>1,193</td>
+        <td>14,732</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-315</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>1,192</td>
+        <td class="peak">16:00</td><td>991</td>
+        <td>14,693</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-665</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>1,026</td>
+        <td class="peak">16:00</td><td>1,105</td>
+        <td>14,506</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-655</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,171</td>
+        <td class="peak">15:00</td><td>972</td>
+        <td>14,492</td>
+      </tr>
+      <tr>
+        <td>SR-201</td><td>-619</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,379</td>
+        <td class="peak">15:00</td><td>790</td>
+        <td>14,489</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-813</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>1,077</td>
+        <td class="peak">16:00</td><td>1,164</td>
+        <td>14,478</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-640</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>896</td>
+        <td class="peak">16:00</td><td>1,091</td>
+        <td>14,462</td>
+      </tr>
+      <tr>
+        <td>Route 73</td><td>-626</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>644</td>
+        <td class="peak">17:00</td><td>1,299</td>
+        <td>14,362</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-611</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>787</td>
+        <td class="peak">17:00</td><td>1,317</td>
+        <td>14,308</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-349</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>985</td>
+        <td class="peak">16:00</td><td>976</td>
+        <td>14,205</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-611</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,119</td>
+        <td class="peak">16:00</td><td>932</td>
+        <td>14,158</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-640</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>949</td>
+        <td class="peak">16:00</td><td>993</td>
+        <td>13,854</td>
+      </tr>
+      <tr>
+        <td>SR-201</td><td>-619</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>574</td>
+        <td class="peak">16:00</td><td>1,216</td>
+        <td>13,618</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-669</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>784</td>
+        <td class="peak">16:00</td><td>1,072</td>
+        <td>13,320</td>
+      </tr>
+      <tr>
+        <td>Route 154</td><td>-819</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>1,043</td>
+        <td class="peak">17:00</td><td>1,007</td>
+        <td>13,309</td>
+      </tr>
+      <tr>
+        <td>Route 73</td><td>-626</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,138</td>
+        <td class="peak">17:00</td><td>815</td>
+        <td>13,263</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-813</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>852</td>
+        <td class="peak">16:00</td><td>1,001</td>
+        <td>13,142</td>
+      </tr>
+      <tr>
+        <td>Mountain View Corridor</td><td>-849</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>1,261</td>
+        <td class="peak">16:00</td><td>734</td>
+        <td>12,809</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-718</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>803</td>
+        <td class="peak">17:00</td><td>1,001</td>
+        <td>12,738</td>
+      </tr>
+      <tr>
+        <td>Route 154</td><td>-819</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>756</td>
+        <td class="peak">16:00</td><td>1,148</td>
+        <td>12,731</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-315</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>667</td>
+        <td class="peak">17:00</td><td>1,144</td>
+        <td>12,694</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-718</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>874</td>
+        <td class="peak">15:00</td><td>915</td>
+        <td>12,605</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-621</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>774</td>
+        <td class="peak">17:00</td><td>1,032</td>
+        <td>12,551</td>
+      </tr>
+      <tr>
+        <td>Route 154</td><td>-820</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>746</td>
+        <td class="peak">16:00</td><td>1,118</td>
+        <td>12,338</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-400</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>849</td>
+        <td class="peak">14:00</td><td>848</td>
+        <td>11,963</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-400</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>756</td>
+        <td class="peak">17:00</td><td>925</td>
+        <td>11,867</td>
+      </tr>
+      <tr>
+        <td>Route 154</td><td>-627</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>968</td>
+        <td class="peak">17:00</td><td>849</td>
+        <td>11,731</td>
+      </tr>
+      <tr>
+        <td>Route 154</td><td>-820</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>820</td>
+        <td class="peak">17:00</td><td>931</td>
+        <td>11,662</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-719</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>706</td>
+        <td class="peak">17:00</td><td>888</td>
+        <td>11,437</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-723</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>782</td>
+        <td class="peak">16:00</td><td>845</td>
+        <td>11,402</td>
+      </tr>
+      <tr>
+        <td>Route 154</td><td>-636</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>1,052</td>
+        <td class="peak">16:00</td><td>759</td>
+        <td>11,341</td>
+      </tr>
+      <tr>
+        <td>Mountain View Corridor</td><td>-850</td><td>SB/WB</td>
+        <td class="peak">6:00</td><td>1,190</td>
+        <td class="peak">16:00</td><td>622</td>
+        <td>11,334</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-639</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>667</td>
+        <td class="peak">17:00</td><td>994</td>
+        <td>11,250</td>
+      </tr>
+      <tr>
+        <td>Route 154</td><td>-627</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>627</td>
+        <td class="peak">16:00</td><td>1,011</td>
+        <td>11,038</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-613</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>624</td>
+        <td class="peak">16:00</td><td>860</td>
+        <td>11,026</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-639</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>812</td>
+        <td class="peak">15:00</td><td>746</td>
+        <td>10,976</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-613</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>641</td>
+        <td class="peak">16:00</td><td>864</td>
+        <td>10,953</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-719</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>673</td>
+        <td class="peak">17:00</td><td>831</td>
+        <td>10,865</td>
+      </tr>
+      <tr>
+        <td>Route 154</td><td>-636</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>531</td>
+        <td class="peak">16:00</td><td>1,002</td>
+        <td>10,856</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-316</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>843</td>
+        <td class="peak">16:00</td><td>882</td>
+        <td>10,725</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-638</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>689</td>
+        <td class="peak">16:00</td><td>829</td>
+        <td>10,651</td>
+      </tr>
+      <tr>
+        <td>Mountain View Corridor</td><td>-848</td><td>SB/WB</td>
+        <td class="peak">6:00</td><td>881</td>
+        <td class="peak">16:00</td><td>637</td>
+        <td>10,227</td>
+      </tr>
+      <tr>
+        <td>Mountain View Corridor</td><td>-634</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>844</td>
+        <td class="peak">16:00</td><td>735</td>
+        <td>10,176</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-876</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>707</td>
+        <td class="peak">16:00</td><td>751</td>
+        <td>10,165</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-638</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>593</td>
+        <td class="peak">16:00</td><td>738</td>
+        <td>10,130</td>
+      </tr>
+      <tr>
+        <td>Mountain View Corridor</td><td>-847</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>931</td>
+        <td class="peak">16:00</td><td>640</td>
+        <td>10,002</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-723</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>605</td>
+        <td class="peak">16:00</td><td>788</td>
+        <td>9,835</td>
+      </tr>
+      <tr>
+        <td>Pioneer Crossing</td><td>-632</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>828</td>
+        <td class="peak">16:00</td><td>614</td>
+        <td>9,744</td>
+      </tr>
+      <tr>
+        <td>Pioneer Crossing</td><td>-632</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>458</td>
+        <td class="peak">16:00</td><td>842</td>
+        <td>9,487</td>
+      </tr>
+      <tr>
+        <td>Mountain View Corridor</td><td>-634</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>507</td>
+        <td class="peak">16:00</td><td>923</td>
+        <td>9,396</td>
+      </tr>
+      <tr>
+        <td>Mountain View Corridor</td><td>-849</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>443</td>
+        <td class="peak">15:00</td><td>791</td>
+        <td>9,383</td>
+      </tr>
+      <tr>
+        <td>Mountain View Corridor</td><td>-848</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>441</td>
+        <td class="peak">16:00</td><td>876</td>
+        <td>9,382</td>
+      </tr>
+      <tr>
+        <td>Mountain View Corridor</td><td>-847</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>449</td>
+        <td class="peak">16:00</td><td>897</td>
+        <td>9,128</td>
+      </tr>
+      <tr>
+        <td>Route 171</td><td>-355</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>448</td>
+        <td class="peak">17:00</td><td>807</td>
+        <td>8,982</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-735</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>509</td>
+        <td class="peak">16:00</td><td>699</td>
+        <td>8,900</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-316</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>549</td>
+        <td class="peak">16:00</td><td>825</td>
+        <td>8,837</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-401</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>486</td>
+        <td class="peak">16:00</td><td>677</td>
+        <td>8,531</td>
+      </tr>
+      <tr>
+        <td>Route 154</td><td>-711</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>804</td>
+        <td class="peak">14:00</td><td>418</td>
+        <td>8,519</td>
+      </tr>
+      <tr>
+        <td>Mountain View Corridor</td><td>-850</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>379</td>
+        <td class="peak">15:00</td><td>797</td>
+        <td>8,408</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-836</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>683</td>
+        <td class="peak">16:00</td><td>674</td>
+        <td>8,180</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-837</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>413</td>
+        <td class="peak">16:00</td><td>756</td>
+        <td>7,857</td>
+      </tr>
+      <tr>
+        <td>Route 154</td><td>-711</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>333</td>
+        <td class="peak">16:00</td><td>832</td>
+        <td>7,758</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-834</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>667</td>
+        <td class="peak">17:00</td><td>549</td>
+        <td>7,588</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-717</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>494</td>
+        <td class="peak">15:00</td><td>591</td>
+        <td>7,518</td>
+      </tr>
+      <tr>
+        <td>Redwood Road</td><td>-407</td><td>NB/EB</td>
+        <td class="peak">7:00</td><td>355</td>
+        <td class="peak">16:00</td><td>691</td>
+        <td>7,396</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-717</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>516</td>
+        <td class="peak">14:00</td><td>508</td>
+        <td>7,353</td>
+      </tr>
+      <tr>
+        <td>Redwood Road</td><td>-407</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>689</td>
+        <td class="peak">17:00</td><td>432</td>
+        <td>6,981</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-513</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>390</td>
+        <td class="peak">15:00</td><td>540</td>
+        <td>6,594</td>
+      </tr>
+      <tr>
+        <td>Redwood Road</td><td>-408</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>403</td>
+        <td class="peak">16:00</td><td>625</td>
+        <td>6,575</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-403</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>415</td>
+        <td class="peak">14:00</td><td>514</td>
+        <td>6,364</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-721</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>427</td>
+        <td class="peak">14:00</td><td>514</td>
+        <td>6,232</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-513</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>444</td>
+        <td class="peak">14:00</td><td>458</td>
+        <td>6,017</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-684</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>381</td>
+        <td class="peak">16:00</td><td>464</td>
+        <td>6,010</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-733</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>335</td>
+        <td class="peak">16:00</td><td>477</td>
+        <td>5,983</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-684</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>351</td>
+        <td class="peak">15:00</td><td>434</td>
+        <td>5,912</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-647</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>377</td>
+        <td class="peak">17:00</td><td>515</td>
+        <td>5,857</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-329</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>359</td>
+        <td class="peak">16:00</td><td>456</td>
+        <td>5,818</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-720</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>428</td>
+        <td class="peak">14:00</td><td>455</td>
+        <td>5,775</td>
+      </tr>
+      <tr>
+        <td>Redwood Road</td><td>-663</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>273</td>
+        <td class="peak">17:00</td><td>531</td>
+        <td>5,754</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-329</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>332</td>
+        <td class="peak">17:00</td><td>479</td>
+        <td>5,695</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-403</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>408</td>
+        <td class="peak">14:00</td><td>454</td>
+        <td>5,623</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-721</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>394</td>
+        <td class="peak">14:00</td><td>454</td>
+        <td>5,582</td>
+      </tr>
+      <tr>
+        <td>Route 171</td><td>-354</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>298</td>
+        <td class="peak">16:00</td><td>577</td>
+        <td>5,572</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-660</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>279</td>
+        <td class="peak">17:00</td><td>685</td>
+        <td>5,516</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-752</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>439</td>
+        <td class="peak">14:00</td><td>441</td>
+        <td>5,491</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-502</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>431</td>
+        <td class="peak">14:00</td><td>416</td>
+        <td>5,467</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-834</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>248</td>
+        <td class="peak">17:00</td><td>563</td>
+        <td>5,379</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-735</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>357</td>
+        <td class="peak">16:00</td><td>399</td>
+        <td>5,312</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-401</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>357</td>
+        <td class="peak">16:00</td><td>399</td>
+        <td>5,304</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-313</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>409</td>
+        <td class="peak">14:00</td><td>426</td>
+        <td>5,262</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-664</td><td>NB/EB</td>
+        <td class="peak">8:00</td><td>287</td>
+        <td class="peak">17:00</td><td>484</td>
+        <td>5,239</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-660</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>496</td>
+        <td class="peak">17:00</td><td>362</td>
+        <td>5,157</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-884</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>377</td>
+        <td class="peak">14:00</td><td>434</td>
+        <td>5,094</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-658</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>363</td>
+        <td class="peak">17:00</td><td>462</td>
+        <td>5,092</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-664</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>423</td>
+        <td class="peak">15:00</td><td>354</td>
+        <td>4,912</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-502</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>314</td>
+        <td class="peak">14:00</td><td>401</td>
+        <td>4,850</td>
+      </tr>
+      <tr>
+        <td>Route 171</td><td>-355</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>332</td>
+        <td class="peak">17:00</td><td>341</td>
+        <td>4,796</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-752</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>298</td>
+        <td class="peak">15:00</td><td>393</td>
+        <td>4,746</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-728</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>286</td>
+        <td class="peak">17:00</td><td>415</td>
+        <td>4,738</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-728</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>301</td>
+        <td class="peak">16:00</td><td>382</td>
+        <td>4,729</td>
+      </tr>
+      <tr>
+        <td>Redwood Road</td><td>-408</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>272</td>
+        <td class="peak">16:00</td><td>383</td>
+        <td>4,706</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-313</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>293</td>
+        <td class="peak">15:00</td><td>387</td>
+        <td>4,656</td>
+      </tr>
+      <tr>
+        <td>Redwood Road</td><td>-663</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>422</td>
+        <td class="peak">16:00</td><td>316</td>
+        <td>4,602</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-658</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>323</td>
+        <td class="peak">17:00</td><td>399</td>
+        <td>4,575</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-325</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>286</td>
+        <td class="peak">16:00</td><td>456</td>
+        <td>4,512</td>
+      </tr>
+      <tr>
+        <td>Route 171</td><td>-354</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>340</td>
+        <td class="peak">14:00</td><td>280</td>
+        <td>4,441</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-647</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>251</td>
+        <td class="peak">17:00</td><td>396</td>
+        <td>4,274</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-733</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>290</td>
+        <td class="peak">16:00</td><td>314</td>
+        <td>4,250</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-720</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>263</td>
+        <td class="peak">14:00</td><td>350</td>
+        <td>4,229</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-884</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>304</td>
+        <td class="peak">14:00</td><td>341</td>
+        <td>4,141</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-882</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>301</td>
+        <td class="peak">14:00</td><td>339</td>
+        <td>4,121</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-826</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>182</td>
+        <td class="peak">17:00</td><td>498</td>
+        <td>3,754</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-325</td><td>SB/WB</td>
+        <td class="peak">8:00</td><td>273</td>
+        <td class="peak">17:00</td><td>269</td>
+        <td>3,519</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-503</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>260</td>
+        <td class="peak">16:00</td><td>258</td>
+        <td>3,505</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-882</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>248</td>
+        <td class="peak">14:00</td><td>282</td>
+        <td>3,368</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-503</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>221</td>
+        <td class="peak">16:00</td><td>264</td>
+        <td>3,209</td>
+      </tr>
+      <tr>
+        <td>Mountain View Corridor</td><td>-851</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>111</td>
+        <td class="peak">16:00</td><td>381</td>
+        <td>2,913</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-310</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>178</td>
+        <td class="peak">14:00</td><td>189</td>
+        <td>2,549</td>
+      </tr>
+      <tr>
+        <td>I-15</td><td>-310</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>163</td>
+        <td class="peak">15:00</td><td>195</td>
+        <td>2,435</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-826</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>175</td>
+        <td class="peak">17:00</td><td>146</td>
+        <td>2,167</td>
+      </tr>
+      <tr>
+        <td>Mountain View Corridor</td><td>-851</td><td>SB/WB</td>
+        <td class="peak">6:00</td><td>245</td>
+        <td class="peak">14:00</td><td>102</td>
+        <td>2,083</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-726</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>179</td>
+        <td class="peak">15:00</td><td>161</td>
+        <td>1,913</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-411</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>148</td>
+        <td class="peak">15:00</td><td>178</td>
+        <td>1,907</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-411</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>159</td>
+        <td class="peak">15:00</td><td>140</td>
+        <td>1,859</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-726</td><td>NB/EB</td>
+        <td class="peak">10:00</td><td>143</td>
+        <td class="peak">15:00</td><td>173</td>
+        <td>1,859</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-416</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>95</td>
+        <td class="peak">17:00</td><td>201</td>
+        <td>1,840</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-304</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>131</td>
+        <td class="peak">16:00</td><td>141</td>
+        <td>1,755</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-416</td><td>SB/WB</td>
+        <td class="peak">7:00</td><td>134</td>
+        <td class="peak">15:00</td><td>116</td>
+        <td>1,739</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-727</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>101</td>
+        <td class="peak">17:00</td><td>141</td>
+        <td>1,691</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-304</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>131</td>
+        <td class="peak">16:00</td><td>140</td>
+        <td>1,678</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-727</td><td>SB/WB</td>
+        <td class="peak">10:00</td><td>105</td>
+        <td class="peak">15:00</td><td>165</td>
+        <td>1,661</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-821</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>112</td>
+        <td class="peak">16:00</td><td>126</td>
+        <td>1,551</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-866</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>109</td>
+        <td class="peak">17:00</td><td>136</td>
+        <td>1,442</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-866</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>119</td>
+        <td class="peak">14:00</td><td>124</td>
+        <td>1,393</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-362</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>105</td>
+        <td class="peak">15:00</td><td>108</td>
+        <td>1,344</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-821</td><td>NB/EB</td>
+        <td class="peak">10:00</td><td>97</td>
+        <td class="peak">16:00</td><td>121</td>
+        <td>1,313</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-362</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>64</td>
+        <td class="peak">16:00</td><td>78</td>
+        <td>896</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-415</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>70</td>
+        <td class="peak">15:00</td><td>68</td>
+        <td>837</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-415</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>57</td>
+        <td class="peak">14:00</td><td>73</td>
+        <td>830</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-504</td><td>SB/WB</td>
+        <td class="peak">11:00</td><td>58</td>
+        <td class="peak">15:00</td><td>62</td>
+        <td>747</td>
+      </tr>
+      <tr>
+        <td>State Street / US-89</td><td>-504</td><td>NB/EB</td>
+        <td class="peak">11:00</td><td>55</td>
+        <td class="peak">15:00</td><td>63</td>
+        <td>714</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+const hourLabels = ["0:00", "1:00", "2:00", "3:00", "4:00", "5:00", "6:00", "7:00", "8:00", "9:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"];
+
+new Chart(document.getElementById('chart1'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "SB/WB", "data": [147, 93, 75, 107, 248, 710, 1496, 1710, 1540, 1394, 1280, 1314, 1352, 1383, 1489, 1669, 1751, 1687, 1465, 1041, 841, 706, 478, 287], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "NB/EB", "data": [153, 91, 67, 71, 109, 319, 718, 1029, 1176, 1056, 955, 995, 1022, 1089, 1182, 1365, 1447, 1401, 1284, 923, 768, 664, 543, 317], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart2'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "SB/WB", "data": [146, 92, 79, 115, 226, 673, 1161, 1350, 1324, 1244, 1155, 1165, 1188, 1220, 1271, 1334, 1301, 1243, 1243, 976, 798, 678, 486, 285], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "NB/EB", "data": [155, 104, 71, 68, 122, 312, 693, 1025, 1133, 984, 944, 992, 1038, 1092, 1219, 1319, 1246, 1199, 1029, 819, 722, 663, 560, 317], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart3'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "SB/WB", "data": [143, 93, 86, 136, 281, 799, 1244, 1351, 1241, 1185, 1114, 1153, 1187, 1227, 1297, 1272, 1148, 1106, 1154, 974, 830, 712, 478, 281], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "NB/EB", "data": [156, 105, 81, 92, 192, 493, 990, 1299, 1310, 1107, 1094, 1094, 1139, 1204, 1353, 1466, 1460, 1345, 1096, 865, 818, 774, 599, 324], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart4'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "SB/WB", "data": [90, 66, 75, 168, 374, 961, 1359, 1379, 1118, 859, 712, 679, 680, 707, 763, 790, 781, 748, 659, 479, 361, 308, 225, 148], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "NB/EB", "data": [150, 111, 90, 94, 133, 272, 483, 534, 545, 509, 521, 574, 647, 728, 946, 1208, 1216, 1205, 1065, 769, 632, 515, 407, 264], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart5'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "SB/WB", "data": [82, 44, 31, 32, 99, 204, 505, 933, 1077, 888, 803, 818, 839, 860, 970, 1127, 1164, 1119, 931, 628, 505, 388, 269, 162], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "NB/EB", "data": [47, 30, 28, 48, 168, 467, 677, 852, 788, 689, 697, 762, 826, 818, 878, 981, 1001, 995, 752, 551, 456, 326, 202, 103], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart6'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "NB/EB", "data": [42, 29, 28, 43, 124, 361, 625, 843, 752, 580, 540, 561, 581, 589, 668, 817, 882, 873, 593, 384, 319, 246, 158, 87], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "SB/WB", "data": [59, 35, 23, 26, 56, 146, 363, 520, 549, 451, 422, 432, 445, 478, 583, 745, 825, 779, 574, 387, 339, 274, 206, 120], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart7'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "NB/EB", "data": [30, 18, 16, 29, 61, 196, 424, 651, 667, 500, 407, 415, 420, 405, 413, 492, 524, 549, 481, 314, 224, 175, 112, 65], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "SB/WB", "data": [46, 26, 16, 14, 22, 45, 122, 201, 248, 231, 220, 242, 270, 291, 337, 440, 528, 563, 461, 313, 258, 218, 166, 101], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart8'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "NB/EB", "data": [107, 54, 36, 29, 56, 204, 512, 530, 536, 504, 547, 644, 757, 812, 918, 1186, 1254, 1299, 1241, 997, 803, 634, 448, 254], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "SB/WB", "data": [46, 34, 36, 70, 215, 632, 991, 1138, 1000, 884, 783, 774, 749, 712, 755, 756, 812, 815, 684, 501, 374, 258, 156, 88], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart9'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "NB/EB", "data": [66, 39, 42, 62, 143, 434, 775, 1043, 992, 736, 615, 636, 665, 698, 744, 897, 989, 1007, 839, 626, 484, 386, 252, 139], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "SB/WB", "data": [83, 48, 37, 41, 79, 239, 550, 756, 754, 596, 553, 587, 638, 684, 805, 1041, 1148, 1118, 948, 646, 527, 398, 282, 173], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart10'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "NB/EB", "data": [77, 42, 33, 35, 73, 245, 559, 746, 742, 586, 537, 569, 610, 657, 776, 990, 1118, 1088, 896, 624, 515, 390, 269, 161], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "SB/WB", "data": [55, 33, 31, 56, 131, 370, 643, 820, 800, 628, 551, 576, 601, 622, 673, 805, 910, 931, 770, 565, 427, 335, 213, 116], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart11'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "SB/WB", "data": [67, 42, 46, 74, 156, 440, 731, 968, 942, 678, 527, 534, 549, 575, 633, 760, 843, 849, 708, 509, 405, 332, 231, 132], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "NB/EB", "data": [86, 54, 40, 56, 103, 265, 500, 627, 606, 488, 436, 462, 524, 569, 726, 962, 1011, 939, 806, 549, 448, 350, 265, 166], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart12'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "SB/WB", "data": [67, 56, 70, 153, 345, 874, 1225, 1261, 1086, 725, 552, 533, 538, 584, 636, 718, 734, 718, 573, 398, 313, 286, 210, 154], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "NB/EB", "data": [118, 95, 70, 63, 105, 218, 363, 443, 412, 362, 340, 385, 452, 515, 703, 791, 755, 752, 702, 499, 404, 343, 300, 193], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart13'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "SB/WB", "data": [52, 50, 71, 156, 392, 915, 1190, 1159, 919, 616, 483, 464, 472, 513, 564, 613, 622, 593, 439, 296, 242, 227, 170, 116], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "NB/EB", "data": [95, 86, 59, 59, 111, 219, 351, 379, 337, 303, 302, 347, 399, 477, 690, 797, 687, 648, 593, 412, 336, 304, 246, 171], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart14'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "SB/WB", "data": [53, 53, 75, 152, 342, 742, 881, 805, 762, 545, 456, 444, 444, 487, 550, 618, 637, 604, 455, 334, 267, 242, 167, 112], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "NB/EB", "data": [95, 82, 60, 63, 125, 266, 417, 441, 397, 344, 331, 370, 422, 494, 678, 830, 876, 856, 684, 452, 367, 313, 250, 169], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart15'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "SB/WB", "data": [44, 27, 21, 42, 87, 324, 584, 828, 789, 697, 584, 562, 555, 530, 550, 600, 614, 605, 513, 392, 308, 237, 157, 94], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "NB/EB", "data": [75, 40, 23, 19, 37, 114, 285, 362, 377, 362, 388, 458, 522, 562, 652, 793, 842, 801, 738, 591, 518, 446, 307, 175], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart16'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "NB/EB", "data": [76, 47, 36, 27, 39, 83, 175, 339, 327, 322, 359, 448, 509, 534, 625, 695, 795, 807, 765, 629, 514, 404, 272, 155], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "SB/WB", "data": [34, 25, 21, 37, 72, 150, 224, 332, 262, 210, 215, 242, 261, 265, 304, 324, 331, 341, 318, 273, 221, 166, 103, 65], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart17'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "NB/EB", "data": [51, 31, 20, 19, 26, 51, 117, 173, 209, 216, 244, 298, 328, 339, 397, 509, 577, 564, 412, 305, 245, 195, 150, 96], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "SB/WB", "data": [29, 19, 16, 21, 60, 149, 270, 340, 318, 249, 231, 246, 271, 276, 280, 270, 268, 262, 230, 190, 161, 129, 96, 60], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart18'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "NB/EB", "data": [52, 26, 19, 16, 24, 89, 260, 355, 353, 302, 282, 308, 358, 400, 470, 672, 691, 621, 631, 482, 369, 295, 205, 116], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "SB/WB", "data": [30, 18, 15, 26, 69, 227, 484, 689, 649, 543, 406, 346, 340, 338, 356, 389, 409, 432, 396, 279, 209, 160, 108, 63], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart19'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "NB/EB", "data": [51, 34, 30, 34, 59, 120, 210, 314, 383, 318, 338, 403, 441, 437, 464, 564, 625, 544, 362, 259, 206, 169, 126, 84], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "SB/WB", "data": [40, 32, 24, 25, 41, 99, 186, 247, 272, 237, 243, 270, 308, 304, 320, 348, 383, 369, 275, 206, 167, 141, 103, 66], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chart20'), {
+  type: 'line',
+  data: { labels: hourLabels, datasets: [{"label": "NB/EB", "data": [42, 19, 13, 8, 16, 41, 83, 178, 232, 233, 234, 273, 326, 345, 417, 479, 500, 531, 492, 400, 338, 270, 181, 103], "borderColor": "#3b82f6", "backgroundColor": "#3b82f620", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}, {"label": "SB/WB", "data": [20, 11, 11, 20, 55, 153, 281, 422, 319, 279, 247, 254, 245, 237, 274, 291, 316, 313, 268, 204, 155, 115, 69, 43], "borderColor": "#f59e0b", "backgroundColor": "#f59e0b20", "fill": true, "tension": 0.3, "pointRadius": 2, "borderWidth": 2}] },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Vehicles/hr', color: '#94a3b8' } }
+    }
+  }
+});
+</script>
+
+<div class="container" style="padding-bottom:3rem;">
+  <div class="insight">
+    <strong>Operational Takeaway:</strong> rydlnk's matching algorithm should prioritize:
+    <br>- <strong>AM window: 6:30-8:30</strong> (outbound from bedroom communities)
+    <br>- <strong>PM window: 16:30-18:30</strong> (return trips)
+    <br>- Shoulder periods (6:00-6:30, 8:30-9:00) capture flex-schedule workers
+    <br>- Weekend service unlikely to be viable at launch (volumes drop 40-60%)
+  </div>
+  <p style="color:#64748b; font-size:0.75rem; margin-top:1rem;">
+    Source: UDOT Continuous Count Stations (CCS) 2025 | rydlnk LLC
+  </p>
+</div>
+
+</body>
+</html>

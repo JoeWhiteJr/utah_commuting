@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis 2.2b: Congestion Cost & Reliability | rydlnk</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 2rem; border-bottom: 2px solid #ef4444; }
+  .header h1 { font-size: 1.8rem; color: #f87171; }
+  .header .subtitle { color: #94a3b8; margin-top: 0.25rem; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .kpi { background: #1e293b; border-radius: 12px; padding: 1.25rem; border: 1px solid #334155; text-align: center; }
+  .kpi .value { font-size: 1.8rem; font-weight: 700; color: #f87171; }
+  .kpi .label { font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem; }
+  .kpi .detail { font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+  .chart-box { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; }
+  .chart-box.full { grid-column: 1 / -1; }
+  .chart-box h3 { color: #f1f5f9; margin-bottom: 1rem; font-size: 1.05rem; }
+  .section { margin-top: 2rem; }
+  .section h2 { color: #f1f5f9; font-size: 1.3rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+  .insight { background: #1e3a5f; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .insight strong { color: #60a5fa; }
+  .insight.red { background: #451a1a; border-left-color: #ef4444; }
+  .insight.red strong { color: #f87171; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th { background: #334155; color: #cbd5e1; padding: 0.6rem 0.5rem; text-align: center; }
+  th:first-child { text-align: left; }
+  td { padding: 0.5rem 0.5rem; border-bottom: 1px solid #1e293b; text-align: center; }
+  td:first-child { text-align: left; font-weight: 600; }
+  .worst { color: #f87171; font-weight: 700; }
+  @media (max-width: 768px) { .chart-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <h1>Analysis 2.2b: Congestion Cost & Travel Time Reliability</h1>
+    <div class="subtitle">UDOT PeMS detector data | Jan-Feb 2026 weekdays | I-15 (Pt of Mountain) + SR-201 (WVC)</div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="value">1.1x</div>
+    <div class="label">Worst TTI — I-15 South</div>
+    <div class="detail">PM commute takes 110% of free-flow time on worst days</div>
+  </div>
+  <div class="kpi">
+    <div class="value">1.6x</div>
+    <div class="label">Worst TTI — SR-201 West</div>
+    <div class="detail">WVC return commute: 14 min vs 9 min free-flow</div>
+  </div>
+  <div class="kpi">
+    <div class="value">7,068</div>
+    <div class="label">Vehicle-Hours Wasted/Day</div>
+    <div class="detail">Both corridors combined, avg weekday</div>
+  </div>
+  <div class="kpi">
+    <div class="value">$36,757,640</div>
+    <div class="label">Annual Congestion Cost</div>
+    <div class="detail">At $20/hr USDOT value of time</div>
+  </div>
+</div>
+
+<div class="insight red">
+  <strong>The commute home is the worst part.</strong> I-15 Southbound through Point of the Mountain
+  averages <strong>1,701 vehicle-hours of delay at 17:00</strong> every weekday,
+  peaking at 3,645 on the worst days. SR-201 Westbound (SLC → WVC return) adds another
+  175 veh-hrs at 17:00. These commuters are rydlnk's core market —
+  people stuck in traffic who would pay for a predictable, shared ride.
+</div>
+
+<div class="section">
+  <h2>Congestion Summary by Direction</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Road / Direction</th>
+        <th>Distance</th>
+        <th>Free-Flow</th>
+        <th>Peak Hour</th>
+        <th>Avg TTI</th>
+        <th>Worst TTI</th>
+        <th>Avg Delay<br>(veh-hrs)</th>
+        <th>Worst Delay<br>(veh-hrs)</th>
+        <th>Per Commuter<br>(avg / worst)</th>
+        <th>Daily Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="color:#3b82f6">I-15 Northbound<br><span style="font-size:0.7rem;color:#94a3b8;">Corridor A: toward SLC (AM commute)</span></td>
+        <td>20 mi</td>
+        <td>18 min</td>
+        <td>17:00</td>
+        <td>1.08</td>
+        <td class="worst">1.60</td>
+        <td>494</td>
+        <td class="worst">1,571</td>
+        <td>+4 / +12 min</td>
+        <td>1,397</td>
+      </tr>
+      <tr>
+        <td style="color:#60a5fa">I-15 Southbound<br><span style="font-size:0.7rem;color:#94a3b8;">Corridor A: toward Lehi (PM return)</span></td>
+        <td>20 mi</td>
+        <td>18 min</td>
+        <td>17:00</td>
+        <td>0.98</td>
+        <td class="worst">1.10</td>
+        <td>1,701</td>
+        <td class="worst">3,645</td>
+        <td>+13 / +27 min</td>
+        <td>5,071</td>
+      </tr>
+      <tr>
+        <td style="color:#f59e0b">SR-201 Eastbound<br><span style="font-size:0.7rem;color:#94a3b8;">Corridor B: WVC toward SLC (AM commute)</span></td>
+        <td>9.6 mi</td>
+        <td>9 min</td>
+        <td>7:00</td>
+        <td>1.02</td>
+        <td class="worst">1.50</td>
+        <td>62</td>
+        <td class="worst">323</td>
+        <td>+1 / +4 min</td>
+        <td>176</td>
+      </tr>
+      <tr>
+        <td style="color:#fb923c">SR-201 Westbound<br><span style="font-size:0.7rem;color:#94a3b8;">Corridor B: SLC toward WVC (PM return)</span></td>
+        <td>9.6 mi</td>
+        <td>9 min</td>
+        <td>17:00</td>
+        <td>1.18</td>
+        <td class="worst">1.60</td>
+        <td>175</td>
+        <td class="worst">475</td>
+        <td>+2 / +6 min</td>
+        <td>424</td>
+      </tr>
+      <tr style="border-top:2px solid #334155; font-weight:700;">
+        <td>Corridor A Total (I-15)</td><td colspan="8"></td><td>6,468</td>
+      </tr>
+      <tr style="font-weight:700;">
+        <td>Corridor B Total (SR-201)</td><td colspan="8"></td><td>600</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="font-size:0.75rem; color:#94a3b8; margin-top:0.5rem;">
+    Source: UDOT PeMS, Jan 2-Feb 28 2026, weekdays only. TTI = Travel Time Index (1.0 = free-flow). Delay measured vs 60 mph threshold.
+    Per-commuter estimates assume ~8,000 veh/hr (I-15) and ~4,500 veh/hr (SR-201) during peak.
+  </p>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>Corridor A: I-15 Hourly Delay (veh-hours)</h3>
+    <canvas id="i15Chart"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>Corridor B: SR-201 Hourly Delay (veh-hours)</h3>
+    <canvas id="sr201Chart"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box full">
+    <h3>All Corridors — Peak Hour Delay Comparison</h3>
+    <canvas id="compareChart" height="70"></canvas>
+  </div>
+</div>
+
+<div class="section">
+  <h2>What This Means for rydlnk</h2>
+</div>
+
+<div class="insight">
+  <strong>Congestion validates the matching windows.</strong> I-15 delay peaks at 4-6 PM (southbound return)
+  and 7-8 AM (northbound commute). SR-201 peaks at 7-8 AM (eastbound to SLC) and 4-6 PM (westbound return).
+  rydlnk's algorithm should schedule rides for <strong>6:30-8:30 AM</strong> and <strong>3:30-6:00 PM</strong>
+  to capture maximum congestion pain.
+</div>
+
+<div class="insight">
+  <strong>The reliability argument.</strong> On an average day, I-15 through Point of the Mountain adds
+  ~13 minutes to a commuter's drive. But on the <strong>worst 10% of days</strong>,
+  it adds 27+ minutes. This unpredictability is what drives commuters to seek
+  alternatives — rydlnk offers a <em>predictable, scheduled</em> departure time that removes the uncertainty.
+</div>
+
+<div class="insight">
+  <strong>Annual congestion cost: $36,757,640.</strong> At the USDOT standard value of time ($20/hr),
+  the congestion on just these two corridors costs commuters $36,757,640 per year in lost time.
+  Even capturing 1% of this wasted time through shared rides represents a $367,576/yr
+  value proposition.
+</div>
+
+</div>
+
+<script>
+const hourLabels = ["0:00", "1:00", "2:00", "3:00", "4:00", "5:00", "6:00", "7:00", "8:00", "9:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"];
+
+// I-15 Chart
+new Chart(document.getElementById('i15Chart'), {
+  type: 'line',
+  data: {
+    labels: hourLabels,
+    datasets: [
+      {
+        label: 'NB avg (→SLC)',
+        data: [0.0, 0.0, 0.0, 0.1, 0.0, 0.1, 1.2, 75.8, 112.4, 32.7, 5.1, 1.1, 7.5, 18.9, 22.0, 86.9, 373.7, 494.4, 158.5, 7.0, 0.0, 0.0, 0.0, 0.0],
+        borderColor: '#3b82f6',
+        backgroundColor: '#3b82f620',
+        fill: true, tension: 0.3, pointRadius: 2, borderWidth: 2,
+      },
+      {
+        label: 'SB avg (→Lehi)',
+        data: [3.8, 2.1, 2.2, 1.7, 1.9, 2.2, 26.7, 176.7, 281.4, 92.2, 53.0, 26.1, 37.6, 62.9, 118.1, 529.1, 1282.9, 1701.0, 536.6, 84.8, 19.3, 9.7, 10.5, 8.7],
+        borderColor: '#60a5fa',
+        backgroundColor: '#60a5fa20',
+        fill: true, tension: 0.3, pointRadius: 2, borderWidth: 2,
+      },
+      {
+        label: 'SB worst day',
+        data: [92.2, 33.2, 25.0, 23.7, 41.6, 43.3, 297.3, 908.4, 1717.5, 1142.4, 696.0, 301.8, 630.7, 694.7, 1114.0, 3339.8, 4257.9, 3644.8, 2023.8, 724.6, 190.2, 209.1, 198.2, 152.6],
+        borderColor: '#ef4444',
+        borderDash: [5,5], pointRadius: 0, borderWidth: 1,
+      },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: 'Delay (Veh-Hours)', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+  }
+});
+
+// SR-201 Chart
+new Chart(document.getElementById('sr201Chart'), {
+  type: 'line',
+  data: {
+    labels: hourLabels,
+    datasets: [
+      {
+        label: 'EB avg (→SLC)',
+        data: [0.3, 0.2, 0.3, 0.3, 0.5, 1.6, 10.3, 61.8, 55.0, 6.2, 2.4, 3.0, 2.3, 2.6, 2.7, 4.7, 7.5, 7.7, 2.5, 1.3, 1.0, 0.8, 0.6, 0.4],
+        borderColor: '#f59e0b',
+        backgroundColor: '#f59e0b20',
+        fill: true, tension: 0.3, pointRadius: 2, borderWidth: 2,
+      },
+      {
+        label: 'WB avg (→WVC)',
+        data: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.4, 1.3, 0.9, 0.5, 0.6, 1.2, 1.2, 1.6, 3.1, 50.4, 163.6, 174.9, 22.9, 0.7, 0.2, 0.1, 0.1, 0.0],
+        borderColor: '#fb923c',
+        backgroundColor: '#fb923c20',
+        fill: true, tension: 0.3, pointRadius: 2, borderWidth: 2,
+      },
+      {
+        label: 'EB worst day',
+        data: [0.4, 0.3, 0.6, 0.8, 0.8, 2.6, 70.8, 323.3, 387.9, 42.2, 13.8, 29.7, 14.2, 20.7, 5.4, 13.7, 30.6, 136.2, 15.2, 4.1, 3.5, 2.0, 1.7, 0.6],
+        borderColor: '#ef4444',
+        borderDash: [5,5], pointRadius: 0, borderWidth: 1,
+      },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: 'Delay (Veh-Hours)', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+  }
+});
+
+// Comparison bar
+new Chart(document.getElementById('compareChart'), {
+  type: 'bar',
+  data: {
+    labels: ["I-15 Northbound", "I-15 Southbound", "SR-201 Eastbound", "SR-201 Westbound"],
+    datasets: [
+      {
+        label: 'Avg Peak Delay (veh-hrs)',
+        data: [494.4, 1701.0, 61.8, 174.9],
+        backgroundColor: ["#3b82f6", "#60a5fa", "#f59e0b", "#fb923c"],
+        borderRadius: 6,
+      },
+      {
+        label: 'Worst Peak Delay (veh-hrs)',
+        data: [1571.3, 3644.8, 323.3, 475.0],
+        backgroundColor: ["#3b82f640", "#60a5fa40", "#f59e0b40", "#fb923c40"],
+        borderColor: ["#3b82f6", "#60a5fa", "#f59e0b", "#fb923c"],
+        borderWidth: 1,
+        borderRadius: 6,
+      },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#cbd5e1' }, grid: { display: false } },
+      y: { title: { display: true, text: 'Vehicle-Hours of Delay', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+  }
+});
+</script>
+
+<div class="container" style="padding-bottom:3rem;">
+  <p style="color:#64748b; font-size:0.75rem; margin-top:1rem;">
+    Source: UDOT PeMS (Performance Measurement System), Jan-Feb 2026 weekdays. I-15 MP 270-290 (Point of the Mountain).
+    SR-201 MP 3.19-16.66 (West Valley City corridor). Value of time at USDOT standard $20/hr. | rydlnk LLC
+  </p>
+</div>
+
+</body>
+</html>

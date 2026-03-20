@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis 2.3: Growth Projection | rydlnk</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 2rem; border-bottom: 2px solid #3b82f6; }
+  .header h1 { font-size: 1.8rem; color: #60a5fa; }
+  .header .subtitle { color: #94a3b8; margin-top: 0.25rem; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .kpi { background: #1e293b; border-radius: 12px; padding: 1.25rem; border: 1px solid #334155; }
+  .kpi .value { font-size: 1.8rem; font-weight: 700; color: #60a5fa; }
+  .kpi .label { font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem; }
+  .kpi .detail { font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+  .chart-box { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; }
+  .chart-box.full { grid-column: 1 / -1; }
+  .chart-box h3 { color: #f1f5f9; margin-bottom: 1rem; font-size: 1.1rem; }
+  .section { margin-top: 2rem; }
+  .section h2 { color: #f1f5f9; font-size: 1.3rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+  .insight { background: #1e3a5f; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .insight strong { color: #60a5fa; }
+  .insight.green { border-left-color: #22c55e; }
+  .insight.green strong { color: #4ade80; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th { background: #334155; color: #cbd5e1; padding: 0.6rem 0.8rem; text-align: right; }
+  th:first-child { text-align: left; }
+  td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #1e293b; text-align: right; }
+  td:first-child { text-align: left; }
+  .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; }
+  .badge-green { background: #22c55e20; color: #4ade80; }
+  .badge-yellow { background: #f59e0b20; color: #fbbf24; }
+  .badge-red { background: #ef444420; color: #f87171; }
+  @media (max-width: 768px) { .chart-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <h1>Analysis 2.3: Growth Projection & TAM Validation</h1>
+    <div class="subtitle">BLS QCEW employment trends (2020-2024) projected to 2026 | Validates Analysis 2.1 assumptions</div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="value">6.5%</div>
+    <div class="label">Salt Lake Co Growth (23→26)</div>
+    <div class="detail">QCEW-projected, blended rate</div>
+  </div>
+  <div class="kpi">
+    <div class="value">8.6%</div>
+    <div class="label">Utah Co Growth (23→26)</div>
+    <div class="detail">QCEW-projected, blended rate</div>
+  </div>
+  <div class="kpi">
+    <div class="value">4/5</div>
+    <div class="label">TAM Assumptions Conservative</div>
+    <div class="detail">Our TAM used lower growth than QCEW suggests</div>
+  </div>
+  <div class="kpi">
+    <div class="value">QCEW</div>
+    <div class="label">Data Source</div>
+    <div class="detail">BLS Quarterly Census of Employment & Wages</div>
+  </div>
+</div>
+
+<div class="insight">
+  <strong>TAM validation complete.</strong> Some corridors use conservative assumptions, some are aligned
+  with QCEW trends. See the validation table below for details.
+</div>
+
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>County Employment Trends (QCEW)</h3>
+    <canvas id="tsChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>TAM Assumption vs QCEW Growth</h3>
+    <canvas id="validationChart"></canvas>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Growth Assumption Validation</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="text-align:left">Corridor</th>
+        <th>Dest County</th>
+        <th>LODES 2023</th>
+        <th>TAM Assumed</th>
+        <th>QCEW-Derived</th>
+        <th>Est 2026 (TAM)</th>
+        <th>Est 2026 (QCEW)</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="text-align:left"><strong>Corridor A: Eagle Mtn/Saratoga → Lehi</strong></td>
+        <td>Utah</td>
+        <td>5,404</td>
+        <td>1.08x</td>
+        <td>1.0857x</td>
+        <td>5,836</td>
+        <td>5,867</td>
+        <td><span class="badge badge-green">CONSERVATIVE</span></td>
+      </tr>
+      <tr>
+        <td style="text-align:left"><strong>Corridor B: WVC → SLC</strong></td>
+        <td>Salt Lake</td>
+        <td>21,776</td>
+        <td>1.05x</td>
+        <td>1.0646x</td>
+        <td>22,865</td>
+        <td>23,183</td>
+        <td><span class="badge badge-green">CONSERVATIVE</span></td>
+      </tr>
+      <tr>
+        <td style="text-align:left"><strong>Corridor B+: Kearns/Taylorsville → SLC</strong></td>
+        <td>Salt Lake</td>
+        <td>14,574</td>
+        <td>1.04x</td>
+        <td>1.0646x</td>
+        <td>15,157</td>
+        <td>15,516</td>
+        <td><span class="badge badge-green">CONSERVATIVE</span></td>
+      </tr>
+      <tr>
+        <td style="text-align:left"><strong>Expansion: Herriman/Riverton → SLC</strong></td>
+        <td>Salt Lake</td>
+        <td>10,425</td>
+        <td>1.10x</td>
+        <td>1.0646x</td>
+        <td>11,468</td>
+        <td>11,098</td>
+        <td><span class="badge badge-yellow">ALIGNED</span></td>
+      </tr>
+      <tr>
+        <td style="text-align:left"><strong>Expansion: Orem ↔ Provo</strong></td>
+        <td>Utah</td>
+        <td>14,010</td>
+        <td>1.06x</td>
+        <td>1.0857x</td>
+        <td>14,851</td>
+        <td>15,210</td>
+        <td><span class="badge badge-green">CONSERVATIVE</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- County detail table -->
+<div class="section">
+  <h2>County Employment Data (QCEW Annual Averages)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="text-align:left">County</th>
+        <th>2020</th>
+        <th>2021</th>
+        <th>2022</th>
+        <th>2023</th>
+        <th>2024</th>
+        <th>2020-2024 Growth</th>
+        <th>Annual Rate (23-24)</th>
+        <th>Projected 23→26</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style='text-align:left'><strong>Salt Lake</strong></td><td>706,782</td><td>737,675</td><td>771,216</td><td>787,881</td><td>796,203</td><td>12.7%</td><td>1.1%</td><td>6.5%</td></tr>
+      <tr><td style='text-align:left'><strong>Utah</strong></td><td>253,406</td><td>273,507</td><td>286,446</td><td>290,791</td><td>295,152</td><td>16.5%</td><td>1.5%</td><td>8.6%</td></tr>
+      <tr><td style='text-align:left'><strong>Davis</strong></td><td>133,033</td><td>135,416</td><td>138,795</td><td>144,110</td><td>144,747</td><td>8.8%</td><td>0.4%</td><td>4.1%</td></tr>
+      <tr><td style='text-align:left'><strong>Weber</strong></td><td>107,658</td><td>112,826</td><td>116,531</td><td>120,101</td><td>121,786</td><td>13.1%</td><td>1.4%</td><td>7.1%</td></tr>
+      <tr><td style='text-align:left'><strong>Washington</strong></td><td>70,585</td><td>76,159</td><td>79,903</td><td>83,440</td><td>86,508</td><td>22.6%</td><td>3.7%</td><td>14.1%</td></tr>
+      <tr><td style='text-align:left'><strong>Cache</strong></td><td>58,296</td><td>61,737</td><td>63,580</td><td>63,191</td><td>63,167</td><td>8.4%</td><td>-0.0%</td><td>3.2%</td></tr>
+      <tr><td style='text-align:left'><strong>Iron</strong></td><td>20,105</td><td>21,677</td><td>22,994</td><td>24,157</td><td>24,829</td><td>23.5%</td><td>2.8%</td><td>13.1%</td></tr>
+      <tr><td style='text-align:left'><strong>Tooele</strong></td><td>17,502</td><td>19,314</td><td>19,310</td><td>19,363</td><td>20,615</td><td>17.8%</td><td>6.5%</td><td>16.6%</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+
+<script>
+const years = [2020, 2021, 2022, 2023, 2024];
+const countyColors = { 'Salt Lake': '#3b82f6', 'Utah': '#f59e0b', 'Davis': '#22c55e', 'Weber': '#ef4444', 'Washington': '#8b5cf6' };
+
+new Chart(document.getElementById('tsChart'), {
+  type: 'line',
+  data: {
+    labels: years,
+    datasets: [{"label": "Salt Lake", "data": [706782, 737675, 771216, 787881, 796203], "borderColor": "#3b82f6", "borderWidth": 2, "pointRadius": 4, "tension": 0.2}, {"label": "Utah", "data": [253406, 273507, 286446, 290791, 295152], "borderColor": "#f59e0b", "borderWidth": 2, "pointRadius": 4, "tension": 0.2}, {"label": "Davis", "data": [133033, 135416, 138795, 144110, 144747], "borderColor": "#22c55e", "borderWidth": 2, "pointRadius": 4, "tension": 0.2}, {"label": "Weber", "data": [107658, 112826, 116531, 120101, 121786], "borderColor": "#ef4444", "borderWidth": 2, "pointRadius": 4, "tension": 0.2}, {"label": "Washington", "data": [70585, 76159, 79903, 83440, 86508], "borderColor": "#8b5cf6", "borderWidth": 2, "pointRadius": 4, "tension": 0.2}]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#64748b', callback: v => (v/1000).toFixed(0) + 'K' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Employees', color: '#94a3b8' } }
+    }
+  }
+});
+
+// Validation bar chart
+const valLabels = ["Corridor A", "Corridor B", "Corridor B+", "Expansion", "Expansion"];
+const valAssumed = [8.000000000000007, 5.000000000000004, 4.0000000000000036, 10.000000000000009, 6.000000000000005];
+const valQCEW = [8.570000000000011, 6.459999999999999, 6.459999999999999, 6.459999999999999, 8.570000000000011];
+
+new Chart(document.getElementById('validationChart'), {
+  type: 'bar',
+  data: {
+    labels: valLabels,
+    datasets: [
+      { label: 'TAM Assumed Growth %', data: valAssumed, backgroundColor: '#475569', borderRadius: 4 },
+      { label: 'QCEW-Derived Growth %', data: valQCEW, backgroundColor: '#4ade80', borderRadius: 4 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } },
+      y: { ticks: { color: '#64748b', callback: v => v + '%' }, grid: { color: '#1e293b' }, title: { display: true, text: 'Growth 2023→2026', color: '#94a3b8' } }
+    }
+  }
+});
+</script>
+
+<div class="container" style="padding-bottom:3rem;">
+  <div class="insight">
+    <strong>Methodology:</strong> Growth rates derived from BLS QCEW annual average employment data.
+    Blended rate = 60% recent (2023→2024) + 40% long-term (2020→2023 CAGR), compounded 3 years to 2026.
+    This approach smooths post-COVID recovery spikes while capturing the current trend.
+    Citation: "LODES 2023 baseline, growth-adjusted using BLS QCEW county employment change, blended projection to 2026."
+  </div>
+  <p style="color:#64748b; font-size:0.75rem; margin-top:1rem;">
+    Source: BLS Quarterly Census of Employment & Wages (2020-2024) | US Census LODES 8.4 (2023) | rydlnk LLC
+  </p>
+</div>
+
+</body>
+</html>

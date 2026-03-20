@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis 2.1: TAM by Corridor | rydlnk</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 2rem; border-bottom: 2px solid #22c55e; }
+  .header h1 { font-size: 1.8rem; color: #4ade80; }
+  .header .subtitle { color: #94a3b8; margin-top: 0.25rem; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .kpi { background: #1e293b; border-radius: 12px; padding: 1.25rem; border: 1px solid #334155; }
+  .kpi .value { font-size: 1.8rem; font-weight: 700; color: #4ade80; }
+  .kpi .label { font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem; }
+  .kpi .detail { font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+  .chart-box { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; }
+  .chart-box.full { grid-column: 1 / -1; }
+  .chart-box h3 { color: #f1f5f9; margin-bottom: 1rem; font-size: 1.1rem; }
+  .chart-box canvas { max-height: 400px; }
+  .section { margin-top: 2rem; }
+  .section h2 { color: #f1f5f9; font-size: 1.3rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+  .insight { background: #1e3a5f; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .insight strong { color: #60a5fa; }
+  .corridor-card { background: #1e293b; border-radius: 12px; padding: 1.5rem; border-left: 4px solid; margin-bottom: 1.5rem; }
+  .corridor-card h3 { margin-bottom: 0.5rem; }
+  .funnel { display: flex; flex-direction: column; gap: 0.4rem; margin: 1rem 0; }
+  .funnel-step { display: flex; align-items: center; gap: 0.75rem; }
+  .funnel-bar { height: 28px; border-radius: 4px; display: flex; align-items: center; padding: 0 0.75rem; font-size: 0.8rem; font-weight: 600; color: white; min-width: 60px; transition: width 0.3s; }
+  .funnel-label { font-size: 0.8rem; color: #94a3b8; min-width: 120px; text-align: right; }
+  .funnel-value { font-size: 0.8rem; color: #cbd5e1; min-width: 80px; }
+  .scenario-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-top: 1rem; }
+  .scenario { background: #0f172a; border-radius: 8px; padding: 1rem; text-align: center; }
+  .scenario .pct { font-size: 0.75rem; color: #64748b; }
+  .scenario .riders { font-size: 1.3rem; font-weight: 700; }
+  .scenario .rev { font-size: 0.85rem; color: #4ade80; margin-top: 0.25rem; }
+  .scenario .label { font-size: 0.7rem; color: #94a3b8; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  th { background: #334155; color: #cbd5e1; padding: 0.5rem; text-align: right; }
+  th:first-child { text-align: left; }
+  td { padding: 0.5rem; border-bottom: 1px solid #1e293b; text-align: right; }
+  td:first-child { text-align: left; }
+  .note { font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; }
+  @media (max-width: 768px) { .chart-row, .scenario-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <h1>Analysis 2.1: Total Addressable Market (TAM)</h1>
+    <div class="subtitle">LODES 2023 funnel analysis | 5 corridors | 3 conversion scenarios | Revenue projections</div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="value">53,703</div>
+    <div class="label">Total TAM (all corridors)</div>
+    <div class="detail">Drive-alone commuters who could switch</div>
+  </div>
+  <div class="kpi">
+    <div class="value">23,058</div>
+    <div class="label">Launch TAM (A + B)</div>
+    <div class="detail">Corridor A + B drive-alone commuters</div>
+  </div>
+  <div class="kpi">
+    <div class="value">691/day</div>
+    <div class="label">Launch Riders (3% conv)</div>
+    <div class="detail">Moderate scenario, Corridors A + B</div>
+  </div>
+  <div class="kpi">
+    <div class="value">$374,920/yr</div>
+    <div class="label">Platform Revenue (3%)</div>
+    <div class="detail">25% of gross, launch corridors, moderate</div>
+  </div>
+</div>
+
+<div class="insight">
+  <strong>Market Sizing Summary:</strong> 53,703 drive-alone commuters across 5 corridors represent
+  rydlnk's total addressable market. At just 3% conversion, the two launch corridors alone generate
+  691 daily riders and $374,920/yr in platform revenue.
+  The 25% platform fee model means drivers earn 3x what rydlnk takes — a key retention advantage.
+</div>
+
+<div class="corridor-card" style="border-color: #3b82f6;">
+  <h3 style="color: #3b82f6;">Corridor A: Eagle Mtn/Saratoga → Lehi</h3>
+  <p class="note">Tech workers, higher income, smartphone-native | 14 mi, 25 min | $7.00/ride</p>
+
+  <div class="funnel">
+    <div class="funnel-step">
+      <div class="funnel-label">LODES 2023</div>
+      <div class="funnel-bar" style="width: 93%; background: #3b82f688;">5,404</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">2026 est (108% growth)</div>
+      <div class="funnel-bar" style="width: 100%; background: #3b82f699;">5,836</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Non-WFH</div>
+      <div class="funnel-bar" style="width: 97%; background: #3b82f6aa;">5,632</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Drive alone (TAM)</div>
+      <div class="funnel-bar" style="width: 76%; background: #3b82f6;">4,444</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Already carpool</div>
+      <div class="funnel-bar" style="width: 7%; background: #64748b;">400</div>
+      <div class="funnel-value" style="font-size:0.7rem; color:#94a3b8;">(potential drivers/early adopters)</div>
+    </div>
+  </div>
+
+  <div class="scenario-grid">
+    <div class="scenario">
+      <div class="pct">Conservative (1%)</div>
+      <div class="riders" style="color: #3b82f6;">44</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$3,388/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Moderate (3%)</div>
+      <div class="riders" style="color: #3b82f6;">133</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$10,241/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Optimistic (5%)</div>
+      <div class="riders" style="color: #3b82f6;">222</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$17,094/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Aggressive (8%)</div>
+      <div class="riders" style="color: #3b82f6;">356</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$27,412/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+  </div>
+</div>
+
+<div class="corridor-card" style="border-color: #f59e0b;">
+  <h3 style="color: #f59e0b;">Corridor B: West Valley City → SLC</h3>
+  <p class="note">42.5% Latino, service workers, price-sensitive, bilingual need | 11 mi, 17 min | $3.50/ride</p>
+
+  <div class="funnel">
+    <div class="funnel-step">
+      <div class="funnel-label">LODES 2023</div>
+      <div class="funnel-bar" style="width: 95%; background: #f59e0b88;">21,776</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">2026 est (105% growth)</div>
+      <div class="funnel-bar" style="width: 100%; background: #f59e0b99;">22,865</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Non-WFH</div>
+      <div class="funnel-bar" style="width: 96%; background: #f59e0baa;">21,950</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Drive alone (TAM)</div>
+      <div class="funnel-bar" style="width: 81%; background: #f59e0b;">18,614</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Already carpool</div>
+      <div class="funnel-bar" style="width: 10%; background: #64748b;">2,217</div>
+      <div class="funnel-value" style="font-size:0.7rem; color:#94a3b8;">(potential drivers/early adopters)</div>
+    </div>
+  </div>
+
+  <div class="scenario-grid">
+    <div class="scenario">
+      <div class="pct">Conservative (1%)</div>
+      <div class="riders" style="color: #f59e0b;">186</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$7,161/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Moderate (3%)</div>
+      <div class="riders" style="color: #f59e0b;">558</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$21,483/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Optimistic (5%)</div>
+      <div class="riders" style="color: #f59e0b;">931</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$35,844/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Aggressive (8%)</div>
+      <div class="riders" style="color: #f59e0b;">1,489</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$57,326/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+  </div>
+</div>
+
+<div class="corridor-card" style="border-color: #fb923c;">
+  <h3 style="color: #fb923c;">Corridor B+: Kearns/Taylorsville → SLC</h3>
+  <p class="note">Adjacent to Corridor B, similar demographics, zero transit (Kearns) | 12 mi, 20 min | $3.50/ride</p>
+
+  <div class="funnel">
+    <div class="funnel-step">
+      <div class="funnel-label">LODES 2023</div>
+      <div class="funnel-bar" style="width: 96%; background: #fb923c88;">14,574</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">2026 est (104% growth)</div>
+      <div class="funnel-bar" style="width: 100%; background: #fb923c99;">15,157</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Non-WFH</div>
+      <div class="funnel-bar" style="width: 97%; background: #fb923caa;">14,627</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Drive alone (TAM)</div>
+      <div class="funnel-bar" style="width: 76%; background: #fb923c;">11,541</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Already carpool</div>
+      <div class="funnel-bar" style="width: 7%; background: #64748b;">1,039</div>
+      <div class="funnel-value" style="font-size:0.7rem; color:#94a3b8;">(potential drivers/early adopters)</div>
+    </div>
+  </div>
+
+  <div class="scenario-grid">
+    <div class="scenario">
+      <div class="pct">Conservative (1%)</div>
+      <div class="riders" style="color: #fb923c;">115</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$4,428/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Moderate (3%)</div>
+      <div class="riders" style="color: #fb923c;">346</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$13,321/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Optimistic (5%)</div>
+      <div class="riders" style="color: #fb923c;">577</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$22,214/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Aggressive (8%)</div>
+      <div class="riders" style="color: #fb923c;">923</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$35,536/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+  </div>
+</div>
+
+<div class="corridor-card" style="border-color: #8b5cf6;">
+  <h3 style="color: #8b5cf6;">Expansion: Herriman/Riverton → SLC</h3>
+  <p class="note">Young families, rapid growth, 0.2% transit coverage | 22 mi, 30 min | $6.00/ride</p>
+
+  <div class="funnel">
+    <div class="funnel-step">
+      <div class="funnel-label">LODES 2023</div>
+      <div class="funnel-bar" style="width: 91%; background: #8b5cf688;">10,425</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">2026 est (110% growth)</div>
+      <div class="funnel-bar" style="width: 100%; background: #8b5cf699;">11,468</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Non-WFH</div>
+      <div class="funnel-bar" style="width: 97%; background: #8b5cf6aa;">11,067</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Drive alone (TAM)</div>
+      <div class="funnel-bar" style="width: 76%; background: #8b5cf6;">8,732</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Already carpool</div>
+      <div class="funnel-bar" style="width: 7%; background: #64748b;">786</div>
+      <div class="funnel-value" style="font-size:0.7rem; color:#94a3b8;">(potential drivers/early adopters)</div>
+    </div>
+  </div>
+
+  <div class="scenario-grid">
+    <div class="scenario">
+      <div class="pct">Conservative (1%)</div>
+      <div class="riders" style="color: #8b5cf6;">87</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$5,742/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Moderate (3%)</div>
+      <div class="riders" style="color: #8b5cf6;">262</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$17,292/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Optimistic (5%)</div>
+      <div class="riders" style="color: #8b5cf6;">437</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$28,842/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Aggressive (8%)</div>
+      <div class="riders" style="color: #8b5cf6;">699</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$46,134/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+  </div>
+</div>
+
+<div class="corridor-card" style="border-color: #22c55e;">
+  <h3 style="color: #22c55e;">Expansion: Orem ↔ Provo</h3>
+  <p class="note">BYU/UVU student corridor, high density, BRT exists (830X) | 7 mi, 15 min | $4.00/ride</p>
+
+  <div class="funnel">
+    <div class="funnel-step">
+      <div class="funnel-label">LODES 2023</div>
+      <div class="funnel-bar" style="width: 94%; background: #22c55e88;">14,010</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">2026 est (106% growth)</div>
+      <div class="funnel-bar" style="width: 100%; background: #22c55e99;">14,851</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Non-WFH</div>
+      <div class="funnel-bar" style="width: 90%; background: #22c55eaa;">13,366</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Drive alone (TAM)</div>
+      <div class="funnel-bar" style="width: 70%; background: #22c55e;">10,372</div>
+    </div>
+    <div class="funnel-step">
+      <div class="funnel-label">Already carpool</div>
+      <div class="funnel-bar" style="width: 9%; background: #64748b;">1,283</div>
+      <div class="funnel-value" style="font-size:0.7rem; color:#94a3b8;">(potential drivers/early adopters)</div>
+    </div>
+  </div>
+
+  <div class="scenario-grid">
+    <div class="scenario">
+      <div class="pct">Conservative (1%)</div>
+      <div class="riders" style="color: #22c55e;">104</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$4,576/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Moderate (3%)</div>
+      <div class="riders" style="color: #22c55e;">311</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$13,684/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Optimistic (5%)</div>
+      <div class="riders" style="color: #22c55e;">519</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$22,836/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+    <div class="scenario">
+      <div class="pct">Aggressive (8%)</div>
+      <div class="riders" style="color: #22c55e;">830</div>
+      <div class="label">riders/day</div>
+      <div class="rev">$36,520/mo</div>
+      <div class="label">platform (25%)</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Combined Revenue Projections</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Corridor</th>
+        <th>TAM</th>
+        <th>Price</th>
+        <th>1% riders</th>
+        <th>1% rev/yr</th>
+        <th>3% riders</th>
+        <th>3% rev/yr</th>
+        <th>5% riders</th>
+        <th>5% rev/yr</th>
+        <th>8% riders</th>
+        <th>8% rev/yr</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Corridor A</strong></td>
+        <td>4,444</td>
+        <td>$7.00</td>
+        <td>44</td>
+        <td>$40,040</td>
+        <td>133</td>
+        <td>$121,030</td>
+        <td>222</td>
+        <td>$202,020</td>
+        <td>356</td>
+        <td>$323,960</td>
+      </tr>
+      <tr>
+        <td><strong>Corridor B</strong></td>
+        <td>18,614</td>
+        <td>$3.50</td>
+        <td>186</td>
+        <td>$84,630</td>
+        <td>558</td>
+        <td>$253,890</td>
+        <td>931</td>
+        <td>$423,605</td>
+        <td>1,489</td>
+        <td>$677,495</td>
+      </tr>
+      <tr>
+        <td><strong>Corridor B+</strong></td>
+        <td>11,541</td>
+        <td>$3.50</td>
+        <td>115</td>
+        <td>$52,325</td>
+        <td>346</td>
+        <td>$157,430</td>
+        <td>577</td>
+        <td>$262,535</td>
+        <td>923</td>
+        <td>$419,965</td>
+      </tr>
+      <tr>
+        <td><strong>Expansion</strong></td>
+        <td>8,732</td>
+        <td>$6.00</td>
+        <td>87</td>
+        <td>$67,860</td>
+        <td>262</td>
+        <td>$204,360</td>
+        <td>437</td>
+        <td>$340,860</td>
+        <td>699</td>
+        <td>$545,220</td>
+      </tr>
+      <tr>
+        <td><strong>Orem-Provo</strong></td>
+        <td>10,372</td>
+        <td>$4.00</td>
+        <td>104</td>
+        <td>$54,080</td>
+        <td>311</td>
+        <td>$161,720</td>
+        <td>519</td>
+        <td>$269,880</td>
+        <td>830</td>
+        <td>$431,600</td>
+      </tr>
+      <tr style='border-top:2px solid #64748b; font-weight:700;'><td>TOTAL</td><td>53,703</td><td>--</td><td>536</td><td>$298,935</td><td>1,610</td><td>$898,430</td><td>2,686</td><td>$1,498,900</td><td>4,297</td><td>$2,398,240</td></tr>
+      <tr style='color:#4ade80;'><td>Launch (A+B)</td><td>23,058</td><td>--</td><td>230</td><td>$124,670</td><td>691</td><td>$374,920</td><td>1,153</td><td>$625,625</td><td>1,845</td><td>$1,001,455</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Charts -->
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>TAM by Corridor</h3>
+    <canvas id="tamChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>Platform Revenue at 3% Conversion (annual)</h3>
+    <canvas id="revChart"></canvas>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box full">
+    <h3>Conversion Sensitivity — Daily Riders by Corridor</h3>
+    <canvas id="sensitivityChart"></canvas>
+  </div>
+</div>
+
+</div>
+
+<script>
+const corridorNames = ["Corridor A", "Corridor B", "Corridor B+", "Expansion", "Orem-Provo"];
+const corridorColors = ["#3b82f6", "#f59e0b", "#fb923c", "#8b5cf6", "#22c55e"];
+const tamValues = [4444, 18614, 11541, 8732, 10372];
+const revValues = [121030, 253890, 157430, 204360, 161720];
+
+new Chart(document.getElementById('tamChart'), {
+  type: 'bar',
+  data: {
+    labels: corridorNames,
+    datasets: [{
+      label: 'Drive-Alone Commuters (TAM)',
+      data: tamValues,
+      backgroundColor: corridorColors,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { ticks: { color: '#64748b', callback: v => v.toLocaleString() }, grid: { color: '#1e293b' } },
+      x: { ticks: { color: '#cbd5e1' }, grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('revChart'), {
+  type: 'bar',
+  data: {
+    labels: corridorNames,
+    datasets: [{
+      label: 'Platform Revenue ($/yr)',
+      data: revValues,
+      backgroundColor: corridorColors,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { ticks: { color: '#64748b', callback: v => '$' + v.toLocaleString() }, grid: { color: '#1e293b' } },
+      x: { ticks: { color: '#cbd5e1' }, grid: { display: false } }
+    }
+  }
+});
+
+// Sensitivity: grouped bar for each conversion rate
+const convLabels = ['1%', '3%', '5%', '8%'];
+const sensDatasets = [{"label": "Corridor A", "data": [44, 133, 222, 356], "backgroundColor": "#3b82f6", "borderRadius": 4}, {"label": "Corridor B", "data": [186, 558, 931, 1489], "backgroundColor": "#f59e0b", "borderRadius": 4}, {"label": "Corridor B+", "data": [115, 346, 577, 923], "backgroundColor": "#fb923c", "borderRadius": 4}, {"label": "Expansion", "data": [87, 262, 437, 699], "backgroundColor": "#8b5cf6", "borderRadius": 4}, {"label": "Orem-Provo", "data": [104, 311, 519, 830], "backgroundColor": "#22c55e", "borderRadius": 4}];
+
+new Chart(document.getElementById('sensitivityChart'), {
+  type: 'bar',
+  data: { labels: convLabels, datasets: sensDatasets },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      y: { title: { display: true, text: 'Daily Riders', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      x: { title: { display: true, text: 'Conversion Rate', color: '#94a3b8' }, ticks: { color: '#cbd5e1' }, grid: { display: false } }
+    }
+  }
+});
+</script>
+
+<div class="container" style="padding-bottom:3rem;">
+  <div class="insight">
+    <strong>Analysis 2.1 Key Assumptions & Caveats:</strong><br>
+    - LODES counts jobs, not unique workers (dual-job holders counted twice) — TAM may be ~5% inflated<br>
+    - Growth adjustments are estimates from Utah DWS QCEW trends, not census projections<br>
+    - "Already carpool" workers are potential early adopters/drivers, not excluded from TAM<br>
+    - Price per ride is preliminary — Analysis 2.3 will do full pricing sensitivity<br>
+    - 25% platform fee is the rydlnk business model (drivers keep 75%, no surge pricing)<br>
+    - Revenue assumes 260 working days/year, 2 trips/day per rider
+  </div>
+  <p style="color:#64748b; font-size:0.75rem; margin-top:1rem;">
+    Source: LODES 8.4 (2023), ACS S0801 (2023), Utah DWS QCEW | rydlnk LLC
+  </p>
+</div>
+
+</body>
+</html>

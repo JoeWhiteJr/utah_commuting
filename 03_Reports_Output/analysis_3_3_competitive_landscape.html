@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis 3.3: Competitive Landscape | rydlnk</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 2rem; border-bottom: 2px solid #ec4899; }
+  .header h1 { font-size: 1.8rem; color: #f472b6; }
+  .header .subtitle { color: #94a3b8; margin-top: 0.25rem; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+  .chart-box { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; }
+  .chart-box.full { grid-column: 1 / -1; }
+  .chart-box h3 { color: #f1f5f9; margin-bottom: 1rem; font-size: 1.05rem; }
+  .section { margin-top: 2rem; }
+  .section h2 { color: #f1f5f9; font-size: 1.3rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+  .insight { background: #1e3a5f; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .insight strong { color: #60a5fa; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  th { background: #334155; color: #cbd5e1; padding: 0.6rem 0.5rem; text-align: center; }
+  th:first-child { text-align: left; }
+  td { padding: 0.5rem 0.5rem; border-bottom: 1px solid #1e293b; text-align: center; }
+  td:first-child { text-align: left; font-weight: 600; }
+  .check { color: #4ade80; font-weight: 700; }
+  .cross { color: #ef4444; }
+  .partial { color: #fbbf24; }
+  .highlight-row { background: #1e3a5f; }
+  .price-tag { font-size: 1.1rem; font-weight: 700; }
+  .corridor-section { margin-top: 2rem; }
+  .corridor-section h3 { color: #f1f5f9; font-size: 1.15rem; margin-bottom: 1rem; }
+  @media (max-width: 768px) { .chart-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <h1>Analysis 3.3: Competitive Landscape</h1>
+    <div class="subtitle">rydlnk vs UTA, Uber/Lyft, driving alone, and informal carpools</div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="insight">
+  <strong>Positioning:</strong> rydlnk isn't competing with UTA or Uber — it's filling the gap between them.
+  UTA is cheap but slow and limited; Uber is fast but expensive; driving alone is flexible but costly.
+  rydlnk offers Uber-like convenience at near-transit pricing, with bilingual support that neither provides.
+  In Corridor B, rydlnk <em>formalizes</em> the informal carpool networks that 10.1% of WVC commuters already use.
+</div>
+
+<div class="corridor-section">
+  <h3>Corridor A: Eagle Mtn → Lehi (14 mi, 25 min)</h3>
+  <div class="chart-row">
+    <div class="chart-box">
+      <h3>Monthly Commute Cost Comparison</h3>
+      <canvas id="costChart1"></canvas>
+    </div>
+    <div class="chart-box">
+      <table>
+        <thead>
+          <tr><th style="text-align:left">Option</th><th>1-Way</th><th>Monthly</th><th>Time</th><th>Frequency</th><th>Bilingual</th></tr>
+        </thead>
+        <tbody>
+          <tr class="">
+            <td style="color:#64748b">Drive Alone</td>
+            <td class="price-tag" style="color:#64748b">$7.00</td>
+            <td>$154</td>
+            <td>25 min</td>
+            <td>On demand</td>
+            <td>N/A</td>
+          </tr>
+          <tr class="">
+            <td style="color:#ef4444">UTA Route 806</td>
+            <td class="price-tag" style="color:#ef4444">$2.50</td>
+            <td>$84</td>
+            <td>50-70 min</td>
+            <td>30 min peak only</td>
+            <td>Limited</td>
+          </tr>
+          <tr class="">
+            <td style="color:#a855f7">Uber/Lyft</td>
+            <td class="price-tag" style="color:#a855f7">$22.00</td>
+            <td>$968</td>
+            <td>25-35 min</td>
+            <td>On demand</td>
+            <td><span class="cross">No</span></td>
+          </tr>
+          <tr class="highlight-row">
+            <td style="color:#3b82f6">rydlnk</td>
+            <td class="price-tag" style="color:#3b82f6">$7.00</td>
+            <td>$308</td>
+            <td>25-35 min</td>
+            <td>Scheduled (AM/PM)</td>
+            <td><span class="check">Yes</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="corridor-section">
+  <h3>Corridor B: WVC → SLC (11 mi, 17 min)</h3>
+  <div class="chart-row">
+    <div class="chart-box">
+      <h3>Monthly Commute Cost Comparison</h3>
+      <canvas id="costChart2"></canvas>
+    </div>
+    <div class="chart-box">
+      <table>
+        <thead>
+          <tr><th style="text-align:left">Option</th><th>1-Way</th><th>Monthly</th><th>Time</th><th>Frequency</th><th>Bilingual</th></tr>
+        </thead>
+        <tbody>
+          <tr class="">
+            <td style="color:#64748b">Drive Alone</td>
+            <td class="price-tag" style="color:#64748b">$5.50</td>
+            <td>$121</td>
+            <td>17 min</td>
+            <td>On demand</td>
+            <td>N/A</td>
+          </tr>
+          <tr class="">
+            <td style="color:#22c55e">UTA Green Line TRAX</td>
+            <td class="price-tag" style="color:#22c55e">$2.50</td>
+            <td>$84</td>
+            <td>35-45 min</td>
+            <td>15 min</td>
+            <td>Limited</td>
+          </tr>
+          <tr class="">
+            <td style="color:#22c55e">UTA Bus (35, 217, etc.)</td>
+            <td class="price-tag" style="color:#22c55e">$2.50</td>
+            <td>$84</td>
+            <td>40-60 min</td>
+            <td>15-30 min</td>
+            <td>Limited</td>
+          </tr>
+          <tr class="">
+            <td style="color:#a855f7">Uber/Lyft</td>
+            <td class="price-tag" style="color:#a855f7">$16.00</td>
+            <td>$704</td>
+            <td>17-25 min</td>
+            <td>On demand</td>
+            <td><span class="cross">No</span></td>
+          </tr>
+          <tr class="">
+            <td style="color:#fb923c">Informal Carpool</td>
+            <td class="price-tag" style="color:#fb923c">$3.00</td>
+            <td>$132</td>
+            <td>17-25 min</td>
+            <td>Varies</td>
+            <td><span class="check">Yes</span></td>
+          </tr>
+          <tr class="highlight-row">
+            <td style="color:#f59e0b">rydlnk</td>
+            <td class="price-tag" style="color:#f59e0b">$3.50</td>
+            <td>$154</td>
+            <td>17-25 min</td>
+            <td>Scheduled (AM/PM)</td>
+            <td><span class="check">Yes</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Feature Comparison Matrix</h2>
+  <table>
+    <thead>
+      <tr><th style="text-align:left">Feature</th><th>rydlnk</th><th>Uber/Lyft</th><th>UTA</th><th>Drive Alone</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="text-align:left">No surge pricing</td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="check">&#10003;</span></td>
+      </tr>
+      <tr>
+        <td style="text-align:left">Bilingual (EN/ES)</td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+      </tr>
+      <tr>
+        <td style="text-align:left">Schedule-optimized matching</td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+      </tr>
+      <tr>
+        <td style="text-align:left">Door-to-door</td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+        <td><span class="check">&#10003;</span></td>
+      </tr>
+      <tr>
+        <td style="text-align:left">Driver keeps 75%+</td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+        <td><span class="check">&#10003;</span></td>
+      </tr>
+      <tr>
+        <td style="text-align:left">Insurance included</td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="check">&#10003;</span></td>
+      </tr>
+      <tr>
+        <td style="text-align:left">Peak hour service</td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="partial">Partial</span></td>
+        <td><span class="check">&#10003;</span></td>
+      </tr>
+      <tr>
+        <td style="text-align:left">< $5/ride commute</td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="partial">Partial</span></td>
+      </tr>
+      <tr>
+        <td style="text-align:left">No car needed</td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+      </tr>
+      <tr>
+        <td style="text-align:left">Community-based drivers</td>
+        <td><span class="check">&#10003;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+        <td><span class="cross">&#10007;</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+
+<script>
+
+new Chart(document.getElementById('costChart1'), {
+  type: 'bar',
+  data: {
+    labels: ["Drive Alone", "UTA Route 806", "Uber/Lyft", "rydlnk"],
+    datasets: [{ data: [154.0, 83.75, 968.0, 308.0], backgroundColor: ["#64748b", "#ef4444", "#a855f7", "#3b82f6"], borderRadius: 6 }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => '$' + ctx.parsed.y + '/month (22 days, round trip)' } }
+    },
+    scales: {
+      y: { title: { display: true, text: 'Monthly Cost ($)', color: '#94a3b8' }, ticks: { color: '#64748b', callback: v => '$' + v }, grid: { color: '#1e293b' } },
+      x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('costChart2'), {
+  type: 'bar',
+  data: {
+    labels: ["Drive Alone", "UTA Green Line TRAX", "UTA Bus (35, 217, etc.)", "Uber/Lyft", "Informal Carpool", "rydlnk"],
+    datasets: [{ data: [121.0, 83.75, 83.75, 704.0, 132.0, 154.0], backgroundColor: ["#64748b", "#22c55e", "#22c55e", "#a855f7", "#fb923c", "#f59e0b"], borderRadius: 6 }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => '$' + ctx.parsed.y + '/month (22 days, round trip)' } }
+    },
+    scales: {
+      y: { title: { display: true, text: 'Monthly Cost ($)', color: '#94a3b8' }, ticks: { color: '#64748b', callback: v => '$' + v }, grid: { color: '#1e293b' } },
+      x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } }
+    }
+  }
+});
+
+</script>
+
+<div class="container" style="padding-bottom:3rem;">
+  <div class="insight">
+    <strong>Competitive Moat:</strong><br>
+    - <strong>vs Uber/Lyft:</strong> 68-78% cheaper per ride. No surge. Bilingual. Drivers keep 75% vs Uber's ~50%.<br>
+    - <strong>vs UTA:</strong> Door-to-door (no station walk), 2x faster, available in transit deserts where UTA doesn't operate.<br>
+    - <strong>vs Driving Alone:</strong> Comparable or lower cost when including gas + parking + wear. Social/environmental benefit.<br>
+    - <strong>vs Informal Carpools:</strong> Same price, but insured, scheduled, and tech-enabled. Formalizes what's already happening.<br>
+    - <strong>Unique advantage:</strong> Only bilingual (EN/ES) rideshare option in Utah. Only schedule-optimized commute matching.
+  </div>
+  <p style="color:#64748b; font-size:0.75rem; margin-top:1rem;">
+    UTA fares from utarides.com (2025). Uber/Lyft estimates from published Utah base rates + per-mile/min. | rydlnk LLC
+  </p>
+</div>
+
+</body>
+</html>

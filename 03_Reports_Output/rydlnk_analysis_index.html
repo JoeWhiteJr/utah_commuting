@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rydlnk Data Analysis Suite — Complete Index</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+
+  .header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e293b 100%);
+    padding: 3rem 2rem;
+    text-align: center;
+    border-bottom: 3px solid #f59e0b;
+  }
+  .header .logo { font-size: 3rem; font-weight: 800; letter-spacing: -1px; }
+  .header .logo span:first-child { color: #60a5fa; }
+  .header .logo span:last-child { color: #f59e0b; }
+  .header .tagline { color: #94a3b8; font-size: 1.1rem; margin-top: 0.5rem; }
+  .header .stats { display: flex; justify-content: center; gap: 2rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .header .stat { text-align: center; }
+  .header .stat .num { font-size: 1.8rem; font-weight: 700; color: #fbbf24; }
+  .header .stat .lbl { font-size: 0.75rem; color: #94a3b8; }
+
+  .container { max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .phase { margin-bottom: 2.5rem; }
+  .phase-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1rem; padding-bottom: 0.5rem;
+    border-bottom: 2px solid #334155;
+  }
+  .phase-num {
+    font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+    padding: 0.25rem 0.75rem; border-radius: 9999px;
+  }
+  .phase-title { font-size: 1.3rem; font-weight: 600; color: #f1f5f9; }
+
+  .analysis-card {
+    background: #1e293b; border-radius: 12px; padding: 1.25rem 1.5rem;
+    margin-bottom: 0.75rem; border: 1px solid #334155;
+    display: grid; grid-template-columns: 50px 1fr auto; gap: 1rem; align-items: center;
+    text-decoration: none; color: inherit;
+    transition: border-color 0.2s, transform 0.1s;
+    cursor: pointer;
+  }
+  .analysis-card:hover { border-color: #60a5fa; transform: translateX(4px); }
+
+  .card-num { font-size: 1.4rem; font-weight: 800; text-align: center; }
+  .card-body h4 { font-size: 1rem; color: #f1f5f9; margin-bottom: 0.2rem; }
+  .card-body .desc { font-size: 0.8rem; color: #94a3b8; }
+  .card-body .finding { font-size: 0.8rem; color: #4ade80; margin-top: 0.35rem; font-weight: 500; }
+  .card-arrow { font-size: 1.2rem; color: #64748b; }
+  .card-badge {
+    display: inline-block; padding: 0.1rem 0.5rem; border-radius: 9999px;
+    font-size: 0.65rem; font-weight: 600; margin-left: 0.5rem; vertical-align: middle;
+  }
+
+  .summary-box {
+    background: #1e293b; border-radius: 16px; padding: 2rem;
+    border: 2px solid #334155; margin: 2rem 0;
+  }
+  .summary-box h2 { color: #fbbf24; font-size: 1.4rem; margin-bottom: 1rem; }
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .summary-item { }
+  .summary-item .label { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+  .summary-item .value { font-size: 1.5rem; font-weight: 700; color: #60a5fa; margin-top: 0.25rem; }
+  .summary-item .detail { font-size: 0.8rem; color: #94a3b8; margin-top: 0.15rem; }
+
+  .data-sources {
+    margin-top: 2rem; padding: 1.5rem; background: #1e293b;
+    border-radius: 12px; border: 1px solid #334155;
+  }
+  .data-sources h3 { color: #f1f5f9; margin-bottom: 0.75rem; }
+  .data-sources ul { list-style: none; font-size: 0.8rem; color: #94a3b8; }
+  .data-sources li { padding: 0.2rem 0; }
+  .data-sources li::before { content: ""; display: inline-block; width: 8px; height: 8px; background: #3b82f6; border-radius: 50%; margin-right: 0.5rem; }
+
+  .footer { text-align: center; padding: 2rem; color: #64748b; font-size: 0.75rem; }
+
+  @media (max-width: 768px) {
+    .summary-grid { grid-template-columns: 1fr; }
+    .analysis-card { grid-template-columns: 40px 1fr; }
+    .card-arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo"><span>ryd</span><span>lnk</span></div>
+  <div class="tagline">Utah Commuting Data Analysis Suite — Complete Results</div>
+  <div class="stats">
+    <div class="stat"><div class="num">14</div><div class="lbl">Analyses Completed</div></div>
+    <div class="stat"><div class="num">5</div><div class="lbl">Phases</div></div>
+    <div class="stat"><div class="num">1.6M</div><div class="lbl">Worker-Commutes Analyzed</div></div>
+    <div class="stat"><div class="num">102</div><div class="lbl">Cities Profiled</div></div>
+    <div class="stat"><div class="num">8</div><div class="lbl">Data Sources</div></div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- Executive Summary -->
+<div class="summary-box">
+  <h2>Executive Summary — Key Numbers for Investors</h2>
+  <div class="summary-grid">
+    <div class="summary-item">
+      <div class="label">Existing Rideshare Commuters (Utah Co)</div>
+      <div class="value">5,000-6,000</div>
+      <div class="detail">Already paying Uber/Lyft — easiest to convert</div>
+    </div>
+    <div class="summary-item">
+      <div class="label">Broader TAM (drive-alone, 5 corridors)</div>
+      <div class="value">53,703</div>
+      <div class="detail">Bottom-up from LODES Census data</div>
+    </div>
+    <div class="summary-item">
+      <div class="label">Break-Even</div>
+      <div class="value">15 riders</div>
+      <div class="detail">Covers $320/mo startup OpEx</div>
+    </div>
+    <div class="summary-item">
+      <div class="label">Avg Rider Price (shared)</div>
+      <div class="value">$11.85</div>
+      <div class="detail">Blended 30/60/10 solo/2-rider/3-rider</div>
+    </div>
+    <div class="summary-item">
+      <div class="label">Transit Coverage — Eagle Mtn</div>
+      <div class="value">0.1%</div>
+      <div class="detail">14 boardings/day vs 23,593 outbound commuters</div>
+    </div>
+    <div class="summary-item">
+      <div class="label">WVC → SLC Flow Rank</div>
+      <div class="value">#3 statewide</div>
+      <div class="detail">21,776 workers — largest inter-city corridor</div>
+    </div>
+    <div class="summary-item">
+      <div class="label">Zero-Vehicle HH Gap</div>
+      <div class="value">2.4x</div>
+      <div class="detail">High-Latino cities vs low-Latino (Cohen's d = 2.27)</div>
+    </div>
+    <div class="summary-item">
+      <div class="label">Price vs Uber (shared ride)</div>
+      <div class="value">47-67% cheaper</div>
+      <div class="detail">$7-10 shared vs $18-22 Uber solo</div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase 1 -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num" style="background:#3b82f620; color:#60a5fa;">Phase 1</span>
+    <span class="phase-title">Descriptive Statistics</span>
+  </div>
+
+  <a class="analysis-card" href="analysis_1_1_flow_concentration.html">
+    <div class="card-num" style="color:#3b82f6;">1.1</div>
+    <div class="card-body">
+      <h4>Flow Concentration — Gini / Lorenz / Pareto</h4>
+      <div class="desc">27,275 city pairs | Gini coefficient, Lorenz curve, Pareto analysis</div>
+      <div class="finding">Gini = 0.912 — just 1% of corridors carry 50% of workers. WVC→SLC is #3 statewide.</div>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="analysis-card" href="analysis_1_2_city_typology.html">
+    <div class="card-num" style="color:#3b82f6;">1.2</div>
+    <div class="card-body">
+      <h4>City Typology — K-Means Clustering</h4>
+      <div class="desc">102 cities | 6 variables | k=5 clusters | PCA visualization</div>
+      <div class="finding">Target cities split into Anglo Bedroom (Corridor A) and Balanced Suburbs (Corridor B) clusters.</div>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="analysis-card" href="analysis_1_3_transit_gap.html">
+    <div class="card-num" style="color:#3b82f6;">1.3</div>
+    <div class="card-body">
+      <h4>Transit Gap Identification</h4>
+      <div class="desc">102 cities vs 84 UTA routes | Coverage %, gap scoring</div>
+      <div class="finding">Eagle Mtn: 0.1% transit coverage. Kearns: literally zero routes. WVC: 17.3% coverage despite 14 routes.</div>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+</div>
+
+<!-- Phase 2 -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num" style="background:#22c55e20; color:#4ade80;">Phase 2</span>
+    <span class="phase-title">Market Sizing & Demand Estimation</span>
+  </div>
+
+  <a class="analysis-card" href="analysis_2_1_tam.html">
+    <div class="card-num" style="color:#22c55e;">2.1</div>
+    <div class="card-body">
+      <h4>Total Addressable Market (TAM) by Corridor</h4>
+      <div class="desc">5 corridors | LODES funnel | 4 conversion scenarios | Revenue projections</div>
+      <div class="finding">Launch TAM: 23,058. At 3% conversion: 691 riders/day, $374K/yr platform revenue.</div>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="analysis-card" href="analysis_2_2_hourly_demand.html">
+    <div class="card-num" style="color:#22c55e;">2.2</div>
+    <div class="card-body">
+      <h4>Hourly Demand Curves — Peak Commute Windows</h4>
+      <div class="desc">95 CCS stations | 5.5M+ hourly records | I-15, SR-201, MVC, Pioneer Crossing</div>
+      <div class="finding">AM peak: 7:00-8:00 | PM peak: 15:00-16:00 (earlier than expected). I-15 at Pt of Mtn: 1,528 veh/hr peak.</div>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="analysis-card" href="analysis_2_2b_pems_congestion.html">
+    <div class="card-num" style="color:#22c55e;">2.2b</div>
+    <div class="card-body">
+      <h4>Congestion Cost & Travel Time Reliability <span style="background:#ef444420; color:#f87171; font-size:0.65rem; padding:0.1rem 0.4rem; border-radius:4px; font-weight:600; margin-left:0.5rem;">NEW — PeMS</span></h4>
+      <div class="desc">UDOT PeMS detector data | I-15 N+S + SR-201 E+W | Jan-Feb 2026 weekdays | TTI + Delay</div>
+      <div class="finding">$36.8M/yr congestion cost. I-15 SB PM: +12.8 min avg, +27 min worst. SR-201 WB: TTI 1.6 on bad days. Return commute is 2-3x worse.</div>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="analysis-card" href="analysis_2_3_growth_projection.html">
+    <div class="card-num" style="color:#22c55e;">2.3</div>
+    <div class="card-body">
+      <h4>Growth Projection — QCEW Validation</h4>
+      <div class="desc">BLS QCEW API (real data) | 8 counties | 2020-2024 + 2026 projection</div>
+      <div class="finding">4 of 5 TAM growth assumptions are CONSERVATIVE. Utah Co: 8.6% growth, Salt Lake: 6.5%.</div>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="analysis-card" href="analysis_2_4_vehicle_ownership.html">
+    <div class="card-num" style="color:#22c55e;">2.4</div>
+    <div class="card-body">
+      <h4>Latino Market Vehicle Ownership</h4>
+      <div class="desc">Census B25044 | 86 cities | Zero-vehicle HH rates | Latino correlation</div>
+      <div class="finding">High-Latino cities: 2.4x zero-vehicle rate (d=2.27). WVC: 1,752 HH with no car.</div>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+</div>
+
+<!-- Phase 3 -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num" style="background:#f59e0b20; color:#fbbf24;">Phase 3</span>
+    <span class="phase-title">Corridor Scoring & Prioritization</span>
+  </div>
+
+  <a class="analysis-card" href="analysis_3_1_corridor_scorecard.html">
+    <div class="card-num" style="color:#f59e0b;">3.1</div>
+    <div class="card-body">
+      <h4>Multi-Criteria Corridor Scorecard + Sensitivity</h4>
+      <div class="desc">8 corridors | 8 variables | 5 weighting scenarios | Robustness testing</div>
+      <div class="finding">Corridor B (WVC→SLC) ranks #1 in ALL 5 scenarios. Corridor A ranks #3-5. Dual-launch validated.</div>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="analysis-card" href="analysis_3_3_competitive_landscape.html">
+    <div class="card-num" style="color:#f59e0b;">3.3</div>
+    <div class="card-body">
+      <h4>Competitive Landscape</h4>
+      <div class="desc">rydlnk vs UTA, Uber/Lyft, driving, informal carpools | Feature matrix</div>
+      <div class="finding">47-67% cheaper than Uber (shared rides). 2x faster than UTA. Only bilingual option. Waze Carpool (closest comp) shut down 2022.</div>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+</div>
+
+<!-- Phase 4 -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num" style="background:#a855f720; color:#c084fc;">Phase 4</span>
+    <span class="phase-title">Statistical Testing</span>
+  </div>
+
+  <a class="analysis-card" href="analysis_4_1_ttests.html">
+    <div class="card-num" style="color:#a855f7;">4.1</div>
+    <div class="card-body">
+      <h4>Corridor Comparison — t-tests & Bayesian Analysis</h4>
+      <div class="desc">10 target vs 92 non-target cities | Welch's t-test + BF10 | 8 DVs</div>
+      <div class="finding">Target cities export 3.3x more commuters (d=2.13, p<0.001). 4/8 variables significantly different.</div>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+
+  <a class="analysis-card" href="analysis_4_2_regression.html">
+    <div class="card-num" style="color:#a855f7;">4.2</div>
+    <div class="card-body">
+      <h4>Regression — Predictors of Commuter Outflow</h4>
+      <div class="desc">OLS regression | 102 cities | 8 predictors | R² = 0.886</div>
+      <div class="finding">Top predictors: population (beta=0.67), commute time (-0.24), transit routes (0.19). All targets have positive residuals.</div>
+    </div>
+    <div class="card-arrow">→</div>
+  </a>
+</div>
+
+<!-- Phase 5 -->
+<div class="phase">
+  <div class="phase-header">
+    <span class="phase-num" style="background:#22c55e20; color:#4ade80;">Phase 5</span>
+    <span class="phase-title">Pricing & Revenue Modeling</span>
+  </div>
+
+  <div class="analysis-card" style="cursor:default; border-color:#334155;">
+    <div class="card-num" style="color:#22c55e;">5.1<br>5.2</div>
+    <div class="card-body">
+      <h4>Financial Model & Market Sizing <span style="background:#22c55e20; color:#4ade80; font-size:0.65rem; padding:0.1rem 0.4rem; border-radius:4px; font-weight:600; margin-left:0.5rem;">UPDATED</span></h4>
+      <div class="desc">Formula-based pricing | Phased OpEx ($320→$4,400→$13,400) | Top-down TAM from Uber/Lyft FY2024 earnings | Capture scenarios</div>
+      <div class="finding">Break-even: 15 active riders ($320/mo). At 200 riders: $6,539/mo profit. Utah Co TAM: 5,000-6,000 existing rideshare commuters. Wasatch Front: 38K-50K.</div>
+      <div class="desc" style="margin-top:0.35rem;">Source: <code>financial-model.md</code> + <code>MARKET_SIZING.md</code> — supersedes earlier Monte Carlo analysis. See main report Section 4 for full details.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Data Sources -->
+<div class="data-sources">
+  <h3>Data Sources</h3>
+  <ul>
+    <li>US Census LODES 8.4 (2023) — Origin-Destination Employment Statistics, 1.619M worker-commutes</li>
+    <li>ACS S0801 (2023 5-year) — Commuting Characteristics (mode split, travel time, WFH)</li>
+    <li>Census B25044 (2023 5-year) — Vehicles Available per Household</li>
+    <li>BLS QCEW (2020-2024) — Quarterly Census of Employment & Wages, 8 Utah counties</li>
+    <li>UTA Routes & Ridership — 84 routes, average weekday boardings</li>
+    <li>UDOT AADT History (2024) — 4,574 road segments, annual average daily traffic</li>
+    <li>UDOT CCS Hourly Data (2025) — 95 continuous count stations, 5.5M+ hourly records</li>
+    <li>Salud America / RWJF — Latino transit research (2019)</li>
+  </ul>
+</div>
+
+</div>
+
+<div class="footer">
+  rydlnk LLC | rydlnk.com | Analysis completed March 2026<br>
+  Schedule-optimized bilingual ridesharing for Utah commuters
+</div>
+
+</body>
+</html>

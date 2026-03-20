@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analysis 1.1: Flow Concentration | rydlnk</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+  .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding: 2rem; border-bottom: 2px solid #3b82f6; }
+  .header h1 { font-size: 1.8rem; color: #60a5fa; }
+  .header .subtitle { color: #94a3b8; margin-top: 0.25rem; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .kpi { background: #1e293b; border-radius: 12px; padding: 1.25rem; border: 1px solid #334155; }
+  .kpi .value { font-size: 2rem; font-weight: 700; color: #60a5fa; }
+  .kpi .label { font-size: 0.85rem; color: #94a3b8; margin-top: 0.25rem; }
+  .kpi .detail { font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+  .chart-box { background: #1e293b; border-radius: 12px; padding: 1.5rem; border: 1px solid #334155; }
+  .chart-box.full { grid-column: 1 / -1; }
+  .chart-box h3 { color: #f1f5f9; margin-bottom: 1rem; font-size: 1.1rem; }
+  .chart-box canvas { max-height: 400px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { background: #334155; color: #cbd5e1; padding: 0.6rem 0.8rem; text-align: left; position: sticky; top: 0; }
+  td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #1e293b; }
+  tr:hover td { background: #1e293b; }
+  .highlight { background: #1e3a5f !important; }
+  .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; }
+  .badge-a { background: #3b82f620; color: #60a5fa; }
+  .badge-b { background: #f59e0b20; color: #fbbf24; }
+  .badge-self { background: #64748b20; color: #94a3b8; }
+  .insight { background: #1e3a5f; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .insight strong { color: #60a5fa; }
+  .section { margin-top: 2rem; }
+  .section h2 { color: #f1f5f9; font-size: 1.3rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+  @media (max-width: 768px) { .chart-row { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <h1>Analysis 1.1: Commuting Flow Concentration</h1>
+    <div class="subtitle">Utah LODES 2023 | 27,275 city pairs | 1,619,040 worker-commutes</div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- KPIs -->
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="value">0.912</div>
+    <div class="label">Gini Coefficient</div>
+    <div class="detail">1.0 = perfect concentration, 0.0 = uniform. Utah flows are extremely concentrated.</div>
+  </div>
+  <div class="kpi">
+    <div class="value">1.0%</div>
+    <div class="label">Corridors for 50% of Workers</div>
+    <div class="detail">262 of 27,275 corridors carry half of all commuters</div>
+  </div>
+  <div class="kpi">
+    <div class="value">5.1%</div>
+    <div class="label">Corridors for 80% of Workers</div>
+    <div class="detail">1,397 corridors — classic Pareto concentration</div>
+  </div>
+  <div class="kpi">
+    <div class="value">#3</div>
+    <div class="label">WVC → SLC Rank</div>
+    <div class="detail">21,776 workers — Corridor B</div>
+  </div>
+</div>
+
+<!-- Insight callout -->
+<div class="insight">
+  <strong>Key Finding:</strong> Utah's commuting flows exhibit extreme concentration (Gini 0.912).
+  Just 262 corridors (1.0% of all pairs) carry 50% of workers.
+  This validates a corridor-focused launch strategy — rydlnk doesn't need to cover the whole state, just the right corridors.
+</div>
+
+<!-- Charts Row 1: Lorenz + Pareto -->
+<div class="chart-row">
+  <div class="chart-box">
+    <h3>Lorenz Curve — Flow Inequality</h3>
+    <canvas id="lorenzChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <h3>Pareto Accumulation — Top 200 Corridors</h3>
+    <canvas id="paretoChart"></canvas>
+  </div>
+</div>
+
+<!-- Charts Row 2: Top corridors bar chart -->
+<div class="chart-row">
+  <div class="chart-box full">
+    <h3>Top 20 Inter-City Corridors (excludes self-contained)</h3>
+    <canvas id="topCorridorsChart"></canvas>
+  </div>
+</div>
+
+<!-- Corridor profiles -->
+<div class="section">
+  <h2>rydlnk Target Corridor Profiles</h2>
+  <div class="chart-row">
+    <div class="chart-box">
+      <h3>Corridor B: WVC → SLC — Demographics</h3>
+      <canvas id="wvcProfileChart"></canvas>
+      <div class="insight" style="margin-top:1rem">
+        <strong>13.1%</strong> earn &le;$1,250/mo ($15K/yr) — price-sensitive segment ideal for $2-4 rides.
+        <strong>27.0%</strong> are under 30 — smartphone-native, app-adoptable.
+      </div>
+    </div>
+    <div class="chart-box">
+      <h3>Corridor A: Eagle Mtn / Saratoga → Lehi</h3>
+      <canvas id="corrAProfileChart"></canvas>
+      <div class="insight" style="margin-top:1rem">
+        <strong>62.8%</strong> of Eagle Mtn→Lehi commuters earn &ge;$3,334/mo ($40K+) — can afford $6-10 rides.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full table -->
+<div class="section">
+  <h2>Top 30 Corridors — Full Detail</h2>
+  <div style="overflow-x:auto; max-height: 600px; overflow-y: auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Origin</th>
+          <th>Destination</th>
+          <th>Workers</th>
+          <th>% Total</th>
+          <th>&le;29</th>
+          <th>30-54</th>
+          <th>55+</th>
+          <th>Low $</th>
+          <th>Mid $</th>
+          <th>High $</th>
+          <th>Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="">
+          <td>1</td>
+          <td>Salt Lake City</td>
+          <td>Salt Lake City</td>
+          <td>48,678</td>
+          <td>3.01%</td>
+          <td>28.3%</td>
+          <td>52.6%</td>
+          <td>19.1%</td>
+          <td>16.2%</td>
+          <td>22.7%</td>
+          <td>61.2%</td>
+          <td><span class="badge badge-self">Self</span></td>
+        </tr>
+        <tr class="">
+          <td>2</td>
+          <td>St. George</td>
+          <td>St. George</td>
+          <td>28,023</td>
+          <td>1.73%</td>
+          <td>31.3%</td>
+          <td>48.1%</td>
+          <td>20.6%</td>
+          <td>24.6%</td>
+          <td>30.4%</td>
+          <td>45.0%</td>
+          <td><span class="badge badge-self">Self</span></td>
+        </tr>
+        <tr class="highlight">
+          <td>3</td>
+          <td>West Valley City</td>
+          <td>Salt Lake City</td>
+          <td>21,776</td>
+          <td>1.34%</td>
+          <td>27.0%</td>
+          <td>52.3%</td>
+          <td>20.7%</td>
+          <td>13.1%</td>
+          <td>27.9%</td>
+          <td>59.0%</td>
+          <td><span class="badge badge-b">Corridor B</span></td>
+        </tr>
+        <tr class="">
+          <td>4</td>
+          <td>West Jordan</td>
+          <td>Salt Lake City</td>
+          <td>16,166</td>
+          <td>1.00%</td>
+          <td>23.2%</td>
+          <td>57.2%</td>
+          <td>19.6%</td>
+          <td>12.4%</td>
+          <td>20.9%</td>
+          <td>66.7%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>5</td>
+          <td>Ogden</td>
+          <td>Ogden</td>
+          <td>14,656</td>
+          <td>0.91%</td>
+          <td>29.6%</td>
+          <td>51.7%</td>
+          <td>18.8%</td>
+          <td>15.6%</td>
+          <td>31.1%</td>
+          <td>53.3%</td>
+          <td><span class="badge badge-self">Self</span></td>
+        </tr>
+        <tr class="">
+          <td>6</td>
+          <td>Provo</td>
+          <td>Provo</td>
+          <td>12,978</td>
+          <td>0.80%</td>
+          <td>38.0%</td>
+          <td>43.0%</td>
+          <td>19.0%</td>
+          <td>28.6%</td>
+          <td>28.2%</td>
+          <td>43.2%</td>
+          <td><span class="badge badge-self">Self</span></td>
+        </tr>
+        <tr class="">
+          <td>7</td>
+          <td>Millcreek</td>
+          <td>Salt Lake City</td>
+          <td>12,150</td>
+          <td>0.75%</td>
+          <td>22.5%</td>
+          <td>55.9%</td>
+          <td>21.6%</td>
+          <td>14.4%</td>
+          <td>18.2%</td>
+          <td>67.4%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>8</td>
+          <td>Sandy</td>
+          <td>Salt Lake City</td>
+          <td>11,267</td>
+          <td>0.70%</td>
+          <td>20.1%</td>
+          <td>56.6%</td>
+          <td>23.3%</td>
+          <td>12.5%</td>
+          <td>17.9%</td>
+          <td>69.6%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>9</td>
+          <td>West Valley City</td>
+          <td>West Valley City</td>
+          <td>9,776</td>
+          <td>0.60%</td>
+          <td>27.8%</td>
+          <td>51.1%</td>
+          <td>21.0%</td>
+          <td>20.3%</td>
+          <td>30.6%</td>
+          <td>49.1%</td>
+          <td><span class="badge badge-self">Self</span></td>
+        </tr>
+        <tr class="">
+          <td>10</td>
+          <td>Orem</td>
+          <td>Orem</td>
+          <td>9,629</td>
+          <td>0.59%</td>
+          <td>37.7%</td>
+          <td>43.8%</td>
+          <td>18.5%</td>
+          <td>27.3%</td>
+          <td>32.7%</td>
+          <td>40.0%</td>
+          <td><span class="badge badge-self">Self</span></td>
+        </tr>
+        <tr class="">
+          <td>11</td>
+          <td>Taylorsville</td>
+          <td>Salt Lake City</td>
+          <td>9,030</td>
+          <td>0.56%</td>
+          <td>24.4%</td>
+          <td>54.0%</td>
+          <td>21.6%</td>
+          <td>13.0%</td>
+          <td>24.4%</td>
+          <td>62.5%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>12</td>
+          <td>South Jordan</td>
+          <td>Salt Lake City</td>
+          <td>8,914</td>
+          <td>0.55%</td>
+          <td>20.9%</td>
+          <td>58.5%</td>
+          <td>20.6%</td>
+          <td>13.9%</td>
+          <td>15.6%</td>
+          <td>70.6%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>13</td>
+          <td>Cedar City</td>
+          <td>Cedar City</td>
+          <td>8,772</td>
+          <td>0.54%</td>
+          <td>33.2%</td>
+          <td>48.8%</td>
+          <td>18.0%</td>
+          <td>25.4%</td>
+          <td>31.2%</td>
+          <td>43.4%</td>
+          <td><span class="badge badge-self">Self</span></td>
+        </tr>
+        <tr class="">
+          <td>14</td>
+          <td>Logan</td>
+          <td>Logan</td>
+          <td>8,739</td>
+          <td>0.54%</td>
+          <td>43.1%</td>
+          <td>43.1%</td>
+          <td>13.8%</td>
+          <td>22.5%</td>
+          <td>32.9%</td>
+          <td>44.6%</td>
+          <td><span class="badge badge-self">Self</span></td>
+        </tr>
+        <tr class="">
+          <td>15</td>
+          <td>Murray</td>
+          <td>Salt Lake City</td>
+          <td>7,984</td>
+          <td>0.49%</td>
+          <td>23.7%</td>
+          <td>54.1%</td>
+          <td>22.2%</td>
+          <td>13.4%</td>
+          <td>20.9%</td>
+          <td>65.7%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>16</td>
+          <td>Orem</td>
+          <td>Provo</td>
+          <td>7,661</td>
+          <td>0.47%</td>
+          <td>33.6%</td>
+          <td>45.7%</td>
+          <td>20.7%</td>
+          <td>20.5%</td>
+          <td>27.9%</td>
+          <td>51.6%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>17</td>
+          <td>Lehi</td>
+          <td>Lehi</td>
+          <td>7,648</td>
+          <td>0.47%</td>
+          <td>32.4%</td>
+          <td>55.6%</td>
+          <td>12.0%</td>
+          <td>24.3%</td>
+          <td>20.4%</td>
+          <td>55.3%</td>
+          <td><span class="badge badge-self">Self</span></td>
+        </tr>
+        <tr class="">
+          <td>18</td>
+          <td>Washington</td>
+          <td>St. George</td>
+          <td>7,476</td>
+          <td>0.46%</td>
+          <td>29.8%</td>
+          <td>50.2%</td>
+          <td>20.0%</td>
+          <td>23.5%</td>
+          <td>28.8%</td>
+          <td>47.7%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>19</td>
+          <td>West Jordan</td>
+          <td>West Jordan</td>
+          <td>6,739</td>
+          <td>0.42%</td>
+          <td>30.0%</td>
+          <td>49.9%</td>
+          <td>20.0%</td>
+          <td>28.2%</td>
+          <td>29.9%</td>
+          <td>41.8%</td>
+          <td><span class="badge badge-self">Self</span></td>
+        </tr>
+        <tr class="">
+          <td>20</td>
+          <td>Bountiful</td>
+          <td>Salt Lake City</td>
+          <td>6,525</td>
+          <td>0.40%</td>
+          <td>21.5%</td>
+          <td>56.7%</td>
+          <td>21.8%</td>
+          <td>12.4%</td>
+          <td>17.8%</td>
+          <td>69.8%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>21</td>
+          <td>Layton</td>
+          <td>Salt Lake City</td>
+          <td>6,395</td>
+          <td>0.39%</td>
+          <td>21.3%</td>
+          <td>60.1%</td>
+          <td>18.6%</td>
+          <td>10.6%</td>
+          <td>17.0%</td>
+          <td>72.4%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>22</td>
+          <td>Sandy</td>
+          <td>Sandy</td>
+          <td>6,392</td>
+          <td>0.39%</td>
+          <td>24.1%</td>
+          <td>49.7%</td>
+          <td>26.2%</td>
+          <td>26.1%</td>
+          <td>25.5%</td>
+          <td>48.3%</td>
+          <td><span class="badge badge-self">Self</span></td>
+        </tr>
+        <tr class="">
+          <td>23</td>
+          <td>Provo</td>
+          <td>Orem</td>
+          <td>6,349</td>
+          <td>0.39%</td>
+          <td>45.7%</td>
+          <td>39.1%</td>
+          <td>15.2%</td>
+          <td>27.5%</td>
+          <td>35.2%</td>
+          <td>37.3%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>24</td>
+          <td>Unincorporated Area</td>
+          <td>Unincorporated Area</td>
+          <td>6,337</td>
+          <td>0.39%</td>
+          <td>22.0%</td>
+          <td>55.3%</td>
+          <td>22.7%</td>
+          <td>17.6%</td>
+          <td>22.3%</td>
+          <td>60.0%</td>
+          <td><span class="badge badge-self">Self</span></td>
+        </tr>
+        <tr class="">
+          <td>25</td>
+          <td>Herriman</td>
+          <td>Salt Lake City</td>
+          <td>5,829</td>
+          <td>0.36%</td>
+          <td>24.7%</td>
+          <td>60.0%</td>
+          <td>15.3%</td>
+          <td>13.0%</td>
+          <td>16.7%</td>
+          <td>70.3%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>26</td>
+          <td>Layton</td>
+          <td>Layton</td>
+          <td>5,721</td>
+          <td>0.35%</td>
+          <td>35.8%</td>
+          <td>46.0%</td>
+          <td>18.3%</td>
+          <td>32.7%</td>
+          <td>32.4%</td>
+          <td>35.0%</td>
+          <td><span class="badge badge-self">Self</span></td>
+        </tr>
+        <tr class="">
+          <td>27</td>
+          <td>West Jordan</td>
+          <td>West Valley City</td>
+          <td>5,661</td>
+          <td>0.35%</td>
+          <td>25.5%</td>
+          <td>55.1%</td>
+          <td>19.4%</td>
+          <td>15.4%</td>
+          <td>23.8%</td>
+          <td>60.9%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>28</td>
+          <td>Salt Lake City</td>
+          <td>West Valley City</td>
+          <td>5,548</td>
+          <td>0.34%</td>
+          <td>28.5%</td>
+          <td>52.7%</td>
+          <td>18.7%</td>
+          <td>16.4%</td>
+          <td>26.4%</td>
+          <td>57.2%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>29</td>
+          <td>Kearns</td>
+          <td>Salt Lake City</td>
+          <td>5,544</td>
+          <td>0.34%</td>
+          <td>26.6%</td>
+          <td>53.8%</td>
+          <td>19.6%</td>
+          <td>12.6%</td>
+          <td>26.9%</td>
+          <td>60.6%</td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td>30</td>
+          <td>Unincorporated Area</td>
+          <td>Salt Lake City</td>
+          <td>5,327</td>
+          <td>0.33%</td>
+          <td>20.1%</td>
+          <td>56.4%</td>
+          <td>23.5%</td>
+          <td>13.5%</td>
+          <td>17.0%</td>
+          <td>69.5%</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Origin city concentration -->
+<div class="section">
+  <h2>Top 20 Origin Cities by Total Outbound Workers</h2>
+  <div class="chart-row">
+    <div class="chart-box full">
+      <canvas id="originChart"></canvas>
+    </div>
+  </div>
+</div>
+
+</div> <!-- /container -->
+
+<script>
+const lorenzX = [0.0, 0.5, 1.0, 1.5, 1.99, 2.49, 2.99, 3.49, 3.99, 4.49, 4.99, 5.48, 5.98, 6.48, 6.98, 7.48, 7.98, 8.48, 8.98, 9.47, 9.97, 10.47, 10.97, 11.47, 11.97, 12.47, 12.96, 13.46, 13.96, 14.46, 14.96, 15.46, 15.96, 16.45, 16.95, 17.45, 17.95, 18.45, 18.95, 19.45, 19.95, 20.44, 20.94, 21.44, 21.94, 22.44, 22.94, 23.44, 23.93, 24.43, 24.93, 25.43, 25.93, 26.43, 26.93, 27.42, 27.92, 28.42, 28.92, 29.42, 29.92, 30.42, 30.91, 31.41, 31.91, 32.41, 32.91, 33.41, 33.91, 34.41, 34.9, 35.4, 35.9, 36.4, 36.9, 37.4, 37.9, 38.39, 38.89, 39.39, 39.89, 40.39, 40.89, 41.39, 41.88, 42.38, 42.88, 43.38, 43.88, 44.38, 44.88, 45.37, 45.87, 46.37, 46.87, 47.37, 47.87, 48.37, 48.87, 49.36, 49.86, 50.36, 50.86, 51.36, 51.86, 52.36, 52.85, 53.35, 53.85, 54.35, 54.85, 55.35, 55.85, 56.34, 56.84, 57.34, 57.84, 58.34, 58.84, 59.34, 59.84, 60.33, 60.83, 61.33, 61.83, 62.33, 62.83, 63.33, 63.82, 64.32, 64.82, 65.32, 65.82, 66.32, 66.82, 67.31, 67.81, 68.31, 68.81, 69.31, 69.81, 70.31, 70.8, 71.3, 71.8, 72.3, 72.8, 73.3, 73.8, 74.3, 74.79, 75.29, 75.79, 76.29, 76.79, 77.29, 77.79, 78.28, 78.78, 79.28, 79.78, 80.28, 80.78, 81.28, 81.77, 82.27, 82.77, 83.27, 83.77, 84.27, 84.77, 85.26, 85.76, 86.26, 86.76, 87.26, 87.76, 88.26, 88.76, 89.25, 89.75, 90.25, 90.75, 91.25, 91.75, 92.25, 92.74, 93.24, 93.74, 94.24, 94.74, 95.24, 95.74, 96.23, 96.73, 97.23, 97.73, 98.23, 98.73, 99.23, 99.73, 100.0];
+const lorenzY = [0.0, 0.01, 0.02, 0.03, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.08, 0.09, 0.1, 0.11, 0.12, 0.13, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.18, 0.19, 0.2, 0.21, 0.22, 0.23, 0.24, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.29, 0.3, 0.31, 0.32, 0.33, 0.34, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.39, 0.4, 0.41, 0.42, 0.43, 0.44, 0.45, 0.45, 0.46, 0.47, 0.48, 0.49, 0.5, 0.5, 0.51, 0.52, 0.53, 0.54, 0.56, 0.57, 0.59, 0.61, 0.62, 0.64, 0.66, 0.67, 0.69, 0.71, 0.72, 0.74, 0.76, 0.78, 0.79, 0.81, 0.83, 0.84, 0.86, 0.88, 0.89, 0.91, 0.93, 0.94, 0.96, 0.98, 1.0, 1.02, 1.05, 1.07, 1.1, 1.12, 1.15, 1.17, 1.2, 1.22, 1.25, 1.27, 1.3, 1.33, 1.35, 1.38, 1.41, 1.44, 1.48, 1.51, 1.54, 1.58, 1.61, 1.64, 1.68, 1.71, 1.75, 1.79, 1.83, 1.87, 1.92, 1.96, 2.0, 2.04, 2.09, 2.14, 2.19, 2.24, 2.29, 2.34, 2.4, 2.46, 2.52, 2.58, 2.64, 2.71, 2.78, 2.84, 2.91, 2.99, 3.07, 3.14, 3.22, 3.31, 3.39, 3.48, 3.58, 3.67, 3.77, 3.88, 3.99, 4.1, 4.22, 4.34, 4.46, 4.6, 4.73, 4.88, 5.03, 5.19, 5.36, 5.53, 5.71, 5.91, 6.11, 6.32, 6.55, 6.78, 7.03, 7.29, 7.57, 7.86, 8.18, 8.51, 8.86, 9.24, 9.65, 10.09, 10.56, 11.07, 11.62, 12.22, 12.87, 13.57, 14.33, 15.18, 16.11, 17.14, 18.3, 19.6, 21.09, 22.82, 24.84, 27.24, 30.14, 33.76, 38.4, 44.57, 54.05, 69.99, 100.0];
+
+new Chart(document.getElementById('lorenzChart'), {
+  type: 'line',
+  data: {
+    labels: lorenzX,
+    datasets: [
+      {
+        label: 'Actual Distribution',
+        data: lorenzY,
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59,130,246,0.1)',
+        fill: true,
+        pointRadius: 0,
+        borderWidth: 2,
+      },
+      {
+        label: 'Perfect Equality',
+        data: lorenzX,
+        borderColor: '#64748b',
+        borderDash: [5, 5],
+        pointRadius: 0,
+        borderWidth: 1,
+        fill: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#94a3b8' } },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + '% of workers'
+        }
+      }
+    },
+    scales: {
+      x: { title: { display: true, text: '% of Corridors (sorted smallest to largest)', color: '#94a3b8' }, ticks: { color: '#64748b', maxTicksLimit: 10 }, grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: '% of Workers', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+  }
+});
+
+const paretoLabels = ["#1", "#2", "#3", "#4", "#5", "#6", "#7", "#8", "#9", "#10", "#11", "#12", "#13", "#14", "#15", "#16", "#17", "#18", "#19", "#20", "#21", "#22", "#23", "#24", "#25", "#26", "#27", "#28", "#29", "#30", "#31", "#32", "#33", "#34", "#35", "#36", "#37", "#38", "#39", "#40", "#41", "#42", "#43", "#44", "#45", "#46", "#47", "#48", "#49", "#50", "#51", "#52", "#53", "#54", "#55", "#56", "#57", "#58", "#59", "#60", "#61", "#62", "#63", "#64", "#65", "#66", "#67", "#68", "#69", "#70", "#71", "#72", "#73", "#74", "#75", "#76", "#77", "#78", "#79", "#80", "#81", "#82", "#83", "#84", "#85", "#86", "#87", "#88", "#89", "#90", "#91", "#92", "#93", "#94", "#95", "#96", "#97", "#98", "#99", "#100", "#101", "#102", "#103", "#104", "#105", "#106", "#107", "#108", "#109", "#110", "#111", "#112", "#113", "#114", "#115", "#116", "#117", "#118", "#119", "#120", "#121", "#122", "#123", "#124", "#125", "#126", "#127", "#128", "#129", "#130", "#131", "#132", "#133", "#134", "#135", "#136", "#137", "#138", "#139", "#140", "#141", "#142", "#143", "#144", "#145", "#146", "#147", "#148", "#149", "#150", "#151", "#152", "#153", "#154", "#155", "#156", "#157", "#158", "#159", "#160", "#161", "#162", "#163", "#164", "#165", "#166", "#167", "#168", "#169", "#170", "#171", "#172", "#173", "#174", "#175", "#176", "#177", "#178", "#179", "#180", "#181", "#182", "#183", "#184", "#185", "#186", "#187", "#188", "#189", "#190", "#191", "#192", "#193", "#194", "#195", "#196", "#197", "#198", "#199", "#200"];
+const paretoCum = [3.01, 4.74, 6.08, 7.08, 7.99, 8.79, 9.54, 10.23, 10.84, 11.43, 11.99, 12.54, 13.08, 13.62, 14.12, 14.59, 15.06, 15.52, 15.94, 16.34, 16.74, 17.13, 17.52, 17.92, 18.28, 18.63, 18.98, 19.32, 19.66, 19.99, 20.3, 20.62, 20.93, 21.23, 21.54, 21.83, 22.12, 22.4, 22.67, 22.94, 23.2, 23.44, 23.67, 23.9, 24.13, 24.35, 24.58, 24.81, 25.03, 25.26, 25.48, 25.69, 25.91, 26.12, 26.32, 26.53, 26.74, 26.94, 27.13, 27.33, 27.52, 27.71, 27.9, 28.09, 28.28, 28.46, 28.64, 28.82, 28.99, 29.16, 29.34, 29.51, 29.68, 29.84, 30.01, 30.18, 30.34, 30.51, 30.66, 30.82, 30.98, 31.13, 31.29, 31.44, 31.59, 31.74, 31.89, 32.04, 32.19, 32.33, 32.48, 32.63, 32.77, 32.92, 33.06, 33.21, 33.35, 33.49, 33.63, 33.78, 33.92, 34.05, 34.19, 34.33, 34.47, 34.6, 34.74, 34.87, 35.0, 35.13, 35.26, 35.39, 35.52, 35.65, 35.78, 35.9, 36.03, 36.16, 36.28, 36.41, 36.54, 36.66, 36.79, 36.91, 37.03, 37.16, 37.28, 37.4, 37.53, 37.65, 37.77, 37.89, 38.01, 38.13, 38.25, 38.36, 38.48, 38.59, 38.71, 38.82, 38.94, 39.05, 39.17, 39.28, 39.39, 39.51, 39.62, 39.73, 39.84, 39.95, 40.06, 40.17, 40.28, 40.39, 40.5, 40.6, 40.71, 40.82, 40.93, 41.03, 41.14, 41.24, 41.35, 41.46, 41.56, 41.66, 41.77, 41.87, 41.97, 42.08, 42.18, 42.28, 42.38, 42.49, 42.59, 42.69, 42.79, 42.89, 42.99, 43.09, 43.19, 43.28, 43.38, 43.48, 43.58, 43.67, 43.77, 43.86, 43.96, 44.05, 44.15, 44.24, 44.34, 44.43, 44.52, 44.61, 44.71, 44.8, 44.89, 44.98];
+
+new Chart(document.getElementById('paretoChart'), {
+  type: 'line',
+  data: {
+    labels: paretoLabels,
+    datasets: [{
+      label: 'Cumulative % of Workers',
+      data: paretoCum,
+      borderColor: '#f59e0b',
+      backgroundColor: 'rgba(245,158,11,0.1)',
+      fill: true,
+      pointRadius: 0,
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#94a3b8' } },
+      annotation: {}
+    },
+    scales: {
+      x: { title: { display: true, text: 'Corridor Rank (largest first)', color: '#94a3b8' }, ticks: { color: '#64748b', maxTicksLimit: 10 }, grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: 'Cumulative % of Workers', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' }, max: 100 }
+    }
+  }
+});
+
+// Top 20 inter-city corridors
+const icLabels = ["West Valley City \u2192 Salt Lake City", "West Jordan \u2192 Salt Lake City", "Millcreek \u2192 Salt Lake City", "Sandy \u2192 Salt Lake City", "Taylorsville \u2192 Salt Lake City", "South Jordan \u2192 Salt Lake City", "Murray \u2192 Salt Lake City", "Orem \u2192 Provo", "Washington \u2192 St. George", "Bountiful \u2192 Salt Lake City", "Layton \u2192 Salt Lake City", "Provo \u2192 Orem", "Herriman \u2192 Salt Lake City", "West Jordan \u2192 West Valley City", "Salt Lake City \u2192 West Valley City", "Kearns \u2192 Salt Lake City", "Unincorporated Area \u2192 Salt Lake City", "Cottonwood Heights \u2192 Salt Lake City", "Magna \u2192 Salt Lake City", "Holladay \u2192 Salt Lake City"];
+const icValues = [21776, 16166, 12150, 11267, 9030, 8914, 7984, 7661, 7476, 6525, 6395, 6349, 5829, 5661, 5548, 5544, 5327, 5054, 5030, 5027];
+const icColors = ["#f59e0b", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569", "#475569"];
+
+new Chart(document.getElementById('topCorridorsChart'), {
+  type: 'bar',
+  data: {
+    labels: icLabels,
+    datasets: [{
+      label: 'Workers',
+      data: icValues,
+      backgroundColor: icColors,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { title: { display: true, text: 'Workers', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
+      y: { ticks: { color: '#cbd5e1', font: { size: 11 } }, grid: { display: false } }
+    }
+  }
+});
+
+// WVC → SLC profile (age + earnings)
+
+new Chart(document.getElementById('wvcProfileChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['<$15K/yr', '$15-40K/yr', '>$40K/yr'],
+    datasets: [{
+      data: [13.1, 27.9, 59.0],
+      backgroundColor: ['#ef4444', '#f59e0b', '#22c55e'],
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#94a3b8' } },
+      title: { display: true, text: '21,776 workers — Earnings Distribution', color: '#94a3b8' }
+    }
+  }
+});
+
+
+// Corridor A profiles
+const corrAData = [{"label": "Saratoga Springs", "workers": 2778, "earnings": [19.4, 18.4, 62.2]}, {"label": "Eagle Mountain", "workers": 2626, "earnings": [17.8, 19.4, 62.8]}];
+
+new Chart(document.getElementById('corrAProfileChart'), {
+  type: 'bar',
+  data: {
+    labels: ['<$15K/yr', '$15-40K/yr', '>$40K/yr'],
+    datasets: corrAData.map((d, i) => ({
+      label: d.label + ' (' + d.workers.toLocaleString() + ')',
+      data: d.earnings,
+      backgroundColor: i === 0 ? '#3b82f6' : '#60a5fa',
+      borderRadius: 4,
+    }))
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#94a3b8' } } },
+    scales: {
+      x: { ticks: { color: '#cbd5e1' }, grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: '% of Workers', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+  }
+});
+
+// Origin city chart
+const originLabels = ["Salt Lake City", "West Valley City", "West Jordan", "Unincorporated Area", "Sandy", "Orem", "Lehi", "St. George", "Provo", "Ogden", "South Jordan", "Layton", "Millcreek", "Taylorsville", "Herriman", "Murray", "Eagle Mountain", "Draper", "Logan", "Riverton"];
+const originValues = [97320, 66889, 65342, 61339, 48329, 44820, 42986, 42156, 41409, 41290, 41093, 37883, 32583, 30806, 30218, 26990, 25271, 24480, 24397, 24327];
+const originColors = originLabels.map(l => {
+  if (l === 'West Valley City') return '#f59e0b';
+  if (l === 'Eagle Mountain' || l === 'Saratoga Springs') return '#3b82f6';
+  return '#475569';
+});
+
+new Chart(document.getElementById('originChart'), {
+  type: 'bar',
+  data: {
+    labels: originLabels,
+    datasets: [{
+      label: 'Total Outbound Workers',
+      data: originValues,
+      backgroundColor: originColors,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#cbd5e1', maxRotation: 45 }, grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: 'Workers', color: '#94a3b8' }, ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+    }
+  }
+});
+</script>
+
+<div class="container" style="padding-bottom: 3rem;">
+  <div class="insight">
+    <strong>Analysis 1.1 Summary for Investors:</strong><br>
+    Utah commuting is <em>extremely</em> concentrated — Gini of 0.912. A tiny fraction of corridors
+    carry the majority of commuters. rydlnk's two target corridors (WVC→SLC at #3 and Eagle Mountain→Lehi)
+    sit squarely in the high-volume sweet spot. This means rydlnk can capture meaningful market share by
+    focusing on just 2-3 corridors rather than building a city-wide network.
+  </div>
+  <p style="color:#64748b; font-size:0.75rem; margin-top:1rem;">
+    Source: US Census LODES 8.4 (2023) | Generated 2026-03-06 | rydlnk LLC
+  </p>
+</div>
+
+</body>
+</html>
