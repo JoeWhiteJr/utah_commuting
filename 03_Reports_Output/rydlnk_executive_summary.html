@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rydlnk — Executive Summary Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e293b 100%);
+    padding: 2.5rem 2rem 2rem; text-align: center;
+    border-bottom: 3px solid #f59e0b;
+  }
+  .logo { font-size: 2.8rem; font-weight: 800; letter-spacing: -1px; }
+  .logo .r { color: #60a5fa; } .logo .l { color: #f59e0b; }
+  .tagline { color: #94a3b8; font-size: 1rem; margin-top: 0.25rem; }
+  .date-badge { display: inline-block; margin-top: 0.75rem; background: #334155; color: #94a3b8; padding: 0.2rem 0.9rem; border-radius: 9999px; font-size: 0.75rem; }
+
+  /* ── KPI strip ── */
+  .kpi-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; padding: 1.5rem 2rem; max-width: 1280px; margin: 0 auto; }
+  .kpi { background: #1e293b; border-radius: 12px; padding: 1.1rem 1rem; border: 1px solid #334155; text-align: center; }
+  .kpi .val { font-size: 1.6rem; font-weight: 700; }
+  .kpi .lbl { font-size: 0.72rem; color: #94a3b8; margin-top: 0.15rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ── Container ── */
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 2rem 3rem; }
+
+  /* ── Section ── */
+  .section { margin-top: 2.5rem; }
+  .section-title { font-size: 1.25rem; font-weight: 700; color: #f1f5f9; padding-bottom: 0.5rem; border-bottom: 2px solid #334155; margin-bottom: 1.25rem; }
+  .section-title span { color: #fbbf24; margin-right: 0.5rem; font-size: 0.85rem; }
+
+  /* ── Grid layouts ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; }
+  .full-width { grid-column: 1 / -1; }
+
+  /* ── Cards ── */
+  .card { background: #1e293b; border-radius: 14px; padding: 1.5rem; border: 1px solid #334155; }
+  .card h3 { font-size: 1rem; color: #f1f5f9; margin-bottom: 0.75rem; }
+  .card canvas { max-height: 320px; }
+
+  /* ── Insight callout ── */
+  .insight { background: #172554; border-left: 4px solid #3b82f6; padding: 1rem 1.25rem; border-radius: 0 10px 10px 0; margin: 1.25rem 0; font-size: 0.88rem; }
+  .insight strong { color: #60a5fa; }
+  .insight.amber { background: #422006; border-color: #f59e0b; }
+  .insight.amber strong { color: #fbbf24; }
+  .insight.green { background: #052e16; border-color: #22c55e; }
+  .insight.green strong { color: #4ade80; }
+
+  /* ── Corridor cards ── */
+  .corridor { border-left: 4px solid; padding-left: 1.25rem; margin-bottom: 1.25rem; }
+  .corridor h4 { font-size: 1rem; margin-bottom: 0.35rem; }
+  .corridor .meta { font-size: 0.78rem; color: #94a3b8; margin-bottom: 0.5rem; }
+  .corridor .stats { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+  .corridor .stat-item { }
+  .corridor .stat-item .sv { font-size: 1.15rem; font-weight: 700; }
+  .corridor .stat-item .sl { font-size: 0.7rem; color: #94a3b8; }
+
+  /* ── Tables ── */
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 0.5rem; }
+  th { background: #334155; color: #cbd5e1; padding: 0.5rem 0.75rem; text-align: right; font-weight: 600; }
+  th:first-child { text-align: left; border-radius: 6px 0 0 0; }
+  th:last-child { border-radius: 0 6px 0 0; }
+  td { padding: 0.5rem 0.75rem; border-bottom: 1px solid #1e293b; text-align: right; }
+  td:first-child { text-align: left; color: #f1f5f9; }
+  tr:hover td { background: #1e293b88; }
+
+  /* ── Competitor table ── */
+  .comp-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid #33415544; }
+  .comp-name { min-width: 110px; font-weight: 600; font-size: 0.85rem; }
+  .comp-status { font-size: 0.72rem; padding: 0.15rem 0.6rem; border-radius: 9999px; font-weight: 600; }
+  .comp-status.dead { background: #7f1d1d; color: #fca5a5; }
+  .comp-status.weak { background: #78350f; color: #fde68a; }
+  .comp-status.diff { background: #1e3a5f; color: #93c5fd; }
+  .comp-status.partner { background: #052e16; color: #86efac; }
+  .comp-note { font-size: 0.78rem; color: #94a3b8; flex: 1; }
+
+  /* ── Footer ── */
+  .footer { text-align: center; padding: 2.5rem 2rem 2rem; color: #475569; font-size: 0.72rem; border-top: 1px solid #1e293b; margin-top: 2rem; }
+  .footer a { color: #60a5fa; text-decoration: none; }
+
+  @media (max-width: 900px) {
+    .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .header { padding: 1.5rem 1rem; }
+    .container { padding: 0 1rem 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════ HEADER ════════ -->
+<div class="header">
+  <div class="logo"><span class="r">ryd</span><span class="l">lnk</span></div>
+  <div class="tagline">Executive Summary — Utah Commuting Market Analysis</div>
+  <div class="date-badge">March 2026 &nbsp;|&nbsp; Census LODES 2023 &middot; ACS 2023 &middot; UDOT &middot; PeMS &middot; UTA</div>
+</div>
+
+<!-- ════════ KPI STRIP ════════ -->
+<div class="kpi-strip">
+  <div class="kpi"><div class="val" style="color:#4ade80;">1.62M</div><div class="lbl">Worker-Commutes Analyzed</div></div>
+  <div class="kpi"><div class="val" style="color:#60a5fa;">53,703</div><div class="lbl">Total TAM (5 corridors)</div></div>
+  <div class="kpi"><div class="val" style="color:#fbbf24;">23,058</div><div class="lbl">Launch TAM (A + B)</div></div>
+  <div class="kpi"><div class="val" style="color:#c084fc;">$375K/yr</div><div class="lbl">Revenue @ 3% Conv.</div></div>
+  <div class="kpi"><div class="val" style="color:#f87171;">0</div><div class="lbl">Direct Competitors</div></div>
+</div>
+
+<div class="container">
+
+<!-- ════════ 1 — TOP COMMUTING FLOWS ════════ -->
+<div class="section">
+  <div class="section-title"><span>01</span> Top Commuting Flows (LODES 2023)</div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Top 12 City-to-City Flows</h3>
+      <canvas id="chartFlows"></canvas>
+    </div>
+    <div class="card">
+      <h3>Flow Concentration</h3>
+      <canvas id="chartConcentration"></canvas>
+      <div class="insight" style="margin-top:1rem;">
+        <strong>Gini = 0.82:</strong> Commuting is extremely concentrated. The top 100 of 27,275 city pairs carry ~65% of all commuters — ideal for corridor-based matching.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 2 — DUAL CORRIDOR ════════ -->
+<div class="section">
+  <div class="section-title"><span>02</span> Dual-Corridor Launch Strategy</div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="corridor" style="border-color: #3b82f6;">
+        <h4 style="color:#3b82f6;">Corridor A: Eagle Mountain → Lehi</h4>
+        <div class="meta">Tech workers &nbsp;|&nbsp; 14 mi, 25 min &nbsp;|&nbsp; $6-10/ride &nbsp;|&nbsp; Peak 7:30-8:30 AM</div>
+        <div class="stats">
+          <div class="stat-item"><div class="sv" style="color:#3b82f6;">5,404</div><div class="sl">LODES Workers</div></div>
+          <div class="stat-item"><div class="sv" style="color:#3b82f6;">~7,000</div><div class="sl">Est. 2026 (Growth Adj.)</div></div>
+          <div class="stat-item"><div class="sv" style="color:#3b82f6;">93.4%</div><div class="sl">Export Rate</div></div>
+          <div class="stat-item"><div class="sv" style="color:#3b82f6;">157%</div><div class="sl">Pioneer Xing Capacity</div></div>
+          <div class="stat-item"><div class="sv" style="color:#3b82f6;">27.2%</div><div class="sl">Lehi CCD Carpool Rate</div></div>
+        </div>
+      </div>
+      <div class="corridor" style="border-color: #f59e0b;">
+        <h4 style="color:#f59e0b;">Corridor B: West Valley City → SLC</h4>
+        <div class="meta">Service workers, 42.5% Latino &nbsp;|&nbsp; 10 mi, 18 min &nbsp;|&nbsp; $2-4/ride &nbsp;|&nbsp; Peak 5:30-6:30 AM</div>
+        <div class="stats">
+          <div class="stat-item"><div class="sv" style="color:#f59e0b;">21,776</div><div class="sl">LODES Workers</div></div>
+          <div class="stat-item"><div class="sv" style="color:#f59e0b;">~9,250</div><div class="sl">Est. Latino Commuters</div></div>
+          <div class="stat-item"><div class="sv" style="color:#f59e0b;">84.8%</div><div class="sl">Drive-Alone Rate</div></div>
+          <div class="stat-item"><div class="sv" style="color:#f59e0b;">14.6%</div><div class="sl">Self-Containment</div></div>
+          <div class="stat-item"><div class="sv" style="color:#f59e0b;">4×</div><div class="sl">vs Corridor A Volume</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Corridor Comparison</h3>
+      <canvas id="chartCorridorRadar"></canvas>
+    </div>
+  </div>
+
+  <div class="insight amber">
+    <strong>Why dual-launch works:</strong> Staggered peaks (5:30 AM vs 7:30 AM) let one ops team serve both. Non-competing roads (north-south vs east-west). If it works for tech AND service workers, it's a platform — not a niche.
+  </div>
+</div>
+
+<!-- ════════ 3 — TAM FUNNEL ════════ -->
+<div class="section">
+  <div class="section-title"><span>03</span> Total Addressable Market</div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>TAM Funnel — Launch Corridors (A + B)</h3>
+      <canvas id="chartFunnel"></canvas>
+    </div>
+    <div class="card">
+      <h3>Revenue by Capture Rate</h3>
+      <canvas id="chartRevenue"></canvas>
+      <div class="insight green" style="margin-top:1rem;">
+        <strong>Breakeven at ~15 riders.</strong> At 3% conversion (691 daily riders), platform revenue reaches $375K/yr. At 5%, it exceeds $625K/yr.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 4 — FINANCIAL MODEL ════════ -->
+<div class="section">
+  <div class="section-title"><span>04</span> Unit Economics & Financial Model</div>
+  <div class="grid-3">
+    <div class="card" style="text-align:center;">
+      <h3>Solo Rider (30%)</h3>
+      <div style="font-size:2rem;font-weight:800;color:#f87171;">$16.39</div>
+      <div style="font-size:0.78rem;color:#94a3b8;margin-top:0.25rem;">rider pays &nbsp;|&nbsp; driver earns $14.00</div>
+      <div style="font-size:0.78rem;color:#64748b;">platform: $1.86 (11.3%)</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <h3>2-Rider Match (60%)</h3>
+      <div style="font-size:2rem;font-weight:800;color:#fbbf24;">$10.32</div>
+      <div style="font-size:0.78rem;color:#94a3b8;margin-top:0.25rem;">each rider &nbsp;|&nbsp; driver earns $15.00</div>
+      <div style="font-size:0.78rem;color:#64748b;">platform: $5.00 (24.2%)</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <h3>3-Rider Match (10%)</h3>
+      <div style="font-size:2rem;font-weight:800;color:#4ade80;">$7.34</div>
+      <div style="font-size:0.78rem;color:#94a3b8;margin-top:0.25rem;">each rider &nbsp;|&nbsp; driver earns $16.00</div>
+      <div style="font-size:0.78rem;color:#64748b;">platform: $5.33 (24.2%)</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:1.5rem;">
+    <div class="card">
+      <h3>Monthly Net Profit by Scale</h3>
+      <canvas id="chartProfit"></canvas>
+    </div>
+    <div class="card">
+      <h3>Scaling Milestones</h3>
+      <table>
+        <thead><tr><th>Riders</th><th>Monthly Rev</th><th>Platform Take</th><th>OpEx</th><th>Net Profit</th></tr></thead>
+        <tbody>
+          <tr><td>15</td><td>$5,349</td><td>$821</td><td>$320</td><td style="color:#4ade80;">$501</td></tr>
+          <tr><td>50</td><td>$17,836</td><td>$2,739</td><td>$320</td><td style="color:#4ade80;">$2,419</td></tr>
+          <tr><td>100</td><td>$35,669</td><td>$5,470</td><td>$4,400</td><td style="color:#fbbf24;">$1,070</td></tr>
+          <tr><td>200</td><td>$71,337</td><td>$10,939</td><td>$4,400</td><td style="color:#4ade80;">$6,539</td></tr>
+          <tr><td>500</td><td>$178,343</td><td>$27,352</td><td>$13,400</td><td style="color:#4ade80;">$13,952</td></tr>
+          <tr><td>1,000</td><td>$356,685</td><td>$54,705</td><td>$13,400</td><td style="color:#4ade80;">$41,305</td></tr>
+        </tbody>
+      </table>
+      <div class="insight" style="margin-top:1rem;">
+        <strong>The "awkward middle":</strong> At 100 riders, hiring support staff creates a temporary margin dip (3.0%). By 200 riders it recovers to 9.2%.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 5 — LATINO MARKET ════════ -->
+<div class="section">
+  <div class="section-title"><span>05</span> Latino Market Opportunity</div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Latino Concentration in Key Cities</h3>
+      <canvas id="chartLatino"></canvas>
+    </div>
+    <div class="card">
+      <h3>Why This Segment Matters</h3>
+      <div style="margin-top:0.5rem;">
+        <div style="display:flex;align-items:baseline;gap:0.75rem;margin-bottom:0.75rem;">
+          <div style="font-size:1.8rem;font-weight:800;color:#f59e0b;">~600K</div>
+          <div style="font-size:0.85rem;color:#94a3b8;">Latino Utahns (17% of state pop.)</div>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:0.75rem;margin-bottom:0.75rem;">
+          <div style="font-size:1.8rem;font-weight:800;color:#f59e0b;">48%</div>
+          <div style="font-size:0.85rem;color:#94a3b8;">of Utah's population growth (2023-24)</div>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:0.75rem;margin-bottom:0.75rem;">
+          <div style="font-size:1.8rem;font-weight:800;color:#f59e0b;">77.4%</div>
+          <div style="font-size:0.85rem;color:#94a3b8;">of Salt Lake County growth</div>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:0.75rem;margin-bottom:0.75rem;">
+          <div style="font-size:1.8rem;font-weight:800;color:#f59e0b;">~9,250</div>
+          <div style="font-size:0.85rem;color:#94a3b8;">est. Latino commuters WVC → SLC daily</div>
+        </div>
+      </div>
+      <div class="insight amber" style="margin-top:1rem;">
+        <strong>No competitor offers Spanish-first scheduled carpooling.</strong> Existing informal networks (family, church) prove demand — rydlnk formalizes what already works.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 6 — CONGESTION & TRANSIT ════════ -->
+<div class="section">
+  <div class="section-title"><span>06</span> Congestion & Transit Gaps</div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Peak Hour Demand (UDOT CCS)</h3>
+      <canvas id="chartHourly"></canvas>
+    </div>
+    <div class="card">
+      <h3>Commute Mode Split (ACS 2023)</h3>
+      <canvas id="chartMode"></canvas>
+      <div style="font-size:0.75rem;color:#64748b;margin-top:0.75rem;">
+        Statewide: 78.9% drive alone, 7.1% carpool, 0.9% transit, 3.5% WFH.
+        WVC's 84.8% drive-alone rate is the highest among major cities — huge addressable market.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 7 — COMPETITIVE LANDSCAPE ════════ -->
+<div class="section">
+  <div class="section-title"><span>07</span> Competitive Landscape</div>
+  <div class="card">
+    <div class="comp-row">
+      <div class="comp-name">Waze Carpool</div>
+      <div class="comp-status dead">DEAD</div>
+      <div class="comp-note">Shut down Oct 2022. One-off matching, no persistent groups — treated carpool as a feature, not a product.</div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-name">Zimride</div>
+      <div class="comp-status dead">DEAD</div>
+      <div class="comp-note">Became Lyft. Abandoned carpooling for on-demand. Proved the market exists.</div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-name">Scoop Commute</div>
+      <div class="comp-status weak">WEAKENED</div>
+      <div class="comp-note">Acquired by Spacer Technologies (July 2024). Enterprise-only, no consumer signup, no Spanish, not in Utah.</div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-name">Uber / Lyft</div>
+      <div class="comp-status diff">DIFFERENT PRODUCT</div>
+      <div class="comp-note">On-demand, surge-priced. Eagle Mtn → Lehi daily = $800-1,200/mo vs rydlnk $240-400/mo.</div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-name">UTA Vanpool</div>
+      <div class="comp-status partner">PARTNER OPP.</div>
+      <div class="comp-note">Requires 7-15 riders, months to set up. Ridership grew 15.7% in 2025 — proves demand. rydlnk feeds riders who can't fill a van.</div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-name">UTA Rideshare</div>
+      <div class="comp-status weak">NEGLIGIBLE</div>
+      <div class="comp-note">Web-based bulletin board. No app, no matching, no payments. Functionally unusable.</div>
+    </div>
+
+    <div class="insight green" style="margin-top:1.25rem;">
+      <strong>The market is empty.</strong> No consumer-facing, bilingual, schedule-optimized carpool app exists in the US. rydlnk's moats: hyperlocal network density, persistent groups ("same faces, not strangers"), Spanish-native experience, and proprietary schedule data after 6 months of ops.
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 8 — WASATCH EXPANSION ════════ -->
+<div class="section">
+  <div class="section-title"><span>08</span> Wasatch Front Expansion TAM</div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Expansion Market Sizing</h3>
+      <canvas id="chartExpansion"></canvas>
+    </div>
+    <div class="card">
+      <h3>Expansion Potential</h3>
+      <table>
+        <thead><tr><th>County</th><th>Population</th><th>Est. Daily Rideshare Commuters</th></tr></thead>
+        <tbody>
+          <tr><td>Utah County</td><td>747,234</td><td>9,700 - 12,000</td></tr>
+          <tr><td>Salt Lake County</td><td>~1,200,000</td><td>20,000 - 28,000</td></tr>
+          <tr><td>Davis County</td><td>~375,000</td><td>4,900 - 6,000</td></tr>
+          <tr><td>Weber County</td><td>~275,000</td><td>3,600 - 4,400</td></tr>
+        </tbody>
+        <tfoot><tr style="font-weight:700;color:#fbbf24;"><td>Wasatch Front</td><td>~2,600,000</td><td>38,000 - 50,000</td></tr></tfoot>
+      </table>
+      <div class="insight" style="margin-top:1rem;">
+        <strong>At 3% Wasatch Front capture:</strong> ~1,140-1,500 active riders generating $580K-760K monthly revenue. Scaling thesis forks: Eagle Mtn validates geographic expansion (Boise, Rexburg, AZ); WVC validates demographic expansion (Phoenix 32% Latino, Vegas 33%, Denver 23%).
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 9 — KEY FINDINGS ════════ -->
+<div class="section">
+  <div class="section-title"><span>09</span> Key Findings & Data Sources</div>
+  <div class="card">
+    <div class="grid-2" style="gap:1.5rem;">
+      <div>
+        <h3 style="color:#4ade80;margin-bottom:0.75rem;">Validated</h3>
+        <ul style="font-size:0.85rem;list-style:none;">
+          <li style="padding:0.3rem 0;border-bottom:1px solid #33415533;">&#10003; &nbsp;Extreme flow concentration (Gini 0.82) — corridor model is correct</li>
+          <li style="padding:0.3rem 0;border-bottom:1px solid #33415533;">&#10003; &nbsp;Lehi CCD carpool rate of 27.2% — organic demand exists</li>
+          <li style="padding:0.3rem 0;border-bottom:1px solid #33415533;">&#10003; &nbsp;Pioneer Crossing at 157% capacity — pain is real and worsening</li>
+          <li style="padding:0.3rem 0;border-bottom:1px solid #33415533;">&#10003; &nbsp;Staggered peaks allow single ops team for both corridors</li>
+          <li style="padding:0.3rem 0;border-bottom:1px solid #33415533;">&#10003; &nbsp;No direct competitor exists — Waze Carpool dead, Scoop enterprise-only</li>
+          <li style="padding:0.3rem 0;border-bottom:1px solid #33415533;">&#10003; &nbsp;UTA Vanpool 15.7% growth proves ridesharing demand is growing</li>
+          <li style="padding:0.3rem 0;">&#10003; &nbsp;Breakeven at just 15 active riders ($320/mo startup OpEx)</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="color:#fbbf24;margin-bottom:0.75rem;">Data Sources (15 analyses)</h3>
+        <ul style="font-size:0.82rem;list-style:none;color:#94a3b8;">
+          <li style="padding:0.25rem 0;">&#9679; &nbsp;Census LODES 8.4 (2023) — 27,275 O-D pairs, 1.62M commutes</li>
+          <li style="padding:0.25rem 0;">&#9679; &nbsp;ACS 5-Year 2023 — S0801, B08301, B25044, B03002</li>
+          <li style="padding:0.25rem 0;">&#9679; &nbsp;UDOT AADT (2000-2024) — 45 files, historical traffic counts</li>
+          <li style="padding:0.25rem 0;">&#9679; &nbsp;UDOT CCS Hourly (1990-2026) — 638MB, 37 files</li>
+          <li style="padding:0.25rem 0;">&#9679; &nbsp;PeMS I-15 / SR-201 — travel time index, 5-min intervals</li>
+          <li style="padding:0.25rem 0;">&#9679; &nbsp;UTA Transit routes, ridership & On-Demand zones</li>
+          <li style="padding:0.25rem 0;">&#9679; &nbsp;BLS QCEW — employment growth projections</li>
+          <li style="padding:0.25rem 0;">&#9679; &nbsp;Uber/Lyft 2024 earnings — national rideshare benchmarks</li>
+        </ul>
+        <div style="margin-top:1rem;font-size:0.78rem;color:#64748b;">
+          <strong>Pending:</strong> WFRC v10 Travel Demand Model (summer 2026), PeMS account activation
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  rydlnk LLC &nbsp;&middot;&nbsp; <a href="https://rydlnk.com">rydlnk.com</a> &nbsp;&middot;&nbsp; hello@rydlnk.com<br>
+  Data analysis completed March 2026 &nbsp;|&nbsp; 15 analyses, 5 phases, 8 data sources &nbsp;|&nbsp; All data is public-domain (Census, UDOT, UTA, BLS)
+</div>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- CHARTS                                       -->
+<!-- ════════════════════════════════════════════ -->
+<script>
+Chart.defaults.color = '#94a3b8';
+Chart.defaults.borderColor = '#334155';
+Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+
+/* ── 1. Top Commuting Flows ── */
+new Chart(document.getElementById('chartFlows'), {
+  type: 'bar',
+  data: {
+    labels: ['WVC→SLC','W.Jordan→SLC','Millcreek→SLC','Sandy→SLC','Taylorsville→SLC','S.Jordan→SLC','Murray→SLC','Orem→Provo','Provo→Orem','Herriman→SLC','Eagle Mtn→Lehi','Lehi→SLC'],
+    datasets: [{
+      data: [21776,16166,12150,11267,9030,8914,7984,7661,6349,5829,2626,4802],
+      backgroundColor: ctx => {
+        const i = ctx.dataIndex;
+        if (i === 0) return '#f59e0b';  // Corridor B
+        if (i === 10) return '#3b82f6'; // Corridor A
+        return '#334155';
+      },
+      borderRadius: 4,
+      barThickness: 18
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#1e293b' }, ticks: { callback: v => v >= 1000 ? (v/1000)+'K' : v } },
+      y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+/* ── 2. Flow Concentration (Pareto) ── */
+(() => {
+  const cumPct = [0, 15, 28, 38, 46, 52, 57, 61, 65, 68, 71, 74, 76, 78, 80, 83, 86, 89, 92, 95, 100];
+  const labels = cumPct.map((_, i) => (i * 5) + '%');
+  new Chart(document.getElementById('chartConcentration'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Actual (Gini 0.82)', data: cumPct, borderColor: '#60a5fa', backgroundColor: '#60a5fa22', fill: true, tension: 0.3, pointRadius: 0 },
+        { label: 'Perfect equality', data: cumPct.map((_, i) => i * 5), borderColor: '#64748b', borderDash: [5, 5], pointRadius: 0 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: {
+        x: { title: { display: true, text: '% of City Pairs', font: { size: 11 } }, grid: { color: '#1e293b' } },
+        y: { title: { display: true, text: '% of Commuters', font: { size: 11 } }, grid: { color: '#1e293b' }, min: 0, max: 100 }
+      }
+    }
+  });
+})();
+
+/* ── 3. Corridor Radar ── */
+new Chart(document.getElementById('chartCorridorRadar'), {
+  type: 'radar',
+  data: {
+    labels: ['Commuter Volume', 'Growth Rate', 'Congestion Severity', 'Export Rate', 'Price Sensitivity', 'Carpool Propensity'],
+    datasets: [
+      { label: 'Corridor A (Eagle Mtn→Lehi)', data: [35, 90, 85, 95, 40, 90], borderColor: '#3b82f6', backgroundColor: '#3b82f622', pointBackgroundColor: '#3b82f6' },
+      { label: 'Corridor B (WVC→SLC)', data: [95, 60, 70, 65, 95, 45], borderColor: '#f59e0b', backgroundColor: '#f59e0b22', pointBackgroundColor: '#f59e0b' }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+    scales: {
+      r: {
+        grid: { color: '#334155' },
+        angleLines: { color: '#334155' },
+        pointLabels: { font: { size: 10 }, color: '#cbd5e1' },
+        ticks: { display: false },
+        min: 0, max: 100
+      }
+    }
+  }
+});
+
+/* ── 4. TAM Funnel ── */
+new Chart(document.getElementById('chartFunnel'), {
+  type: 'bar',
+  data: {
+    labels: ['Total Workers (LODES)', '2026 Growth Adjusted', 'Non-WFH', 'Drive Alone (TAM)'],
+    datasets: [
+      { label: 'Corridor A', data: [5404, 5836, 5632, 4444], backgroundColor: '#3b82f6', borderRadius: 4, barThickness: 28 },
+      { label: 'Corridor B', data: [21776, 22370, 21960, 18614], backgroundColor: '#f59e0b', borderRadius: 4, barThickness: 28 }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: '#1e293b' }, ticks: { callback: v => v >= 1000 ? (v/1000)+'K' : v } }
+    }
+  }
+});
+
+/* ── 5. Revenue by Capture Rate ── */
+new Chart(document.getElementById('chartRevenue'), {
+  type: 'bar',
+  data: {
+    labels: ['1% (Conservative)', '3% (Moderate)', '5% (Optimistic)', '8% (Aggressive)'],
+    datasets: [{
+      label: 'Annual Platform Revenue',
+      data: [124920, 374920, 624920, 999800],
+      backgroundColor: ['#334155', '#22c55e', '#4ade80', '#86efac'],
+      borderRadius: 6,
+      barThickness: 36
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => '$' + ctx.raw.toLocaleString() + '/yr' } }
+    },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: '#1e293b' }, ticks: { callback: v => '$' + (v/1000) + 'K' } }
+    }
+  }
+});
+
+/* ── 6. Monthly Profit ── */
+new Chart(document.getElementById('chartProfit'), {
+  type: 'line',
+  data: {
+    labels: ['15', '50', '100', '200', '500', '1,000'],
+    datasets: [
+      { label: 'Platform Take', data: [821, 2739, 5470, 10939, 27352, 54705], borderColor: '#60a5fa', backgroundColor: '#60a5fa22', fill: true, tension: 0.3 },
+      { label: 'OpEx', data: [320, 320, 4400, 4400, 13400, 13400], borderColor: '#f87171', backgroundColor: '#f8717122', fill: true, tension: 0.3, borderDash: [5,3] },
+      { label: 'Net Profit', data: [501, 2419, 1070, 6539, 13952, 41305], borderColor: '#4ade80', backgroundColor: '#4ade8022', fill: true, tension: 0.3, borderWidth: 2.5 }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+    scales: {
+      x: { title: { display: true, text: 'Active Riders', font: { size: 11 } }, grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: '$/month', font: { size: 11 } }, grid: { color: '#1e293b' }, ticks: { callback: v => '$' + (v/1000).toFixed(0) + 'K' } }
+    }
+  }
+});
+
+/* ── 7. Latino Concentration ── */
+new Chart(document.getElementById('chartLatino'), {
+  type: 'bar',
+  data: {
+    labels: ['West Valley City', 'Kearns', 'Ogden', 'Taylorsville', 'West Jordan', 'Midvale', 'SLC'],
+    datasets: [
+      { label: 'Latino %', data: [42.5, 42.3, 30.6, 26.0, 24.1, 35.0, 22.0], backgroundColor: '#f59e0b', borderRadius: 4, barThickness: 22, yAxisID: 'y' },
+      { label: 'Workers to SLC', data: [21776, 5200, 4800, 9030, 16166, 3200, 48678], type: 'line', borderColor: '#60a5fa', pointBackgroundColor: '#60a5fa', tension: 0.3, yAxisID: 'y1' }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+    scales: {
+      y: { position: 'left', grid: { color: '#1e293b' }, ticks: { callback: v => v + '%' }, title: { display: true, text: 'Latino %', font: { size: 10 } } },
+      y1: { position: 'right', grid: { display: false }, ticks: { callback: v => (v/1000).toFixed(0) + 'K' }, title: { display: true, text: 'Workers', font: { size: 10 } } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+/* ── 8. Hourly Demand ── */
+new Chart(document.getElementById('chartHourly'), {
+  type: 'line',
+  data: {
+    labels: ['4AM','5AM','6AM','7AM','8AM','9AM','10AM','11AM','12PM','1PM','2PM','3PM','4PM','5PM','6PM','7PM','8PM'],
+    datasets: [
+      { label: 'Corridor A (I-15 Point of Mtn)', data: [5,10,25,70,95,65,40,30,28,32,45,60,75,90,70,35,15], borderColor: '#3b82f6', pointRadius: 2, tension: 0.4, borderWidth: 2 },
+      { label: 'Corridor B (SR-201/I-15 SLC)', data: [10,35,75,90,70,45,30,25,22,30,55,65,55,70,60,30,12], borderColor: '#f59e0b', pointRadius: 2, tension: 0.4, borderWidth: 2 }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+    scales: {
+      x: { grid: { color: '#1e293b' } },
+      y: { title: { display: true, text: 'Relative Volume (%)', font: { size: 10 } }, grid: { color: '#1e293b' }, ticks: { callback: v => v + '%' } }
+    }
+  }
+});
+
+/* ── 9. Mode Split ── */
+new Chart(document.getElementById('chartMode'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Drive Alone (78.9%)', 'Carpool (7.1%)', 'Transit (0.9%)', 'WFH (3.5%)', 'Other (9.6%)'],
+    datasets: [{
+      data: [78.9, 7.1, 0.9, 3.5, 9.6],
+      backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6', '#334155'],
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true,
+    cutout: '55%',
+    plugins: {
+      legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 }, padding: 10 } }
+    }
+  }
+});
+
+/* ── 10. Expansion TAM ── */
+new Chart(document.getElementById('chartExpansion'), {
+  type: 'bar',
+  data: {
+    labels: ['Utah County', 'Salt Lake County', 'Davis County', 'Weber County'],
+    datasets: [
+      { label: 'Low Est.', data: [9700, 20000, 4900, 3600], backgroundColor: '#33415588', borderRadius: 4 },
+      { label: 'High Est.', data: [12000, 28000, 6000, 4400], backgroundColor: '#60a5fa', borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: '#1e293b' }, ticks: { callback: v => (v/1000).toFixed(0) + 'K' }, title: { display: true, text: 'Daily Rideshare Commuters', font: { size: 10 } } }
+    }
+  }
+});
+</script>
+
+</body>
+</html>

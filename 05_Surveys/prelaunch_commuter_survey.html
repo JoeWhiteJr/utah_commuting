@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rydlnk Commuter Survey / Encuesta de Transporte</title>
+  <style>
+    :root {
+      --brand: #6d28d9;
+      --brand-light: #8b5cf6;
+      --brand-bg: #f5f3ff;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+      --success: #059669;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--brand-bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .survey-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 80px;
+    }
+
+    /* Header */
+    .survey-header {
+      background: linear-gradient(135deg, var(--brand), var(--brand-light));
+      color: white;
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .survey-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .survey-header .subtitle {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-bottom: 16px;
+    }
+    .survey-header .est-time {
+      font-size: 0.85rem;
+      opacity: 0.75;
+    }
+
+    /* Language toggle */
+    .lang-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .lang-btn {
+      padding: 8px 20px;
+      border: 2px solid var(--brand);
+      border-radius: 24px;
+      background: var(--surface);
+      color: var(--brand);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .lang-btn.active {
+      background: var(--brand);
+      color: white;
+    }
+    .lang-btn:hover { opacity: 0.85; }
+
+    /* Bilingual text */
+    .es { display: none; }
+    body.lang-es .en { display: none; }
+    body.lang-es .es { display: initial; }
+    body.lang-es .es-block { display: block; }
+    body.lang-es .en-block { display: none; }
+    .en-block { display: block; }
+    .es-block { display: none; }
+
+    /* Section cards */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .section-card h2 {
+      font-size: 1.15rem;
+      color: var(--brand);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    .section-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+
+    /* Questions */
+    .question {
+      margin-bottom: 24px;
+    }
+    .question:last-child { margin-bottom: 0; }
+    .question label.q-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+    .q-number {
+      color: var(--brand);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    /* Inputs */
+    .radio-group, .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .radio-option, .checkbox-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 0.9rem;
+    }
+    .radio-option:hover, .checkbox-option:hover {
+      border-color: var(--brand-light);
+      background: var(--brand-bg);
+    }
+    .radio-option input, .checkbox-option input {
+      accent-color: var(--brand);
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Likert scale */
+    .likert {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .likert-option {
+      flex: 1;
+      text-align: center;
+    }
+    .likert-option input {
+      display: block;
+      margin: 0 auto 4px;
+      accent-color: var(--brand);
+      width: 20px;
+      height: 20px;
+    }
+    .likert-option .likert-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+    .likert-option .likert-num {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    /* Grid rating */
+    .rating-grid {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+    .rating-grid th {
+      padding: 8px 4px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .rating-grid th:first-child {
+      text-align: left;
+      width: 40%;
+    }
+    .rating-grid td {
+      padding: 10px 4px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .rating-grid td:first-child {
+      text-align: left;
+      font-weight: 500;
+    }
+    .rating-grid input[type="radio"] {
+      accent-color: var(--brand);
+      width: 18px;
+      height: 18px;
+    }
+
+    /* MaxDiff */
+    .maxdiff-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+    .maxdiff-table th {
+      padding: 8px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--brand);
+      font-size: 0.8rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .maxdiff-table th:last-child {
+      text-align: left;
+      width: 60%;
+    }
+    .maxdiff-table td {
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .maxdiff-table td:first-child,
+    .maxdiff-table td:nth-child(2) {
+      text-align: center;
+      width: 20%;
+    }
+    .maxdiff-table input[type="radio"] {
+      accent-color: var(--brand);
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Text / number inputs */
+    .text-input, .number-input {
+      width: 100%;
+      max-width: 280px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    .text-input:focus, .number-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(109,40,217,0.1);
+    }
+    .number-input { max-width: 120px; }
+    .price-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .price-input-wrap .dollar { font-weight: 700; font-size: 1.1rem; color: var(--brand); }
+
+    /* Range slider */
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .range-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--brand);
+      height: 6px;
+    }
+    .range-val {
+      font-weight: 700;
+      font-size: 1rem;
+      min-width: 56px;
+      text-align: center;
+      color: var(--brand);
+    }
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Select */
+    .select-input {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: white;
+      min-width: 120px;
+    }
+    .select-input:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
+
+    /* Contact fields */
+    .contact-fields {
+      display: none;
+      margin-top: 12px;
+      gap: 12px;
+    }
+    .contact-fields.show { display: flex; flex-wrap: wrap; }
+    .contact-fields .text-input { max-width: 240px; }
+
+    /* Instruction box */
+    .instruction-box {
+      background: var(--brand-bg);
+      border-left: 4px solid var(--brand);
+      padding: 14px 16px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* Maxdiff set label */
+    .set-label {
+      font-weight: 700;
+      color: var(--brand);
+      margin-top: 20px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .set-label:first-of-type { margin-top: 0; }
+
+    /* Other text field */
+    .other-text {
+      margin-top: 6px;
+      margin-left: 42px;
+    }
+
+    /* Submit */
+    .submit-section {
+      text-align: center;
+      margin-top: 28px;
+    }
+    .submit-btn {
+      background: linear-gradient(135deg, var(--brand), var(--brand-light));
+      color: white;
+      border: none;
+      padding: 14px 48px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 28px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 12px rgba(109,40,217,0.3);
+    }
+    .submit-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(109,40,217,0.4);
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: var(--brand);
+      z-index: 100;
+      transition: width 0.3s;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .survey-container { padding: 12px 10px 60px; }
+      .section-card { padding: 20px 16px; }
+      .survey-header { padding: 24px 16px; }
+      .survey-header h1 { font-size: 1.35rem; }
+      .likert { gap: 2px; }
+      .likert-option .likert-label { font-size: 0.6rem; }
+      .rating-grid th, .rating-grid td { padding: 6px 2px; font-size: 0.75rem; }
+      .contact-fields { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar" style="width: 0%"></div>
+
+<div class="survey-container">
+
+  <!-- HEADER -->
+  <div class="survey-header">
+    <h1>
+      <span class="en">rydlnk Commuter Survey</span>
+      <span class="es">Encuesta de Transporte rydlnk</span>
+    </h1>
+    <div class="subtitle">
+      <span class="en">Help us build a better commute for your community</span>
+      <span class="es">Ayudanos a crear un mejor transporte para tu comunidad</span>
+    </div>
+    <div class="est-time">
+      <span class="en">~5 minutes | Your answers are anonymous</span>
+      <span class="es">~5 minutos | Tus respuestas son anonimas</span>
+    </div>
+  </div>
+
+  <!-- LANGUAGE TOGGLE -->
+  <div class="lang-toggle">
+    <button class="lang-btn active" id="btnEn" onclick="setLang('en')">English</button>
+    <button class="lang-btn" id="btnEs" onclick="setLang('es')">Espanol</button>
+  </div>
+
+  <form id="surveyForm" onsubmit="handleSubmit(event)">
+
+    <!-- ===== SECTION A: CURRENT COMMUTE ===== -->
+    <div class="section-card" data-section="A">
+      <h2>
+        <span class="en">Section A: Your Current Commute</span>
+        <span class="es">Seccion A: Tu Traslado Actual</span>
+      </h2>
+      <p class="section-desc">
+        <span class="en">Tell us about how you get to work today.</span>
+        <span class="es">Cuentanos como llegas al trabajo hoy.</span>
+      </p>
+
+      <!-- A1 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">A1.</span>
+          <span class="en">Where do you live?</span>
+          <span class="es">Donde vives?</span>
+        </label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="a1" value="eagle_mountain"> Eagle Mountain</label>
+          <label class="radio-option"><input type="radio" name="a1" value="saratoga_springs"> Saratoga Springs</label>
+          <label class="radio-option"><input type="radio" name="a1" value="wvc"> West Valley City</label>
+          <label class="radio-option"><input type="radio" name="a1" value="kearns"> Kearns</label>
+          <label class="radio-option"><input type="radio" name="a1" value="taylorsville"> Taylorsville</label>
+          <label class="radio-option"><input type="radio" name="a1" value="herriman"> Herriman</label>
+          <label class="radio-option"><input type="radio" name="a1" value="magna"> Magna</label>
+          <label class="radio-option"><input type="radio" name="a1" value="south_salt_lake"> South Salt Lake</label>
+          <label class="radio-option"><input type="radio" name="a1" value="midvale"> Midvale</label>
+          <label class="radio-option">
+            <input type="radio" name="a1" value="other">
+            <span class="en">Other</span><span class="es">Otro</span>
+          </label>
+          <input type="text" class="text-input other-text" id="a1_other" placeholder="City name / Nombre de la ciudad" style="display:none">
+        </div>
+      </div>
+
+      <!-- A2 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">A2.</span>
+          <span class="en">Where do you work?</span>
+          <span class="es">Donde trabajas?</span>
+        </label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="a2" value="lehi"> Lehi</label>
+          <label class="radio-option"><input type="radio" name="a2" value="slc_downtown">
+            <span class="en">Salt Lake City — Downtown</span>
+            <span class="es">Salt Lake City — Centro</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="a2" value="slc_west">
+            <span class="en">Salt Lake City — West Side</span>
+            <span class="es">Salt Lake City — Lado Oeste</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="a2" value="sandy"> Sandy</label>
+          <label class="radio-option"><input type="radio" name="a2" value="draper"> Draper</label>
+          <label class="radio-option"><input type="radio" name="a2" value="orem"> Orem</label>
+          <label class="radio-option"><input type="radio" name="a2" value="provo"> Provo</label>
+          <label class="radio-option">
+            <input type="radio" name="a2" value="other">
+            <span class="en">Other</span><span class="es">Otro</span>
+          </label>
+          <input type="text" class="text-input other-text" id="a2_other" placeholder="City name / Nombre de la ciudad" style="display:none">
+        </div>
+      </div>
+
+      <!-- A3 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">A3.</span>
+          <span class="en">How do you usually get to work? (select all that apply)</span>
+          <span class="es">Como llegas normalmente al trabajo? (selecciona todos los que apliquen)</span>
+        </label>
+        <div class="checkbox-group">
+          <label class="checkbox-option"><input type="checkbox" name="a3" value="drive_alone">
+            <span class="en">Drive alone</span><span class="es">Manejo solo(a)</span>
+          </label>
+          <label class="checkbox-option"><input type="checkbox" name="a3" value="carpool">
+            <span class="en">Carpool with family/friends</span><span class="es">Comparto auto con familia/amigos</span>
+          </label>
+          <label class="checkbox-option"><input type="checkbox" name="a3" value="uta_bus">
+            <span class="en">UTA bus</span><span class="es">Autobus UTA</span>
+          </label>
+          <label class="checkbox-option"><input type="checkbox" name="a3" value="uta_rail"> UTA TRAX/FrontRunner</label>
+          <label class="checkbox-option"><input type="checkbox" name="a3" value="uber_lyft"> Uber/Lyft</label>
+          <label class="checkbox-option"><input type="checkbox" name="a3" value="wfh">
+            <span class="en">Work from home</span><span class="es">Trabajo desde casa</span>
+          </label>
+          <label class="checkbox-option"><input type="checkbox" name="a3" value="other">
+            <span class="en">Other</span><span class="es">Otro</span>
+          </label>
+          <input type="text" class="text-input other-text" id="a3_other" placeholder="Describe / Describe" style="display:none">
+        </div>
+      </div>
+
+      <!-- A4 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">A4.</span>
+          <span class="en">How many minutes is your one-way commute?</span>
+          <span class="es">Cuantos minutos dura tu viaje de ida al trabajo?</span>
+        </label>
+        <div class="range-wrap">
+          <input type="range" name="a4" min="5" max="90" value="30" oninput="this.nextElementSibling.textContent=this.value+' min'">
+          <span class="range-val">30 min</span>
+        </div>
+        <div class="range-labels"><span>5 min</span><span>90 min</span></div>
+      </div>
+
+      <!-- A5 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">A5.</span>
+          <span class="en">How many days per week do you commute?</span>
+          <span class="es">Cuantos dias a la semana viajas al trabajo?</span>
+        </label>
+        <div class="range-wrap">
+          <input type="range" name="a5" min="0" max="7" value="5" oninput="this.nextElementSibling.textContent=this.value+' days / dias'">
+          <span class="range-val">5 days / dias</span>
+        </div>
+        <div class="range-labels"><span>0</span><span>7</span></div>
+      </div>
+
+      <!-- A6 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">A6.</span>
+          <span class="en">How much do you spend on commuting per week?</span>
+          <span class="es">Cuanto gastas en transporte por semana?</span>
+        </label>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px;">
+          <span class="en">(gas, parking, transit, Uber, etc.)</span>
+          <span class="es">(gasolina, estacionamiento, transporte publico, Uber, etc.)</span>
+        </p>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="a6" value="0">
+            $0 (<span class="en">work from home</span><span class="es">trabajo desde casa</span>)
+          </label>
+          <label class="radio-option"><input type="radio" name="a6" value="1-25"> $1 – $25</label>
+          <label class="radio-option"><input type="radio" name="a6" value="26-50"> $26 – $50</label>
+          <label class="radio-option"><input type="radio" name="a6" value="51-75"> $51 – $75</label>
+          <label class="radio-option"><input type="radio" name="a6" value="76-100"> $76 – $100</label>
+          <label class="radio-option"><input type="radio" name="a6" value="101-150"> $101 – $150</label>
+          <label class="radio-option"><input type="radio" name="a6" value="150+"> $150+</label>
+        </div>
+      </div>
+
+      <!-- A7 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">A7.</span>
+          <span class="en">Do you have reliable access to a car for commuting?</span>
+          <span class="es">Tienes acceso confiable a un auto para ir al trabajo?</span>
+        </label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="a7" value="own_car">
+            <span class="en">Yes, I have my own car</span><span class="es">Si, tengo mi propio auto</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="a7" value="shared_car">
+            <span class="en">Yes, but I share a car with family</span><span class="es">Si, pero comparto auto con mi familia</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="a7" value="sometimes">
+            <span class="en">Sometimes — depends on the day</span><span class="es">A veces — depende del dia</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="a7" value="no"> No</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECTION B: COMMUTE SATISFACTION ===== -->
+    <div class="section-card" data-section="B">
+      <h2>
+        <span class="en">Section B: Commute Satisfaction</span>
+        <span class="es">Seccion B: Satisfaccion con tu Traslado</span>
+      </h2>
+      <p class="section-desc">
+        <span class="en">Adapted from Commute Satisfaction Scale (Olsson et al. 2013)</span>
+        <span class="es">Adaptado de la Escala de Satisfaccion de Traslado (Olsson et al. 2013)</span>
+      </p>
+
+      <!-- B1 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">B1.</span>
+          <span class="en">How satisfied are you with your current commute overall?</span>
+          <span class="es">Que tan satisfecho(a) estas con tu traslado actual en general?</span>
+        </label>
+        <div class="likert">
+          <div class="likert-option">
+            <input type="radio" name="b1" value="1">
+            <div class="likert-num">1</div>
+            <div class="likert-label"><span class="en">Very dissatisfied</span><span class="es">Muy insatisfecho(a)</span></div>
+          </div>
+          <div class="likert-option">
+            <input type="radio" name="b1" value="2">
+            <div class="likert-num">2</div>
+            <div class="likert-label"></div>
+          </div>
+          <div class="likert-option">
+            <input type="radio" name="b1" value="3">
+            <div class="likert-num">3</div>
+            <div class="likert-label">Neutral</div>
+          </div>
+          <div class="likert-option">
+            <input type="radio" name="b1" value="4">
+            <div class="likert-num">4</div>
+            <div class="likert-label"></div>
+          </div>
+          <div class="likert-option">
+            <input type="radio" name="b1" value="5">
+            <div class="likert-num">5</div>
+            <div class="likert-label"><span class="en">Very satisfied</span><span class="es">Muy satisfecho(a)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B2 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">B2.</span>
+          <span class="en">Rate each aspect of your commute:</span>
+          <span class="es">Califica cada aspecto de tu traslado:</span>
+        </label>
+        <table class="rating-grid">
+          <thead>
+            <tr>
+              <th></th>
+              <th>1<br><span class="en">Very Poor</span><span class="es">Muy malo</span></th>
+              <th>2<br><span class="en">Poor</span><span class="es">Malo</span></th>
+              <th>3<br>OK</th>
+              <th>4<br><span class="en">Good</span><span class="es">Bueno</span></th>
+              <th>5<br><span class="en">Excellent</span><span class="es">Excelente</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="en">Predictability of travel time</span><span class="es">Predictibilidad del tiempo</span></td>
+              <td><input type="radio" name="b2_predict" value="1"></td>
+              <td><input type="radio" name="b2_predict" value="2"></td>
+              <td><input type="radio" name="b2_predict" value="3"></td>
+              <td><input type="radio" name="b2_predict" value="4"></td>
+              <td><input type="radio" name="b2_predict" value="5"></td>
+            </tr>
+            <tr>
+              <td><span class="en">Cost</span><span class="es">Costo</span></td>
+              <td><input type="radio" name="b2_cost" value="1"></td>
+              <td><input type="radio" name="b2_cost" value="2"></td>
+              <td><input type="radio" name="b2_cost" value="3"></td>
+              <td><input type="radio" name="b2_cost" value="4"></td>
+              <td><input type="radio" name="b2_cost" value="5"></td>
+            </tr>
+            <tr>
+              <td><span class="en">Comfort</span><span class="es">Comodidad</span></td>
+              <td><input type="radio" name="b2_comfort" value="1"></td>
+              <td><input type="radio" name="b2_comfort" value="2"></td>
+              <td><input type="radio" name="b2_comfort" value="3"></td>
+              <td><input type="radio" name="b2_comfort" value="4"></td>
+              <td><input type="radio" name="b2_comfort" value="5"></td>
+            </tr>
+            <tr>
+              <td><span class="en">Stress level</span><span class="es">Nivel de estres</span></td>
+              <td><input type="radio" name="b2_stress" value="1"></td>
+              <td><input type="radio" name="b2_stress" value="2"></td>
+              <td><input type="radio" name="b2_stress" value="3"></td>
+              <td><input type="radio" name="b2_stress" value="4"></td>
+              <td><input type="radio" name="b2_stress" value="5"></td>
+            </tr>
+            <tr>
+              <td><span class="en">Flexibility of schedule</span><span class="es">Flexibilidad de horario</span></td>
+              <td><input type="radio" name="b2_flex" value="1"></td>
+              <td><input type="radio" name="b2_flex" value="2"></td>
+              <td><input type="radio" name="b2_flex" value="3"></td>
+              <td><input type="radio" name="b2_flex" value="4"></td>
+              <td><input type="radio" name="b2_flex" value="5"></td>
+            </tr>
+            <tr>
+              <td><span class="en">Environmental impact</span><span class="es">Impacto ambiental</span></td>
+              <td><input type="radio" name="b2_env" value="1"></td>
+              <td><input type="radio" name="b2_env" value="2"></td>
+              <td><input type="radio" name="b2_env" value="3"></td>
+              <td><input type="radio" name="b2_env" value="4"></td>
+              <td><input type="radio" name="b2_env" value="5"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- B3 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">B3.</span>
+          <span class="en">How often does your commute take significantly longer than expected?</span>
+          <span class="es">Con que frecuencia tu traslado toma mucho mas tiempo del esperado?</span>
+        </label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="b3" value="almost_never">
+            <span class="en">Almost never (less than once a month)</span>
+            <span class="es">Casi nunca (menos de una vez al mes)</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="b3" value="occasionally">
+            <span class="en">Occasionally (1-2 times a month)</span>
+            <span class="es">Ocasionalmente (1-2 veces al mes)</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="b3" value="frequently">
+            <span class="en">Frequently (1-2 times a week)</span>
+            <span class="es">Frecuentemente (1-2 veces a la semana)</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="b3" value="daily">
+            <span class="en">Almost every day</span>
+            <span class="es">Casi todos los dias</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECTION C: WILLINGNESS TO PAY ===== -->
+    <div class="section-card" data-section="C">
+      <h2>
+        <span class="en">Section C: Willingness to Pay</span>
+        <span class="es">Seccion C: Disposicion a Pagar</span>
+      </h2>
+      <p class="section-desc">Van Westendorp Price Sensitivity Meter</p>
+
+      <div class="instruction-box">
+        <div class="en-block">
+          Imagine a shared ride service that picks you up near your home and drops you at work, with 1-2 other riders going the same direction. The ride is scheduled at a fixed time each day &mdash; <strong>no surge pricing</strong>.
+        </div>
+        <div class="es-block">
+          Imagina un servicio de viaje compartido que te recoge cerca de tu casa y te lleva al trabajo, con 1-2 personas mas que van en la misma direccion. El viaje es a una hora fija cada dia &mdash; <strong>sin precios de aumento</strong>.
+        </div>
+      </div>
+
+      <!-- C1 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">C1.</span>
+          <span class="en">At what price per ride would you consider this so cheap you'd question the quality?</span>
+          <span class="es">A que precio por viaje considerarias que es tan barato que dudarias de la calidad?</span>
+        </label>
+        <div class="price-input-wrap">
+          <span class="dollar">$</span>
+          <input type="number" class="number-input" name="c1" min="0" max="50" step="0.50" placeholder="0.00">
+        </div>
+      </div>
+
+      <!-- C2 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">C2.</span>
+          <span class="en">At what price per ride would you consider this a good deal &mdash; you'd definitely use it?</span>
+          <span class="es">A que precio por viaje considerarias que es una buena oferta &mdash; definitivamente lo usarias?</span>
+        </label>
+        <div class="price-input-wrap">
+          <span class="dollar">$</span>
+          <input type="number" class="number-input" name="c2" min="0" max="50" step="0.50" placeholder="0.00">
+        </div>
+      </div>
+
+      <!-- C3 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">C3.</span>
+          <span class="en">At what price per ride would you start to think it's getting expensive but might still use it?</span>
+          <span class="es">A que precio por viaje empezarias a pensar que es caro pero aun podrias usarlo?</span>
+        </label>
+        <div class="price-input-wrap">
+          <span class="dollar">$</span>
+          <input type="number" class="number-input" name="c3" min="0" max="50" step="0.50" placeholder="0.00">
+        </div>
+      </div>
+
+      <!-- C4 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">C4.</span>
+          <span class="en">At what price per ride would you say "too expensive &mdash; I wouldn't use this"?</span>
+          <span class="es">A que precio por viaje dirias "demasiado caro &mdash; no lo usaria"?</span>
+        </label>
+        <div class="price-input-wrap">
+          <span class="dollar">$</span>
+          <input type="number" class="number-input" name="c4" min="0" max="50" step="0.50" placeholder="0.00">
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECTION D: FEATURE PREFERENCES ===== -->
+    <div class="section-card" data-section="D">
+      <h2>
+        <span class="en">Section D: Feature Preferences</span>
+        <span class="es">Seccion D: Preferencias de Caracteristicas</span>
+      </h2>
+      <p class="section-desc">MaxDiff / Best-Worst Scaling</p>
+
+      <div class="instruction-box">
+        <div class="en-block">
+          For each set of 4 features, pick the one that matters <strong>MOST</strong> to you and the one that matters <strong>LEAST</strong>.
+        </div>
+        <div class="es-block">
+          Para cada grupo de 4 caracteristicas, elige la que <strong>MAS</strong> te importa y la que <strong>MENOS</strong> te importa.
+        </div>
+      </div>
+
+      <!-- Set 1 -->
+      <div class="set-label">
+        <span class="en">Set 1 of 4</span>
+        <span class="es">Grupo 1 de 4</span>
+      </div>
+      <table class="maxdiff-table">
+        <thead>
+          <tr>
+            <th><span class="en">MOST</span><span class="es">MAS</span></th>
+            <th><span class="en">LEAST</span><span class="es">MENOS</span></th>
+            <th><span class="en">Feature</span><span class="es">Caracteristica</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="radio" name="d1_most" value="guaranteed_time"></td>
+            <td><input type="radio" name="d1_least" value="guaranteed_time"></td>
+            <td><span class="en">Guaranteed pickup time (no waiting)</span><span class="es">Hora de recogida garantizada (sin espera)</span></td>
+          </tr>
+          <tr>
+            <td><input type="radio" name="d1_most" value="cheaper_uber"></td>
+            <td><input type="radio" name="d1_least" value="cheaper_uber"></td>
+            <td><span class="en">Price lower than Uber</span><span class="es">Precio mas bajo que Uber</span></td>
+          </tr>
+          <tr>
+            <td><input type="radio" name="d1_most" value="bilingual"></td>
+            <td><input type="radio" name="d1_least" value="bilingual"></td>
+            <td><span class="en">Bilingual app and driver communication (EN/ES)</span><span class="es">App y comunicacion bilingue con el conductor (EN/ES)</span></td>
+          </tr>
+          <tr>
+            <td><input type="radio" name="d1_most" value="choose_riders"></td>
+            <td><input type="radio" name="d1_least" value="choose_riders"></td>
+            <td><span class="en">Ability to choose your co-riders</span><span class="es">Poder elegir con quien viajas</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Set 2 -->
+      <div class="set-label">
+        <span class="en">Set 2 of 4</span>
+        <span class="es">Grupo 2 de 4</span>
+      </div>
+      <table class="maxdiff-table">
+        <thead>
+          <tr>
+            <th><span class="en">MOST</span><span class="es">MAS</span></th>
+            <th><span class="en">LEAST</span><span class="es">MENOS</span></th>
+            <th><span class="en">Feature</span><span class="es">Caracteristica</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="radio" name="d2_most" value="door_to_door"></td>
+            <td><input type="radio" name="d2_least" value="door_to_door"></td>
+            <td><span class="en">Door-to-door service (no walking to a bus stop)</span><span class="es">Servicio puerta a puerta (sin caminar a una parada)</span></td>
+          </tr>
+          <tr>
+            <td><input type="radio" name="d2_most" value="know_driver"></td>
+            <td><input type="radio" name="d2_least" value="know_driver"></td>
+            <td><span class="en">Knowing your driver in advance</span><span class="es">Conocer a tu conductor de antemano</span></td>
+          </tr>
+          <tr>
+            <td><input type="radio" name="d2_most" value="no_surge"></td>
+            <td><input type="radio" name="d2_least" value="no_surge"></td>
+            <td><span class="en">No surge pricing (same price every day)</span><span class="es">Sin precios de aumento (mismo precio cada dia)</span></td>
+          </tr>
+          <tr>
+            <td><input type="radio" name="d2_most" value="spanish_app"></td>
+            <td><input type="radio" name="d2_least" value="spanish_app"></td>
+            <td><span class="en">App available in Spanish</span><span class="es">App disponible en espanol</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Set 3 -->
+      <div class="set-label">
+        <span class="en">Set 3 of 4</span>
+        <span class="es">Grupo 3 de 4</span>
+      </div>
+      <table class="maxdiff-table">
+        <thead>
+          <tr>
+            <th><span class="en">MOST</span><span class="es">MAS</span></th>
+            <th><span class="en">LEAST</span><span class="es">MENOS</span></th>
+            <th><span class="en">Feature</span><span class="es">Caracteristica</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="radio" name="d3_most" value="weekly_billing"></td>
+            <td><input type="radio" name="d3_least" value="weekly_billing"></td>
+            <td><span class="en">Weekly billing (not charged per ride)</span><span class="es">Cobro semanal (no cobro por viaje)</span></td>
+          </tr>
+          <tr>
+            <td><input type="radio" name="d3_most" value="faster_bus"></td>
+            <td><input type="radio" name="d3_least" value="faster_bus"></td>
+            <td><span class="en">Shorter commute time than bus</span><span class="es">Tiempo de viaje mas corto que el autobus</span></td>
+          </tr>
+          <tr>
+            <td><input type="radio" name="d3_most" value="earn_money"></td>
+            <td><input type="radio" name="d3_least" value="earn_money"></td>
+            <td><span class="en">Ability to be a driver and earn money</span><span class="es">Posibilidad de ser conductor y ganar dinero</span></td>
+          </tr>
+          <tr>
+            <td><input type="radio" name="d3_most" value="insurance"></td>
+            <td><input type="radio" name="d3_least" value="insurance"></td>
+            <td><span class="en">Insurance coverage during ride</span><span class="es">Cobertura de seguro durante el viaje</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Set 4 -->
+      <div class="set-label">
+        <span class="en">Set 4 of 4</span>
+        <span class="es">Grupo 4 de 4</span>
+      </div>
+      <table class="maxdiff-table">
+        <thead>
+          <tr>
+            <th><span class="en">MOST</span><span class="es">MAS</span></th>
+            <th><span class="en">LEAST</span><span class="es">MENOS</span></th>
+            <th><span class="en">Feature</span><span class="es">Caracteristica</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="radio" name="d4_most" value="community_match"></td>
+            <td><input type="radio" name="d4_least" value="community_match"></td>
+            <td><span class="en">Matched with people from my community</span><span class="es">Emparejado con personas de mi comunidad</span></td>
+          </tr>
+          <tr>
+            <td><input type="radio" name="d4_most" value="live_tracking"></td>
+            <td><input type="radio" name="d4_least" value="live_tracking"></td>
+            <td><span class="en">Live tracking (family can see my location)</span><span class="es">Rastreo en vivo (tu familia puede ver tu ubicacion)</span></td>
+          </tr>
+          <tr>
+            <td><input type="radio" name="d4_most" value="employer_benefit"></td>
+            <td><input type="radio" name="d4_least" value="employer_benefit"></td>
+            <td><span class="en">Corporate/employer benefit program</span><span class="es">Programa de beneficios corporativos/del empleador</span></td>
+          </tr>
+          <tr>
+            <td><input type="radio" name="d4_most" value="voice_msg"></td>
+            <td><input type="radio" name="d4_least" value="voice_msg"></td>
+            <td><span class="en">Voice messaging with driver</span><span class="es">Mensajes de voz con el conductor</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===== SECTION E: ADOPTION INTENT ===== -->
+    <div class="section-card" data-section="E">
+      <h2>
+        <span class="en">Section E: Would You Use It?</span>
+        <span class="es">Seccion E: Lo Usarias?</span>
+      </h2>
+      <p class="section-desc">
+        <span class="en">Adapted from UTAUT (Venkatesh et al. 2003)</span>
+        <span class="es">Adaptado de UTAUT (Venkatesh et al. 2003)</span>
+      </p>
+
+      <!-- E1 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">E1.</span>
+          <span class="en">How likely are you to try a service like this?</span>
+          <span class="es">Que tan probable es que pruebes un servicio como este?</span>
+        </label>
+        <div class="likert">
+          <div class="likert-option">
+            <input type="radio" name="e1" value="1">
+            <div class="likert-num">1</div>
+            <div class="likert-label"><span class="en">Definitely not</span><span class="es">Definitivamente no</span></div>
+          </div>
+          <div class="likert-option"><input type="radio" name="e1" value="2"><div class="likert-num">2</div><div class="likert-label"></div></div>
+          <div class="likert-option">
+            <input type="radio" name="e1" value="3">
+            <div class="likert-num">3</div>
+            <div class="likert-label"><span class="en">Unsure</span><span class="es">No estoy seguro(a)</span></div>
+          </div>
+          <div class="likert-option"><input type="radio" name="e1" value="4"><div class="likert-num">4</div><div class="likert-label"></div></div>
+          <div class="likert-option">
+            <input type="radio" name="e1" value="5">
+            <div class="likert-num">5</div>
+            <div class="likert-label"><span class="en">Definitely yes</span><span class="es">Definitivamente si</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- E2 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">E2.</span>
+          <span class="en">If a friend or family member recommended this, how likely would you try it?</span>
+          <span class="es">Si un amigo o familiar te lo recomendara, que tan probable es que lo pruebes?</span>
+        </label>
+        <div class="likert">
+          <div class="likert-option">
+            <input type="radio" name="e2" value="1">
+            <div class="likert-num">1</div>
+            <div class="likert-label"><span class="en">Definitely not</span><span class="es">Definitivamente no</span></div>
+          </div>
+          <div class="likert-option"><input type="radio" name="e2" value="2"><div class="likert-num">2</div><div class="likert-label"></div></div>
+          <div class="likert-option">
+            <input type="radio" name="e2" value="3">
+            <div class="likert-num">3</div>
+            <div class="likert-label"><span class="en">Unsure</span><span class="es">No estoy seguro(a)</span></div>
+          </div>
+          <div class="likert-option"><input type="radio" name="e2" value="4"><div class="likert-num">4</div><div class="likert-label"></div></div>
+          <div class="likert-option">
+            <input type="radio" name="e2" value="5">
+            <div class="likert-num">5</div>
+            <div class="likert-label"><span class="en">Definitely yes</span><span class="es">Definitivamente si</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- E3 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">E3.</span>
+          <span class="en">If your employer offered this as a commuter benefit, how likely would you use it?</span>
+          <span class="es">Si tu empleador lo ofreciera como beneficio de transporte, que tan probable es que lo uses?</span>
+        </label>
+        <div class="likert">
+          <div class="likert-option">
+            <input type="radio" name="e3" value="1">
+            <div class="likert-num">1</div>
+            <div class="likert-label"><span class="en">Definitely not</span><span class="es">Definitivamente no</span></div>
+          </div>
+          <div class="likert-option"><input type="radio" name="e3" value="2"><div class="likert-num">2</div><div class="likert-label"></div></div>
+          <div class="likert-option">
+            <input type="radio" name="e3" value="3">
+            <div class="likert-num">3</div>
+            <div class="likert-label"><span class="en">Unsure</span><span class="es">No estoy seguro(a)</span></div>
+          </div>
+          <div class="likert-option"><input type="radio" name="e3" value="4"><div class="likert-num">4</div><div class="likert-label"></div></div>
+          <div class="likert-option">
+            <input type="radio" name="e3" value="5">
+            <div class="likert-num">5</div>
+            <div class="likert-label"><span class="en">Definitely yes</span><span class="es">Definitivamente si</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- E4 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">E4.</span>
+          <span class="en">What would prevent you from using a shared ride service? (select all)</span>
+          <span class="es">Que te impediria usar un servicio de viaje compartido? (selecciona todos)</span>
+        </label>
+        <div class="checkbox-group">
+          <label class="checkbox-option"><input type="checkbox" name="e4" value="prefer_alone">
+            <span class="en">I prefer driving alone</span><span class="es">Prefiero manejar solo(a)</span>
+          </label>
+          <label class="checkbox-option"><input type="checkbox" name="e4" value="need_car">
+            <span class="en">I need my car during the day</span><span class="es">Necesito mi auto durante el dia</span>
+          </label>
+          <label class="checkbox-option"><input type="checkbox" name="e4" value="unpredictable">
+            <span class="en">Schedule is too unpredictable</span><span class="es">Mi horario es muy impredecible</span>
+          </label>
+          <label class="checkbox-option"><input type="checkbox" name="e4" value="strangers">
+            <span class="en">I don't trust riding with strangers</span><span class="es">No confio en viajar con desconocidos</span>
+          </label>
+          <label class="checkbox-option"><input type="checkbox" name="e4" value="expensive">
+            <span class="en">Too expensive</span><span class="es">Muy caro</span>
+          </label>
+          <label class="checkbox-option"><input type="checkbox" name="e4" value="good_solution">
+            <span class="en">I already have a good commute solution</span><span class="es">Ya tengo una buena solucion de transporte</span>
+          </label>
+          <label class="checkbox-option"><input type="checkbox" name="e4" value="privacy">
+            <span class="en">Privacy concerns</span><span class="es">Preocupaciones de privacidad</span>
+          </label>
+          <label class="checkbox-option"><input type="checkbox" name="e4" value="nothing">
+            <span class="en">Nothing &mdash; I would use it</span><span class="es">Nada &mdash; lo usaria</span>
+          </label>
+          <label class="checkbox-option"><input type="checkbox" name="e4" value="other">
+            <span class="en">Other</span><span class="es">Otro</span>
+          </label>
+          <input type="text" class="text-input other-text" id="e4_other" placeholder="Describe / Describe" style="display:none">
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECTION F: DEMOGRAPHICS ===== -->
+    <div class="section-card" data-section="F">
+      <h2>
+        <span class="en">Section F: About You</span>
+        <span class="es">Seccion F: Sobre Ti</span>
+      </h2>
+      <p class="section-desc">
+        <span class="en">This helps us understand who we're building for.</span>
+        <span class="es">Esto nos ayuda a entender para quien estamos construyendo.</span>
+      </p>
+
+      <!-- F1 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">F1.</span>
+          <span class="en">Age range</span>
+          <span class="es">Rango de edad</span>
+        </label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="f1" value="18-24"> 18 &ndash; 24</label>
+          <label class="radio-option"><input type="radio" name="f1" value="25-34"> 25 &ndash; 34</label>
+          <label class="radio-option"><input type="radio" name="f1" value="35-44"> 35 &ndash; 44</label>
+          <label class="radio-option"><input type="radio" name="f1" value="45-54"> 45 &ndash; 54</label>
+          <label class="radio-option"><input type="radio" name="f1" value="55+"> 55+</label>
+        </div>
+      </div>
+
+      <!-- F2 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">F2.</span>
+          <span class="en">Household size</span>
+          <span class="es">Tamano del hogar</span>
+        </label>
+        <select class="select-input" name="f2">
+          <option value="">--</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8+">8+</option>
+        </select>
+      </div>
+
+      <!-- F3 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">F3.</span>
+          <span class="en">Vehicles in household</span>
+          <span class="es">Vehiculos en el hogar</span>
+        </label>
+        <select class="select-input" name="f3">
+          <option value="">--</option>
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5+">5+</option>
+        </select>
+      </div>
+
+      <!-- F4 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">F4.</span>
+          <span class="en">Preferred language</span>
+          <span class="es">Idioma preferido</span>
+        </label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="f4" value="english">
+            <span class="en">English</span><span class="es">Ingles</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="f4" value="spanish">
+            <span class="en">Spanish</span><span class="es">Espanol</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="f4" value="both">
+            <span class="en">Both equally</span><span class="es">Ambos por igual</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="f4" value="other">
+            <span class="en">Other</span><span class="es">Otro</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- F5 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">F5.</span>
+          <span class="en">How did you hear about this survey?</span>
+          <span class="es">Como te enteraste de esta encuesta?</span>
+        </label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="f5" value="facebook">
+            <span class="en">Facebook group</span><span class="es">Grupo de Facebook</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="f5" value="nextdoor"> NextDoor</label>
+          <label class="radio-option"><input type="radio" name="f5" value="church">
+            <span class="en">Church/community</span><span class="es">Iglesia/comunidad</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="f5" value="employer">
+            <span class="en">Employer</span><span class="es">Empleador</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="f5" value="friend">
+            <span class="en">Friend</span><span class="es">Amigo(a)</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="f5" value="flyer">
+            <span class="en">Flyer</span><span class="es">Volante</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="f5" value="other">
+            <span class="en">Other</span><span class="es">Otro</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- F6 -->
+      <div class="question">
+        <label class="q-label">
+          <span class="q-number">F6.</span>
+          <span class="en">Would you like to be contacted when rydlnk launches?</span>
+          <span class="es">Te gustaria que te contactemos cuando rydlnk se lance?</span>
+        </label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="f6" value="yes" onchange="document.getElementById('contactFields').classList.add('show')">
+            <span class="en">Yes</span><span class="es">Si</span>
+          </label>
+          <label class="radio-option"><input type="radio" name="f6" value="no" onchange="document.getElementById('contactFields').classList.remove('show')">
+            No
+          </label>
+        </div>
+        <div class="contact-fields" id="contactFields">
+          <input type="email" class="text-input" name="f6_email" placeholder="Email / Correo">
+          <input type="tel" class="text-input" name="f6_phone" placeholder="Phone / Telefono">
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="submit-section">
+      <button type="submit" class="submit-btn">
+        <span class="en">Submit Survey</span>
+        <span class="es">Enviar Encuesta</span>
+      </button>
+      <p style="margin-top:12px;font-size:0.8rem;color:var(--text-muted);">
+        <span class="en">Your answers are anonymous and used only for research.</span>
+        <span class="es">Tus respuestas son anonimas y solo se usan para investigacion.</span>
+      </p>
+    </div>
+
+  </form>
+</div>
+
+<script>
+  // Language toggle
+  function setLang(lang) {
+    document.body.className = lang === 'es' ? 'lang-es' : '';
+    document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+    document.getElementById('btnEs').classList.toggle('active', lang === 'es');
+    document.documentElement.lang = lang;
+  }
+
+  // Show "Other" text fields when "other" is selected
+  document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(input => {
+    input.addEventListener('change', () => {
+      const name = input.name;
+      const otherField = document.getElementById(name + '_other') ||
+                         document.getElementById(name.replace(/\[.*\]/, '') + '_other');
+      // For radio groups: show other field when "other" is selected
+      if (input.type === 'radio' && input.value === 'other') {
+        const field = input.closest('.question').querySelector('.other-text');
+        if (field) field.style.display = 'block';
+      } else if (input.type === 'radio' && input.value !== 'other') {
+        const field = input.closest('.question').querySelector('.other-text');
+        if (field) field.style.display = 'none';
+      }
+      // For checkboxes
+      if (input.type === 'checkbox' && input.value === 'other') {
+        const field = input.closest('.question').querySelector('.other-text');
+        if (field) field.style.display = input.checked ? 'block' : 'none';
+      }
+      updateProgress();
+    });
+  });
+
+  // Progress bar
+  function updateProgress() {
+    const sections = document.querySelectorAll('.section-card');
+    const totalSections = sections.length;
+    let answeredSections = 0;
+    sections.forEach(section => {
+      const inputs = section.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked, select');
+      const hasAnswer = Array.from(inputs).some(i =>
+        i.type === 'select-one' ? i.value !== '' : true
+      );
+      if (hasAnswer) answeredSections++;
+    });
+    const pct = Math.min((answeredSections / totalSections) * 100, 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+  }
+
+  // Also update on number inputs
+  document.querySelectorAll('input[type="number"], select').forEach(input => {
+    input.addEventListener('change', updateProgress);
+  });
+
+  // MaxDiff validation: prevent same feature being selected as both MOST and LEAST
+  document.querySelectorAll('.maxdiff-table').forEach(table => {
+    table.addEventListener('change', (e) => {
+      if (e.target.type !== 'radio') return;
+      const row = e.target.closest('tr');
+      const radios = row.querySelectorAll('input[type="radio"]');
+      const value = e.target.value;
+      const name = e.target.name;
+
+      // Find the other radio in this row
+      radios.forEach(r => {
+        if (r.name !== name && r.value === value && r.checked) {
+          r.checked = false;
+        }
+      });
+    });
+  });
+
+  // Submit handler
+  function handleSubmit(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = {};
+    for (const [key, value] of formData.entries()) {
+      if (data[key]) {
+        if (Array.isArray(data[key])) data[key].push(value);
+        else data[key] = [data[key], value];
+      } else {
+        data[key] = value;
+      }
+    }
+    console.log('Survey response:', JSON.stringify(data, null, 2));
+
+    // Show confirmation
+    document.querySelector('.survey-container').innerHTML = `
+      <div class="section-card" style="text-align:center;padding:48px 24px;">
+        <h2 style="color:var(--success);font-size:1.5rem;margin-bottom:12px;">
+          <span class="en">Thank you!</span>
+          <span class="es">Gracias!</span>
+        </h2>
+        <p style="font-size:1.05rem;">
+          <span class="en">Your response has been recorded. We'll keep you updated on rydlnk's launch.</span>
+          <span class="es">Tu respuesta ha sido registrada. Te mantendremos informado(a) sobre el lanzamiento de rydlnk.</span>
+        </p>
+      </div>
+    `;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
